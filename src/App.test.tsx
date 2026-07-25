@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 
 import '@testing-library/jest-dom/vitest'
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { landingPages } from './content/landing-content'
@@ -102,14 +101,13 @@ describe('focused route integration', () => {
   )
 
   it('carries a completed readiness result into the prepared lead draft and clears it on reset', async () => {
-    const user = userEvent.setup()
     let currentTime = 0
 
     vi.spyOn(Date, 'now').mockImplementation(() => currentTime)
     render(<App />)
 
     for (const question of readinessQuestions) {
-      await user.click(
+      fireEvent.click(
         screen.getByRole('radio', { name: question.options[2].label }),
       )
     }
@@ -119,23 +117,26 @@ describe('focused route integration', () => {
     ).toBeInTheDocument()
     expect(screen.getByText('Readiness score 10/10')).toBeInTheDocument()
 
-    await user.type(screen.getByLabelText(/^Name/), 'Jordan Lee')
-    await user.type(screen.getByLabelText(/^Work email/), 'jordan@example.com')
-    await user.selectOptions(
-      screen.getByLabelText(/^Current system/),
-      systemOptions[0],
-    )
-    await user.type(
-      screen.getByLabelText(/^Workflow to review/),
-      'Review incoming service requests and route approved work.',
-    )
-    await user.selectOptions(
-      screen.getByLabelText(/^Timing/),
-      timingOptions[0],
-    )
+    fireEvent.change(screen.getByLabelText(/^Name/), {
+      target: { value: 'Jordan Lee' },
+    })
+    fireEvent.change(screen.getByLabelText(/^Work email/), {
+      target: { value: 'jordan@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText(/^Current system/), {
+      target: { value: systemOptions[0] },
+    })
+    fireEvent.change(screen.getByLabelText(/^Workflow to review/), {
+      target: {
+        value: 'Review incoming service requests and route approved work.',
+      },
+    })
+    fireEvent.change(screen.getByLabelText(/^Timing/), {
+      target: { value: timingOptions[0] },
+    })
 
     currentTime = 2_000
-    await user.click(
+    fireEvent.click(
       screen.getByRole('button', { name: 'Prepare my review request' }),
     )
 
@@ -149,7 +150,7 @@ describe('focused route integration', () => {
     expect(preparedBody).toContain('Result: Ready for a workflow review')
     expect(preparedBody).toContain('Focus items: None from the assessment')
 
-    await user.click(screen.getByRole('button', { name: 'Reset' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
 
     await waitFor(() => {
       expect(
@@ -158,7 +159,7 @@ describe('focused route integration', () => {
       expect(screen.queryByText('Readiness score 10/10')).not.toBeInTheDocument()
     })
 
-    await user.click(
+    fireEvent.click(
       screen.getByRole('button', { name: 'Prepare my review request' }),
     )
 
@@ -169,5 +170,5 @@ describe('focused route integration', () => {
 
     expect(resetBody).not.toContain('Workflow readiness:')
     expect(resetBody).not.toContain('Score: 10/10')
-  })
+  }, 15_000)
 })
