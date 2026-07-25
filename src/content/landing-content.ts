@@ -85,6 +85,39 @@ export const landingPages = [
   },
   {
     buyerQuestions: [
+      'Which event creates or changes the work order?',
+      'Which system is authoritative for the customer, site, asset, schedule, and required part?',
+      'Who approves dispatch changes, customer commitments, and exception handling?',
+    ],
+    hero: {
+      badge: 'Field service operations',
+      body:
+        'Connect work orders, asset and site context, scheduling, inventory, and service policy to a bounded agent that prepares dispatch decisions and stops at the right approval.',
+      ctas: sharedCtas,
+      reviewOutputs: [
+        'A field service trigger and accountable operations owner',
+        'The CRM, field service, ERP, parts, and scheduling boundary',
+        'Representative cases for a build, prerequisite, or no-build decision',
+      ],
+      reviewTitle: 'What the field service review produces',
+      title: 'Turn field service coordination into an owned, auditable workflow.',
+    },
+    id: 'field-service-operations',
+    outcome:
+      'Dispatch-ready work orders, explicit exceptions, and approved updates across service systems.',
+    path: '/field-service-operations/',
+    proof: [
+      'Maps intake, entitlement, work order, dispatch, parts, service-level, and customer communication steps',
+      'Separates proposed schedules, routes, notes, and assignments from approved system updates',
+      'Routes missing parts, conflicting asset records, coverage gaps, and customer exceptions to a named owner',
+      'Tests normal, urgent, incomplete, rejected, and rescheduled work before a release decision',
+    ],
+    sectionBody:
+      'Start with one dispatch or work-order handoff, then define the sources, allowed updates, approval points, and exception route around it.',
+    sectionTitle: 'Connect the service systems without hiding the dispatch decision.',
+  },
+  {
+    buyerQuestions: [
       'Which fields or clauses change a business decision?',
       'What source evidence must accompany every value?',
       'Who adjudicates missing, conflicting, or low-confidence records?',
@@ -115,6 +148,39 @@ export const landingPages = [
     sectionBody:
       'Start with the fields that drive renewal, obligation, risk, or reporting decisions, then design the evidence and exception path around them.',
     sectionTitle: 'Build the review queue into the data pipeline.',
+  },
+  {
+    buyerQuestions: [
+      'Which event should trigger a renewal, forecast, territory, or capacity decision?',
+      'Which CRM, contract, billing, support, or planning record is authoritative when values conflict?',
+      'Who approves ownership, forecast, pricing, and customer-facing changes?',
+    ],
+    hero: {
+      badge: 'Revenue operations',
+      body:
+        'Replace spreadsheet reconciliation across CRM, planning, billing, support, and reporting with a source-linked workflow that prepares the decision and preserves accountable approval.',
+      ctas: sharedCtas,
+      reviewOutputs: [
+        'A revenue event, decision, and accountable owner',
+        'The source hierarchy, calculations, allowed updates, and approval gate',
+        'Representative cases for a build, prerequisite, or no-build decision',
+      ],
+      reviewTitle: 'What the revenue operations review produces',
+      title: 'Turn revenue operations handoffs into a governed decision workflow.',
+    },
+    id: 'revenue-operations',
+    outcome:
+      'A source-linked revenue decision with an explicit owner, accepted updates, and unresolved conflicts held for review.',
+    path: '/revenue-operations/',
+    proof: [
+      'Maps opportunity, contract, usage, billing, support, planning, and reporting context needed for the decision',
+      'Defines a source hierarchy for conflicting dates, amounts, ownership, stage, and forecast inputs',
+      'Prepares recommendations before any CRM, plan, forecast, or customer-facing action',
+      'Tests new, renewal, incomplete, conflicting, override, and rejected cases before release',
+    ],
+    sectionBody:
+      'Start with one forecast, renewal, territory, or capacity handoff that still depends on spreadsheet reconciliation and manual follow-up.',
+    sectionTitle: 'Make the revenue decision traceable before automating the update.',
   },
   {
     buyerQuestions: [

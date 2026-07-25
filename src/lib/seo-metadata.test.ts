@@ -40,7 +40,9 @@ describe('SEO metadata', () => {
   it.each([
     ['workflow-rescue/index.html', 'https://ahzi.tech/workflow-rescue/'],
     ['salesforce-service/index.html', 'https://ahzi.tech/salesforce-service/'],
+    ['field-service-operations/index.html', 'https://ahzi.tech/field-service-operations/'],
     ['contract-intelligence/index.html', 'https://ahzi.tech/contract-intelligence/'],
+    ['revenue-operations/index.html', 'https://ahzi.tech/revenue-operations/'],
     ['agent-evaluation/index.html', 'https://ahzi.tech/agent-evaluation/'],
   ])('publishes a canonical, social URL, and service for %s', (file, canonical) => {
     const html = htmlFor(file)

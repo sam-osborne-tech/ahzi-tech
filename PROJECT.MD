@@ -16,7 +16,7 @@ Vite + React 19 + TypeScript + Tailwind 4 (via `@tailwindcss/vite`), with `motio
 
 - `src/App.tsx`: page composition for the header, focused narrative, lead funnel, and scroll progress.
 - `src/content/site-content.ts`: typed offerings, agent patterns, Agent Lab scenarios, deep use cases, proof, controls, readiness, booking, and CTA routes.
-- `src/content/landing-content.ts`: buyer-specific entry content and path mapping for workflow rescue, Salesforce service, contract intelligence, and agent evaluation.
+- `src/content/landing-content.ts`: buyer-specific entry content and path mapping for workflow rescue, Salesforce service, field service operations, contract intelligence, revenue operations, and agent evaluation.
 - `src/components/agent-lab.tsx`: manual synthetic run trace with scenario tabs, approval policy, human decision branch, evaluation evidence, keyboard navigation, and reduced-motion handling.
 - `src/components/agent-catalog.tsx`: accessible business-function filters and detailed buildable agent pattern disclosures.
 - `src/components/marketing-components.tsx`: shared section shells, headings, grids, gradient cards, workflow step flows, use-case flows, proof lists, CTA blocks, and image treatments.
@@ -72,7 +72,9 @@ Vite builds five HTML entry points so GitHub Pages serves each route directly wi
 - `/`: full Ahzi funnel
 - `/workflow-rescue/`: one spreadsheet-bound handoff mapped into a governed agent workflow
 - `/salesforce-service/`: Salesforce case triage and governed action
+- `/field-service-operations/`: work-order and dispatch coordination across field service systems
 - `/contract-intelligence/`: source-linked contract data and exception review
+- `/revenue-operations/`: source-linked forecast, renewal, territory, and capacity decisions
 - `/agent-evaluation/`: trace-based evaluation, release gates, and rollback
 
 Each focused page supplies its own canonical URL, social metadata, and Service structured data, then renders the shared funnel with a specific hero and buyer brief.
