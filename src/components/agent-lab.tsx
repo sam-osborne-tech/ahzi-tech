@@ -12,12 +12,13 @@ import {
   Workflow,
   type LucideIcon,
 } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
 import type { KeyboardEvent } from 'react'
 import { useReducer } from 'react'
 import { siteContent } from '../content/site-content'
 import { sectionPhotos } from '../lib/site-assets'
 import { cn } from '../lib/utils'
+import { useHydratedReducedMotion } from '../lib/use-hydrated-reduced-motion'
 import {
   agentLabReducer,
   buildAgentLabRun,
@@ -131,7 +132,7 @@ function PolicyControl({
           >
             <input
               checked={option.id === policy}
-              className="mt-1 accent-[var(--accent)]"
+              className="mt-1 accent-[var(--action)]"
               name="agent-lab-policy"
               onChange={() => dispatch({ policy: option.id, type: 'set-policy' })}
               type="radio"
@@ -186,7 +187,7 @@ function TraceList({
               <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
               <span className="flex-1">{step.label}</span>
               {index < highestStepIndex ? (
-                <Check aria-hidden="true" className="h-4 w-4 text-[var(--accent)]" />
+                <Check aria-hidden="true" className="h-4 w-4 text-[var(--proof)]" />
               ) : null}
             </button>
           </li>
@@ -204,7 +205,7 @@ function ApprovalActions({
   return (
     <div className="mt-5 grid gap-2 sm:grid-cols-2">
       <button
-        className={`${controlButtonClass} bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[var(--control-shadow)] hover:bg-[var(--accent-strong)]`}
+        className={`${controlButtonClass} bg-[var(--action)] text-[var(--action-foreground)] shadow-[var(--control-shadow)] hover:bg-[var(--action-hover)] active:bg-[var(--action-pressed)]`}
         onClick={() => dispatch({ decision: 'approved', type: 'decide' })}
         type="button"
       >
@@ -244,7 +245,7 @@ function TraceDetail({
       key={`${state.scenarioId}-${state.policy}-${state.stepIndex}-${state.decision}`}
       transition={traceTransition(reducedMotion)}
     >
-      <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-muted)]">
+      <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--proof)]">
         Current trace stage
       </div>
       <h3 className="mt-3 text-2xl font-semibold text-[var(--foreground)]">{step.label}</h3>
@@ -283,7 +284,7 @@ function RunNavigation({
         Previous stage
       </button>
       <button
-        className={`${controlButtonClass} bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[var(--control-shadow)] hover:bg-[var(--accent-strong)]`}
+        className={`${controlButtonClass} bg-[var(--action)] text-[var(--action-foreground)] shadow-[var(--control-shadow)] hover:bg-[var(--action-hover)] active:bg-[var(--action-pressed)]`}
         disabled={isComplete || !canContinue}
         onClick={() => dispatch({ type: 'next' })}
         type="button"
@@ -311,7 +312,7 @@ export function AgentLab({
     ...initialAgentLabState,
     scenarioId: scenarioById(initialScenarioId ?? '').id,
   })
-  const reducedMotion = Boolean(useReducedMotion())
+  const reducedMotion = useHydratedReducedMotion()
   const scenario = scenarioById(state.scenarioId)
   const run = buildAgentLabRun(scenario, state.policy, state.decision)
   const currentStep = run[state.stepIndex] ?? run[0]
@@ -340,7 +341,7 @@ export function AgentLab({
               <p className="mt-2 text-sm leading-6 text-[var(--ink-muted)]">
                 {scenario.summary}
               </p>
-              <p className="mt-3 text-xs leading-5 text-[var(--accent-soft)]">
+              <p className="mt-3 text-xs leading-5 text-[var(--proof-strong)]">
                 Active policy: {policyById(state.policy).label}
               </p>
             </div>

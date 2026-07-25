@@ -100,9 +100,9 @@ describe('validateLeadIntake', () => {
 })
 
 describe('collectLeadAttribution', () => {
-  it('preserves campaign values while stripping private URL details', () => {
+  it('retains campaign values, a focused landing path, and only the referrer origin', () => {
     const attribution = collectLeadAttribution(
-      'https://ahzi.tech/?utm_source=linkedin&utm_medium=profile&utm_campaign=crm-review&ignored=value',
+      'https://ahzi.tech/salesforce-service/?utm_source=linkedin&utm_medium=profile&utm_campaign=crm-review&ignored=value#contact',
       'https://partner.example/referrals/list?account=private#record',
     )
 
@@ -112,8 +112,44 @@ describe('collectLeadAttribution', () => {
         utm_medium: 'profile',
         utm_source: 'linkedin',
       },
-      landingPage: 'https://ahzi.tech/',
-      referrer: 'https://partner.example/referrals/list',
+      landingPage: '/salesforce-service/',
+      referrer: 'https://partner.example',
+    })
+  })
+
+  it('uses the first non-empty duplicate and omits empty campaign values', () => {
+    const attribution = collectLeadAttribution(
+      'https://ahzi.tech/contract-intelligence/?utm_source=&utm_source=linkedin&utm_source=ignored&utm_medium=profile&utm_medium=&utm_campaign=',
+      '',
+    )
+
+    expect(attribution).toEqual({
+      campaign: {
+        utm_medium: 'profile',
+        utm_source: 'linkedin',
+      },
+      landingPage: '/contract-intelligence/',
+      referrer: undefined,
+    })
+  })
+
+  it('sanitizes control characters, bounds values, and ignores unknown parameters', () => {
+    const landingUrl = new URL('https://ahzi.tech/revenue-operations/')
+    landingUrl.searchParams.set('utm_source', 'linked\u0000in\nprofile')
+    landingUrl.searchParams.set('utm_medium', 'm'.repeat(200))
+    landingUrl.searchParams.set('utm_campaign', ' campaign \t review ')
+    landingUrl.searchParams.set('utm_content', 'private-creative-detail')
+    landingUrl.searchParams.set('utm_term', 'private-search-detail')
+    landingUrl.searchParams.set('account', 'private-account-detail')
+
+    expect(collectLeadAttribution(landingUrl.toString(), '')).toEqual({
+      campaign: {
+        utm_campaign: 'campaign review',
+        utm_medium: 'm'.repeat(160),
+        utm_source: 'linkedin profile',
+      },
+      landingPage: '/revenue-operations/',
+      referrer: undefined,
     })
   })
 
@@ -125,7 +161,7 @@ describe('collectLeadAttribution', () => {
       ),
     ).toEqual({
       campaign: { utm_source: 'direct' },
-      landingPage: 'https://ahzi.tech/',
+      landingPage: '/',
       referrer: undefined,
     })
     expect(collectLeadAttribution('not a URL', 'also not a URL')).toEqual({
@@ -140,8 +176,16 @@ describe('buildLeadMailTo', () => {
   it('creates an encoded, attributable workflow review draft', () => {
     const mailTo = buildLeadMailTo(validValues, {
       campaign: { utm_campaign: 'crm-review', utm_source: 'linkedin' },
-      landingPage: 'https://ahzi.tech/',
-      referrer: 'https://partner.example/referral',
+      landingPage: '/',
+      referrer: 'https://partner.example',
+    }, {
+      band: 'prerequisites',
+      focus: [
+        'Name one accountable workflow and exception owner.',
+        'Define the allowed action, approval gate, and stop path.',
+      ],
+      score: 6,
+      title: 'Promising, with prerequisites',
     })
     const url = new URL(mailTo)
     const body = url.searchParams.get('body')
@@ -155,6 +199,10 @@ describe('buildLeadMailTo', () => {
     expect(body).toContain('Current system: Salesforce or another CRM')
     expect(body).toContain('utm_source: linkedin')
     expect(body).toContain('utm_campaign: crm-review')
-    expect(body).toContain('Referrer: https://partner.example/referral')
+    expect(body).toContain('Referrer: https://partner.example')
+    expect(body).toContain('Workflow readiness:')
+    expect(body).toContain('Score: 6/10')
+    expect(body).toContain('Result: Promising, with prerequisites')
+    expect(body).toContain('- Name one accountable workflow and exception owner.')
   })
 })

@@ -50,8 +50,8 @@ const minimumMobilePhotoContribution = 0.06
 const minimumPhotoCardOpacity = 1
 const minimumTextContrast = 4.5
 const inspectedBrandRasterHashes = {
-  'ahzi-logo.png': '6698395ec7b583226a380de2258dab11c34dd1d33f7d61e37b814f0cf88a5283',
-  'ahzi-social-v2.png': '0b7b3aeb5b80e59c2cffd0b0ad3611188b1b0cee9beb4025ccb786ec32db5d5f',
+  'ahzi-logo.png': '1f6c54774cc7e8a202b865900d51684b471d6481c806c7ec157674781e4d5b56',
+  'ahzi-social-v2.png': 'e7b09031d8b6262cf12e72e733c23a6f59a2e2ef911ca8ed5ca754e7cbcee6be',
 } as const
 
 beforeAll(async () => {
@@ -300,7 +300,7 @@ describe('stock image backgrounds', () => {
     expect(styles).toContain('object-fit: cover')
   })
 
-  it('keeps active brand sources inside the monochrome palette', () => {
+  it('keeps active brand sources inside the approved complementary palette', () => {
     const sourceFiles = ['favicon.svg', 'ahzi_logo_source.svg', 'ahzi_social_source.svg']
     const allowedChannels = new Set([
       '#000000',
@@ -311,10 +311,14 @@ describe('stock image backgrounds', () => {
       '#b3b3b3',
       '#c7c7c7',
       '#d4d4d4',
+      '#e6a15a',
       '#e5e5e5',
+      '#f0b36d',
       '#f5f5f5',
       '#fafafa',
       '#ffffff',
+      '#78b8ae',
+      '#9acdc5',
     ])
 
     for (const file of sourceFiles) {
@@ -323,13 +327,13 @@ describe('stock image backgrounds', () => {
 
       expect(colors.length, `${file} must declare its palette`).toBeGreaterThan(0)
       colors.forEach((color) =>
-        expect(allowedChannels, `${file} contains non-monochrome ${color}`)
+        expect(allowedChannels, `${file} contains an unapproved brand color ${color}`)
           .toContain(color.toLowerCase()),
       )
     }
   })
 
-  it('ships the inspected monochrome raster renders', () => {
+  it('ships the inspected complementary brand raster renders', () => {
     for (const [file, expectedHash] of Object.entries(inspectedBrandRasterHashes)) {
       const bytes = readFileSync(join(publicDirectory, file))
       const hash = createHash('sha256').update(bytes).digest('hex')

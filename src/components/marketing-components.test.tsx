@@ -147,4 +147,24 @@ describe('marketing components', () => {
     expect(styles).not.toContain('.arcade-hero::before')
     expect(styles).not.toContain('.reveal-in::before')
   })
+
+  it('keeps action and proof colors readable across the dark surface system', () => {
+    const styles = readFileSync('src/index.css', 'utf8')
+    const action = cssHexVariable(styles, '--action')
+    const actionForeground = cssHexVariable(styles, '--action-foreground')
+    const proof = cssHexVariable(styles, '--proof')
+    const proofMuted = cssHexVariable(styles, '--proof-muted')
+    const surfaces = [
+      cssHexVariable(styles, '--background'),
+      cssHexVariable(styles, '--background-soft'),
+      cssHexVariable(styles, '--surface-raised'),
+      cssHexVariable(styles, '--surface-selected'),
+    ]
+
+    expect(contrastRatio(action, actionForeground)).toBeGreaterThanOrEqual(4.5)
+    for (const surface of surfaces) {
+      expect(contrastRatio(proof, surface)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(proofMuted, surface)).toBeGreaterThanOrEqual(4.5)
+    }
+  })
 })

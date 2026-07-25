@@ -1,13 +1,15 @@
 import { ArrowUpRight, RotateCcw } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
-import { useState } from 'react'
+import { motion } from 'motion/react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   assessWorkflowReadiness,
   readinessQuestions,
   type ReadinessAnswers,
   type ReadinessQuestion,
+  type ReadinessResult,
 } from '../lib/workflow-readiness'
 import { cn } from '../lib/utils'
+import { useHydratedReducedMotion } from '../lib/use-hydrated-reduced-motion'
 import { ProofList } from './marketing-components'
 import { Button } from './ui/button'
 
@@ -25,7 +27,7 @@ function Question({
   return (
     <fieldset className="mt-3 rounded-md bg-[rgb(255_255_255_/_2.5%)] p-4">
       <legend className="pr-3 text-base font-semibold text-[var(--foreground)]">
-        <span className="mr-2 text-[var(--accent-muted)]">0{index + 1}</span>
+        <span className="mr-2 text-[var(--proof)]">0{index + 1}</span>
         {question.prompt}
       </legend>
       <div className="mt-4 grid gap-2">
@@ -46,7 +48,7 @@ function Question({
             >
               <input
                 checked={selected}
-                className="mt-1 accent-[var(--accent)]"
+                className="mt-1 accent-[var(--action)]"
                 id={id}
                 name={`readiness-${question.id}`}
                 onChange={() => onAnswer(question.id, option.score)}
@@ -62,13 +64,21 @@ function Question({
   )
 }
 
-export function WorkflowDiagnostic() {
+export function WorkflowDiagnostic({
+  onResult,
+}: {
+  onResult?: (result: ReadinessResult | null) => void
+}) {
   const [answers, setAnswers] = useState<ReadinessAnswers>({})
-  const reducedMotion = Boolean(useReducedMotion())
-  const result = assessWorkflowReadiness(answers)
+  const reducedMotion = useHydratedReducedMotion()
+  const result = useMemo(() => assessWorkflowReadiness(answers), [answers])
   const answeredCount = readinessQuestions.filter(
     ({ id }) => answers[id] !== undefined,
   ).length
+
+  useEffect(() => {
+    onResult?.(result)
+  }, [onResult, result])
 
   const answerQuestion = (
     id: ReadinessQuestion['id'],
@@ -86,7 +96,7 @@ export function WorkflowDiagnostic() {
           </p>
           {answeredCount ? (
             <button
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent-soft)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--proof-strong)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
               onClick={() => setAnswers({})}
               type="button"
             >
@@ -120,7 +130,7 @@ export function WorkflowDiagnostic() {
         >
           {result ? (
             <>
-              <div className="text-sm font-semibold text-[var(--accent-muted)]">
+              <div className="text-sm font-semibold text-[var(--proof)]">
                 Readiness score {result.score}/10
               </div>
               <h3 className="mt-3 text-2xl font-semibold text-[var(--foreground)]">
@@ -144,7 +154,7 @@ export function WorkflowDiagnostic() {
             </>
           ) : (
             <>
-              <div className="text-sm font-semibold text-[var(--accent-muted)]">
+              <div className="text-sm font-semibold text-[var(--proof)]">
                 Readiness score
               </div>
               <h3 className="mt-3 text-2xl font-semibold text-[var(--foreground)]">

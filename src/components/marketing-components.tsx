@@ -99,7 +99,7 @@ export function SectionHeading({
 
   return (
     <div className={cn(centered && 'mx-auto max-w-4xl text-center', className)}>
-      <Badge className={tone === 'ink' ? 'bg-[rgb(255_255_255_/_4%)] text-[var(--accent-soft)]' : undefined}>
+      <Badge className={tone === 'ink' ? 'bg-[var(--proof-wash)] text-[var(--proof-strong)]' : undefined}>
         <Icon aria-hidden="true" className="h-4 w-4" />
         {badge}
       </Badge>
@@ -179,7 +179,7 @@ export function ProofList({
           className={cn('quiet-panel flex items-start gap-3 rounded-md px-4 py-3 text-sm leading-6', textColor)}
           key={item}
         >
-          <BadgeCheck aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-[var(--accent-muted)]" />
+          <BadgeCheck aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-[var(--proof)]" />
           {item}
         </li>
       ))}
@@ -240,7 +240,7 @@ function UseCaseDetail({
 }) {
   return (
     <div className="detail-surface px-4 py-4">
-      <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-muted)]">
+      <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--proof)]">
         {label}
       </dt>
       <dd className="mt-3 text-sm leading-6 text-[var(--foreground-muted)]">{body}</dd>

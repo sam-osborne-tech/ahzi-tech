@@ -62,9 +62,7 @@ export function ContentCarousel<Item>({
   const itemIds = useMemo(() => items.map(getItemId), [getItemId, items])
   const defaultId =
     initialItemId && itemIds.includes(initialItemId) ? initialItemId : itemIds[0] ?? null
-  const [selectedId, setSelectedId] = useState<string | null>(
-    () => linkedItemId(itemIds) ?? defaultId,
-  )
+  const [selectedId, setSelectedId] = useState<string | null>(defaultId)
   const [direction, setDirection] = useState<'backward' | 'forward'>('forward')
   const swipeOrigin = useRef<SwipeOrigin | null>(null)
   const focusedInitialHash = useRef(false)
@@ -95,12 +93,7 @@ export function ContentCarousel<Item>({
     window.addEventListener('popstate', revealLinkedItem)
     if (!focusedInitialHash.current) {
       focusedInitialHash.current = true
-      const initialLinkedId = linkedItemId(itemIds)
-      if (initialLinkedId) {
-        window.requestAnimationFrame(() => {
-          document.getElementById(initialLinkedId)?.focus({ preventScroll: true })
-        })
-      }
+      revealLinkedItem()
     }
     return () => {
       window.removeEventListener('hashchange', revealLinkedItem)

@@ -14,8 +14,10 @@ const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCa
 function pageHeadings() {
   return [
     siteContent.hero.title,
+    ...(siteContent.hero.alternateTitles ?? []),
     siteContent.agentLab.heading.title,
     siteContent.offerings.heading.title,
+    siteContent.platforms.heading,
     ...siteContent.offerings.items.map(({ title }) => title),
     siteContent.agentCatalog.heading.title,
     ...siteContent.agentCatalog.items.map(({ title }) => title),
@@ -86,13 +88,16 @@ function bodyCopy() {
       scenario.evaluation,
     ]),
     siteContent.offerings.heading.body,
+    siteContent.platforms.body,
+    siteContent.platforms.disclaimer,
+    ...siteContent.platforms.items.map(({ focus }) => focus),
     ...siteContent.offerings.items.flatMap(offeringCopy),
     siteContent.agentCatalog.heading.body,
     ...siteContent.agentCatalog.items.flatMap(agentCopy),
     siteContent.useCases.heading.body,
     ...siteContent.useCases.items.flatMap(useCaseCopy),
     siteContent.proof.heading.body,
-    ...siteContent.proof.claims.map(({ body }) => body),
+    ...siteContent.proof.claims.flatMap(({ body, context }) => [context, body]),
     ...siteContent.proof.controls,
     siteContent.engagement.heading.body,
     ...siteContent.engagement.steps.flatMap(({ body, title }) => [title, body]),
@@ -197,6 +202,69 @@ describe('site content', () => {
     siteContent.offerings.items.forEach(assertCompleteOffering)
   })
 
+  it('keeps every requested core capability explicit in the offering system', () => {
+    const copy = [
+      siteContent.offerings.heading.body,
+      ...siteContent.offerings.items.flatMap((offering) => [
+        offering.title,
+        offering.summary,
+        offering.work,
+        ...offering.deliverables,
+      ]),
+      ...siteContent.proof.claims.map(({ body }) => body),
+    ].join('\n')
+
+    expect(copy).toMatch(/senior AI engineering/i)
+    expect(copy).toMatch(/Salesforce/i)
+    expect(copy).toMatch(/cross-stack/i)
+    expect(copy).toMatch(/custom harness/i)
+    expect(copy).toMatch(/agentic engineering/i)
+    expect(copy).toMatch(/business ontology/i)
+    expect(copy).toMatch(/controlled memory/i)
+    expect(copy).toMatch(/model weights/i)
+  })
+
+  it('restores the full historical platform set in its original order', () => {
+    expect(siteContent.platforms.items.map(({ name }) => name)).toEqual([
+      'OpenAI',
+      'Anthropic',
+      'Salesforce Agentforce',
+      'Google Gemini',
+      'Microsoft Copilot',
+      'AWS Bedrock',
+      'Meta Llama',
+      'Mistral AI',
+      'Cohere',
+      'Perplexity',
+    ])
+
+    const markup = renderToStaticMarkup(createElement(App))
+    expect(markup.match(/data-platform-chip=/g)).toHaveLength(10)
+    siteContent.platforms.items.forEach(({ name }) =>
+      expect(markup).toContain(`data-platform-chip="${name}"`),
+    )
+    expect(siteContent.platforms.items.map(({ accent }) => accent)).toEqual([
+      '#74aa9c',
+      '#d4b896',
+      '#00a1e0',
+      '#8e75b2',
+      '#f25022',
+      '#ff9900',
+      '#0668e1',
+      '#fa520f',
+      '#39594d',
+      '#20b8a7',
+    ])
+    expect(markup).toContain(siteContent.platforms.disclaimer)
+  })
+
+  it('defines one canonical hero headline plus five alternatives', () => {
+    expect(siteContent.hero.alternateTitles).toHaveLength(5)
+    expect(
+      new Set([siteContent.hero.title, ...siteContent.hero.alternateTitles]).size,
+    ).toBe(6)
+  })
+
   it('defines at least six complete agents', () => {
     expect(siteContent.agentCatalog.items.length).toBeGreaterThanOrEqual(6)
     siteContent.agentCatalog.items.forEach(assertCompleteAgent)
@@ -254,7 +322,7 @@ describe('site content', () => {
 
     expect(copy).not.toMatch(/[–—]/)
     expect(copy).not.toMatch(
-      /\b(?:certified partner|guaranteed|industry-leading|best-in-class|cost savings|roi|accuracy rate)\b/i,
+      /\b(?:certified partner|guaranteed|industry-leading|best-in-class|world-class|cost savings|roi|accuracy rate)\b/i,
     )
     expect(copy).not.toMatch(/\$\s?\d|\d+\s?%/)
   })

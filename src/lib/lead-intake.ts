@@ -1,4 +1,5 @@
 import { buildMailTo } from './contact'
+import type { ReadinessResult } from './workflow-readiness'
 
 const minimumSubmissionTimeMs = 1_500
 const maximumEmailLength = 254
@@ -27,8 +28,6 @@ const campaignKeys = [
   'utm_source',
   'utm_medium',
   'utm_campaign',
-  'utm_content',
-  'utm_term',
 ] as const
 
 type CampaignKey = (typeof campaignKeys)[number]
@@ -50,6 +49,11 @@ export type LeadAttribution = {
   landingPage: string
   referrer?: string
 }
+
+export type LeadReadinessContext = Pick<
+  ReadinessResult,
+  'band' | 'focus' | 'score' | 'title'
+>
 
 export type LeadValidationResult = {
   errors: Partial<Record<LeadIntakeField, string>>
@@ -138,35 +142,43 @@ function safeUrl(value: string) {
   }
 }
 
-function safePageReference(url: URL | undefined) {
-  return url
-    ? cleanSingleLine(`${url.origin}${url.pathname}`, maximumAttributionLength)
-    : ''
+function safeLandingPath(url: URL | undefined) {
+  return url ? cleanSingleLine(url.pathname, maximumAttributionLength) : ''
+}
+
+function safeReferrerOrigin(url: URL | undefined) {
+  return url ? cleanSingleLine(url.origin, maximumAttributionLength) : ''
+}
+
+function firstCampaignValue(url: URL, key: CampaignKey) {
+  return url.searchParams
+    .getAll(key)
+    .map((value) => cleanSingleLine(value, maximumAttributionLength))
+    .find(Boolean)
 }
 
 export function collectLeadAttribution(locationHref: string, referrer: string): LeadAttribution {
   const campaign: LeadAttribution['campaign'] = {}
   const landingUrl = safeUrl(locationHref)
-  const landingPage = safePageReference(landingUrl) || 'Unknown'
+  const landingPage = safeLandingPath(landingUrl) || 'Unknown'
 
   if (landingUrl) {
     for (const key of campaignKeys) {
-      const value = cleanSingleLine(
-        landingUrl.searchParams.get(key) ?? '',
-        maximumAttributionLength,
-      )
+      const value = firstCampaignValue(landingUrl, key)
       if (value) campaign[key] = value
     }
   }
 
   const referrerUrl = safeUrl(referrer)
-  const referrerPage = safePageReference(referrerUrl)
+  const referrerOrigin = safeReferrerOrigin(referrerUrl)
 
   return {
     campaign,
     landingPage,
     referrer:
-      referrerPage && referrerUrl?.origin !== landingUrl?.origin ? referrerPage : undefined,
+      referrerOrigin && referrerUrl?.origin !== landingUrl?.origin
+        ? referrerOrigin
+        : undefined,
   }
 }
 
@@ -181,7 +193,24 @@ function attributionLines(attribution: LeadAttribution) {
   return lines
 }
 
-export function buildLeadMailTo(values: LeadIntakeValues, attribution: LeadAttribution) {
+function readinessLines(readiness?: LeadReadinessContext | null) {
+  if (!readiness) return []
+
+  return [
+    '',
+    'Workflow readiness:',
+    `Score: ${readiness.score}/10`,
+    `Result: ${readiness.title}`,
+    readiness.focus.length ? 'Focus items:' : 'Focus items: None from the assessment',
+    ...readiness.focus.map((item) => `- ${item}`),
+  ]
+}
+
+export function buildLeadMailTo(
+  values: LeadIntakeValues,
+  attribution: LeadAttribution,
+  readiness?: LeadReadinessContext | null,
+) {
   const name = cleanSingleLine(values.name, maximumNameLength)
   const company = cleanSingleLine(values.company, maximumCompanyLength)
   const email = cleanSingleLine(values.email, maximumEmailLength)
@@ -200,6 +229,7 @@ export function buildLeadMailTo(values: LeadIntakeValues, attribution: LeadAttri
     '',
     'Workflow to review:',
     workflow,
+    ...readinessLines(readiness),
     '',
     'Source attribution:',
     ...attributionLines(attribution),

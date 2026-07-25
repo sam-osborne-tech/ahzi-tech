@@ -1,5 +1,5 @@
 import { Bot } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
 import { useState } from 'react'
 import {
   siteContent,
@@ -7,6 +7,7 @@ import {
 } from '../content/site-content'
 import { sectionPhotos } from '../lib/site-assets'
 import { cn } from '../lib/utils'
+import { useHydratedReducedMotion } from '../lib/use-hydrated-reduced-motion'
 import {
   filterAgentPatterns,
   type AgentFilter,
@@ -20,7 +21,7 @@ import {
 function AgentDetail({ body, label }: { body: string; label: string }) {
   return (
     <div className="detail-surface p-4">
-      <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent-muted)]">
+      <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--proof)]">
         {label}
       </dt>
       <dd className="mt-2 text-sm leading-6 text-[var(--foreground-muted)]">{body}</dd>
@@ -35,7 +36,7 @@ function agentCarouselId(agent: AgentPatternContent) {
 function AgentSummary({ businessFunction, outcome, title }: AgentPatternContent) {
   return (
     <span className="grid gap-2 text-left sm:grid-cols-[8rem_minmax(14rem,0.85fr)_minmax(18rem,1.15fr)] sm:items-center sm:gap-5">
-      <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-muted)]">
+      <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--proof)]">
         {businessFunction}
       </span>
       <span className="text-lg font-semibold text-[var(--foreground)]">{title}</span>
@@ -59,7 +60,7 @@ function AgentPanel({ agent }: { agent: AgentPatternContent }) {
 
 export function AgentCatalog({ initialAgentId }: { initialAgentId?: string }) {
   const [filter, setFilter] = useState<AgentFilter>('All')
-  const reducedMotion = Boolean(useReducedMotion())
+  const reducedMotion = useHydratedReducedMotion()
   const visiblePatterns = filterAgentPatterns(siteContent.agentCatalog.items, filter)
   const selectFilter = (option: AgentFilter) => {
     setFilter(option)

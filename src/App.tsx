@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { AgentCatalog } from './components/agent-catalog'
 import { AgentLab } from './components/agent-lab'
 import { ScrollProgress } from './components/scroll-progress'
@@ -17,9 +18,10 @@ import { useProtectedContact } from './components/use-protected-contact'
 import { useSectionReveals } from './components/use-section-reveals'
 import { useStableHashNavigation } from './components/use-stable-hash-navigation'
 import { Button } from './components/ui/button'
-import { landingForPath } from './content/landing-content'
+import { landingForPath, landingPages } from './content/landing-content'
 import { siteContent } from './content/site-content'
 import { footerLinkClass, foregroundHoverClass } from './lib/style-classes'
+import type { ReadinessResult } from './lib/workflow-readiness'
 
 function SiteHeader() {
   const headerLinks = siteContent.nav.filter(({ target }) => target !== '#schedule')
@@ -30,7 +32,7 @@ function SiteHeader() {
         <a
           aria-label="Ahzi home"
           className={`flex items-center gap-3 ${foregroundHoverClass}`}
-          href="#top"
+          href="/"
         >
           <AhziWordmark />
         </a>
@@ -59,20 +61,37 @@ function SiteHeader() {
 function SiteFooter() {
   return (
     <footer className="bg-[var(--background-soft)] px-5 py-8 text-sm text-[var(--foreground-subtle)] sm:px-8">
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <span>{siteContent.footer.tagline}</span>
-        <a className={footerLinkClass} href={siteContent.footer.cta.target}>
-          {siteContent.footer.cta.label}
-        </a>
+      <div className="mx-auto max-w-7xl">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <span>{siteContent.footer.tagline}</span>
+          <a className={footerLinkClass} href={siteContent.footer.cta.target}>
+            {siteContent.footer.cta.label}
+          </a>
+        </div>
+        <nav
+          aria-label="Workflow solution pages"
+          className="mt-6 grid gap-x-6 gap-y-3 border-t border-[var(--line)] pt-6 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {landingPages.map((page) => (
+            <a className={footerLinkClass} href={page.path} key={page.path}>
+              {page.hero.badge}
+            </a>
+          ))}
+        </nav>
       </div>
     </footer>
   )
 }
 
-function App() {
+export type AppProps = {
+  pathname?: string
+}
+
+function App({ pathname }: AppProps = {}) {
   const { contactNotice, prepareLeadDraft } = useProtectedContact()
+  const [readinessResult, setReadinessResult] = useState<ReadinessResult | null>(null)
   const landing = landingForPath(
-    typeof window === 'undefined' ? '/' : window.location.pathname,
+    pathname ?? (typeof window === 'undefined' ? '/' : window.location.pathname),
   )
 
   useSectionReveals()
@@ -84,15 +103,19 @@ function App() {
       <SiteHeader />
       <HeroSection hero={landing?.hero} />
       {landing ? <LandingFocusSection landing={landing} /> : null}
+      <ProofSection />
       <AgentLab initialScenarioId={landing?.agentLabScenarioId} />
       <OfferingsSection initialItemId={landing?.carouselDefaults.offeringId} />
       <AgentCatalog initialAgentId={landing?.carouselDefaults.agentId} />
       <UseCasesSection initialItemId={landing?.carouselDefaults.useCaseId} />
-      <ProofSection />
       <EngagementSection />
-      <ReadinessSection />
-      <BookingSection />
-      <ConversionSection contactNotice={contactNotice} onPrepareDraft={prepareLeadDraft} />
+      <ReadinessSection onResult={setReadinessResult} />
+      <BookingSection landing={landing} />
+      <ConversionSection
+        contactNotice={contactNotice}
+        onPrepareDraft={prepareLeadDraft}
+        readinessResult={readinessResult}
+      />
       <SiteFooter />
       <ScrollProgress />
     </main>

@@ -2,6 +2,10 @@ import type { HeroContent } from './site-content'
 
 export type LandingContent = {
   agentLabScenarioId?: string
+  booking: {
+    ctaLabel: string
+    title: string
+  }
   buyerQuestions: readonly string[]
   carouselDefaults: {
     agentId?: string
@@ -25,6 +29,10 @@ const sharedCtas = [
 export const landingPages = [
   {
     agentLabScenarioId: 'service-triage',
+    booking: {
+      ctaLabel: 'Book the workflow rescue review',
+      title: 'Put the spreadsheet-bound handoff on the calendar.',
+    },
     buyerQuestions: [
       'Which event creates or changes the spreadsheet record?',
       'Which system or source is authoritative when values conflict?',
@@ -64,6 +72,10 @@ export const landingPages = [
   },
   {
     agentLabScenarioId: 'service-triage',
+    booking: {
+      ctaLabel: 'Book the Salesforce service review',
+      title: 'Put one Salesforce service workflow on the calendar.',
+    },
     buyerQuestions: [
       'Which case event should trigger the agent?',
       'Which records and policies are authoritative?',
@@ -103,6 +115,10 @@ export const landingPages = [
   },
   {
     agentLabScenarioId: 'field-service-dispatch',
+    booking: {
+      ctaLabel: 'Book the field service review',
+      title: 'Put one field service handoff on the calendar.',
+    },
     buyerQuestions: [
       'Which event creates or changes the work order?',
       'Which system is authoritative for the customer, site, asset, schedule, and required part?',
@@ -142,6 +158,10 @@ export const landingPages = [
   },
   {
     agentLabScenarioId: 'contract-extraction',
+    booking: {
+      ctaLabel: 'Book the contract intelligence review',
+      title: 'Put one contract data workflow on the calendar.',
+    },
     buyerQuestions: [
       'Which fields or clauses change a business decision?',
       'What source evidence must accompany every value?',
@@ -181,6 +201,10 @@ export const landingPages = [
   },
   {
     agentLabScenarioId: 'account-preparation',
+    booking: {
+      ctaLabel: 'Book the revenue operations review',
+      title: 'Put one revenue operations handoff on the calendar.',
+    },
     buyerQuestions: [
       'Which event should trigger a renewal, forecast, territory, or capacity decision?',
       'Which CRM, contract, billing, support, or planning record is authoritative when values conflict?',
@@ -220,6 +244,10 @@ export const landingPages = [
   },
   {
     agentLabScenarioId: 'release-evaluation',
+    booking: {
+      ctaLabel: 'Book the agent evaluation review',
+      title: 'Put one agent release decision on the calendar.',
+    },
     buyerQuestions: [
       'Which representative cases define an acceptable release?',
       'Which intermediate decisions and tool calls need scoring?',
@@ -260,8 +288,13 @@ export const landingPages = [
 ] as const satisfies readonly LandingContent[]
 
 function normalizePathname(pathname: string) {
-  const normalized = `/${pathname.split('?')[0].split('#')[0].replace(/^\/+|\/+$/g, '')}/`
-  return normalized === '//' ? '/' : normalized
+  const routePath = pathname
+    .split('?')[0]
+    .split('#')[0]
+    .replace(/\/index\.html$/i, '/')
+  const routeKey = routePath.replace(/^\/+|\/+$/g, '')
+
+  return routeKey ? `/${routeKey}/` : '/'
 }
 
 export function landingForPath(pathname: string) {

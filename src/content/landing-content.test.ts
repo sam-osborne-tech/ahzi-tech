@@ -6,6 +6,7 @@ describe('landing content routing', () => {
   it.each(landingPages)('maps $path to $id', ({ id, path }) => {
     expect(landingForPath(path)?.id).toBe(id)
     expect(landingForPath(path.slice(0, -1))?.id).toBe(id)
+    expect(landingForPath(`${path}index.html`)?.id).toBe(id)
   })
 
   it('does not treat the home page or unknown paths as focused landing pages', () => {
@@ -21,6 +22,8 @@ describe('landing content routing', () => {
       ])
       expect(page.buyerQuestions).toHaveLength(3)
       expect(page.proof).toHaveLength(4)
+      expect(page.booking.ctaLabel).toMatch(/^Book the .+ review$/)
+      expect(page.booking.title).toMatch(/calendar\.$/)
     }
   })
 

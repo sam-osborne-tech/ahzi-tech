@@ -7,6 +7,15 @@ import { landingPages } from '../content/landing-content'
 const scriptStart = '<script type="application/ld+json">'
 const scriptEnd = '</script>'
 const siteOrigin = 'https://ahzi.tech'
+const expectedTitles = [
+  ['index.html', 'AI Agent Development Services | Ahzi'],
+  ['workflow-rescue/index.html', 'Spreadsheet Workflow Automation | Ahzi'],
+  ['salesforce-service/index.html', 'Salesforce AI Agent Implementation | Ahzi'],
+  ['field-service-operations/index.html', 'Field Service Workflow Automation | Ahzi'],
+  ['contract-intelligence/index.html', 'Contract Intelligence Systems | Ahzi'],
+  ['revenue-operations/index.html', 'Revenue Operations Automation | Ahzi'],
+  ['agent-evaluation/index.html', 'AI Agent Evaluation and Operations | Ahzi'],
+] as const
 
 function htmlFor(relativePath: string) {
   return readFileSync(new URL(`../../${relativePath}`, import.meta.url), 'utf8')
@@ -44,7 +53,21 @@ describe('SEO metadata', () => {
     expect(new Set(descriptions).size).toBe(sourcePages.length)
     expect(titles).not.toContain(undefined)
     expect(descriptions).not.toContain(undefined)
+    for (const [file, title] of expectedTitles) {
+      const html = htmlFor(file)
+
+      expect(html).toContain(`<title>${title}</title>`)
+      expect(html).toContain(`<meta property="og:title" content="${title}"`)
+      expect(html).toContain(`<meta name="twitter:title" content="${title}"`)
+    }
     for (const html of sourcePages) {
+      const openGraphImageAlt = html.match(
+        /<meta\s+property="og:image:alt"\s+content="([^"]+)"/s,
+      )?.[1]
+      const twitterImageAlt = html.match(
+        /<meta\s+name="twitter:image:alt"\s+content="([^"]+)"/s,
+      )?.[1]
+
       expect(html).toContain('<meta name="theme-color" content="#050505"')
       expect(html).toContain(
         `<meta property="og:image" content="${siteOrigin}/ahzi-social-v2.png"`,
@@ -52,6 +75,8 @@ describe('SEO metadata', () => {
       expect(html).toContain(
         `<meta name="twitter:image" content="${siteOrigin}/ahzi-social-v2.png"`,
       )
+      expect(openGraphImageAlt).toBeTruthy()
+      expect(twitterImageAlt).toBe(openGraphImageAlt)
     }
     for (const { path } of landingPages) {
       const html = htmlFor(`${path.slice(1)}index.html`)

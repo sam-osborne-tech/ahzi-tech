@@ -56,7 +56,7 @@ describe('ContentCarousel', () => {
       .toBeEnabled()
   })
 
-  it('uses a relevant default without overriding a direct deep link', () => {
+  it('uses a relevant default before applying a direct deep link after mount', async () => {
     const { unmount } = renderCarousel('sample-beta')
 
     expect(screen.getByRole('tab', { name: 'Show Beta' })).toHaveAttribute(
@@ -67,9 +67,11 @@ describe('ContentCarousel', () => {
 
     window.history.replaceState(null, '', '#sample-gamma')
     renderCarousel('sample-beta')
-    expect(screen.getByRole('tab', { name: 'Show Gamma' })).toHaveAttribute(
-      'aria-selected',
-      'true',
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Show Gamma' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      ),
     )
   })
 

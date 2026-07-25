@@ -8,7 +8,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-[var(--accent)] text-[var(--accent-foreground)] hover:bg-[var(--accent-strong)]',
+          'bg-[var(--action)] text-[var(--action-foreground)] hover:bg-[var(--action-hover)] active:bg-[var(--action-pressed)]',
         outline:
           'bg-[var(--surface-raised)] text-[var(--foreground)] shadow-[var(--control-shadow)] hover:bg-[var(--surface-selected)]',
         ghost:

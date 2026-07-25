@@ -12,14 +12,19 @@ Public marketing site for Ahzi LLC (Sam's Georgia LLC, S-Corp election) at https
 
 ## Stack and layout
 
-Vite + React 19 + TypeScript + Tailwind 4 (via `@tailwindcss/vite`), with `motion` for reduced-motion-aware hero and Agent Lab state transitions.
+Vite + React 19 + TypeScript + Tailwind 4 (via `@tailwindcss/vite`), with `motion` for reduced-motion-aware hero and Agent Lab state transitions and `react-icons` for the restored platform chip marks.
 
 - `src/App.tsx`: page composition for the header, focused narrative, lead funnel, and scroll progress.
+- `src/main.tsx`: hydrates prerendered HTML in the browser and retains a client-render fallback for development.
+- `src/entry-server.tsx`: renders the seven canonical routes to HTML during the production build.
+- `scripts/prerender.mjs`: injects each server render into its matching Vite HTML entry and removes the temporary server bundle.
 - `src/content/site-content.ts`: typed offerings, agent patterns, Agent Lab scenarios, deep use cases, proof, controls, readiness, booking, and CTA routes.
 - `src/content/landing-content.ts`: buyer-specific entry content and path mapping for workflow rescue, Salesforce service, field service operations, contract intelligence, revenue operations, and agent evaluation.
 - `src/components/agent-lab.tsx`: manual synthetic run trace with scenario tabs, approval policy, human decision branch, evaluation evidence, keyboard navigation, and reduced-motion handling.
 - `src/components/agent-catalog.tsx`: accessible business-function filters and detailed buildable agent pattern carousel.
 - `src/components/content-carousel.tsx`: named slide picker, finite previous and next controls, deep links, keyboard navigation, touch swipes, and reduced-motion behavior shared by the offerings, agent catalog, and workflow walkthroughs.
+- `src/components/hero-headline-carousel.tsx`: six-message homepage H1 carousel with a stable shared frame, direct selectors, pause control, hover and focus pausing, and reduced-motion opt-out.
+- `src/components/platform-chips.tsx`: compact implementation-target chips for the ten restored AI, CRM, cloud, and open-model platforms.
 - `src/components/marketing-components.tsx`: shared section shells, headings, grids, gradient cards, workflow step flows, use-case flows, proof lists, CTA blocks, and image treatments.
 - `src/components/site-sections.tsx`: focused business sections for the promise, productized offerings, deep use cases, public proof, a source-to-release evidence chain, readiness, booking, and conversion.
 - `src/components/workflow-diagnostic.tsx`: five-question local readiness assessment. Answers remain in browser memory and are never transmitted.
@@ -27,11 +32,11 @@ Vite + React 19 + TypeScript + Tailwind 4 (via `@tailwindcss/vite`), with `motio
 - `src/components/`: `scroll-progress.tsx` provides the top progress bar; the header provides section links from 1024px upward; `use-section-reveals.ts` owns the reveal state machine.
 - `public/photos/`: self-hosted webp photography. `public/ahzi-social-v2.png` is the OG card, `public/ahzi-logo.png` + `ahzi_logo_source.svg` the logo.
 
-Commands: `npm run test` (Vitest), `npm run build` (tsc + Vite), `npm run lint` (ESLint), `npm run preview -- --port 4173 --strictPort` for local preview of `dist/`. Tests, lint, and build must be green before any commit.
+Commands: `npm run test` (Vitest), `npm run build` (tsc, client build, server build, and static prerender), `npm run lint` (ESLint), `npm run preview -- --port 4173 --strictPort` for local preview of `dist/`. Tests, lint, and build must be green before any commit.
 
 ## Design system
 
-Calm monochrome professional with black, gray, and white tokens in `src/index.css` `:root`. White is reserved for primary actions and focus visibility. Tonal surfaces, low-contrast inset highlights, restrained shadow, named carousel selectors, strong type hierarchy, and product-native evidence flows provide the visual structure. Visible outlines are reserved for inputs, focus, and necessary structural separation. No blue, neon, magenta, bright green, glow shadows, or arcade styling. Shared tint variables `--line`, `--line-strong`, and `--accent-wash` drive necessary boundaries and washes; do not hardcode new color accents. Content cards over photography use the shared opaque layered `--photo-card-*` gradients, never a flat color fill or translucent glass surface; grayscale photography stays visible around the card bounds.
+Calm charcoal foundation with restrained complementary accents in `src/index.css` `:root`. Warm apricot `--action` tokens are reserved for primary calls to action, approval, active headline selection, and invalid-state attention. Mineral teal `--proof` tokens identify evidence, completed steps, platform context, selected system state, and focus visibility. Do not swap these semantic roles or spread either color across every surface. Tonal black and gray surfaces, low-contrast inset highlights, restrained shadow, strong type hierarchy, and product-native evidence flows remain the visual structure. No electric blue, neon, magenta, bright green, glow shadows, rainbow card treatments, or arcade styling. Shared action, proof, line, wash, and border tokens drive all color usage; do not hardcode new interface accents. Content cards over photography use the shared opaque neutral `--photo-card-*` gradients, never a flat color fill or translucent glass surface; grayscale photography stays visible around the card bounds.
 
 ## Reveal state machine (do not regress this)
 
@@ -57,18 +62,20 @@ Past defects this design exists to prevent (all shipped and hit by Sam before be
 - Never name clients or employers. Engagements are described concretely but anonymously ("a contract-intelligence run over 5,000+ agreements with population-level verification", "AI delivery inside a utility-scale enterprise").
 - No em dashes or en dashes anywhere, including site copy, commits, and this file.
 - The Agent Lab uses sample records, requires manual progression, and keeps approval and exception branches inspectable. Describe the sample inputs directly; do not add defensive disclaimers about models, customer data, or production execution.
+- Core offerings preserve the productized engagement IDs used by focused routes while covering AI transformation engineering, Salesforce and cross-stack systems, custom agent harnesses, agentic engineering enablement, business-specific model and memory systems, document intelligence, and evaluation operations.
+- The platform strip contains the recovered ten implementation targets in historical order. It describes systems Ahzi builds with, not a certification or reseller relationship.
 
 ## Contact wiring
 
 - Email: built at submit time from protected parts in `src/lib/contact.ts`. `src/components/use-protected-contact.ts` requires a trusted user event plus a 900ms page-settle before `mailto:` fires; synthetic submissions show a retry notice instead. That guard blocking automation is correct behavior, not a bug.
 - The lead form validates and prepares a local email draft. It sends no network request and loads no analytics or third-party form script.
-- The readiness diagnostic scores five explicit workflow dimensions in local React state and sends no answers over the network.
+- The readiness diagnostic scores five explicit workflow dimensions in local React state. It can add the derived score, result, and focus items to the local email draft, but it does not include individual answers or send a network request.
 - Live scheduling opens the Ahzi Google Calendar appointment schedule from the single booking URL in `src/content/site-content.ts`.
 - Marketing CTAs route to section anchors, the lead form, or the booking page. Marketing routes are single-sourced in `src/content/site-content.ts`.
 
 ## Focused buyer pages
 
-Vite builds five HTML entry points so GitHub Pages serves each route directly without a single-page fallback:
+Vite builds and prerenders seven HTML entry points so GitHub Pages serves each route directly with crawlable content and no single-page fallback:
 
 - `/`: full Ahzi funnel
 - `/workflow-rescue/`: one spreadsheet-bound handoff mapped into a governed agent workflow
@@ -78,7 +85,7 @@ Vite builds five HTML entry points so GitHub Pages serves each route directly wi
 - `/revenue-operations/`: source-linked forecast, renewal, territory, and capacity decisions
 - `/agent-evaluation/`: trace-based evaluation, release gates, and rollback
 
-Each focused page supplies its own canonical URL, social metadata, and Service structured data, then renders the shared funnel with a specific hero and buyer brief.
+Each focused page supplies its own canonical URL, social metadata, Service structured data, hero, buyer brief, and booking language. Every prerendered route includes plain internal links to all focused solutions, and the header wordmark links back to the homepage.
 
 ## Photography
 
@@ -106,7 +113,7 @@ After every change, on the LIVE deployed site (not just preview):
 4. Verify reveals re-fire in BOTH directions (sample `reveal-in` class state and mid-transition opacities per section).
 5. Deploy is done only after live validation passes. Wait for the Pages run to complete, confirm the served bundle hash changed, and hard-reload (stale tabs have produced false readings).
 
-Use the native `user-browser` MCP for local visual verification when it is healthy. If it is unavailable, keep implementation and deterministic checks moving, do not open another browser context, and report the pixel-level visual gap.
+Use the Codex in-app Browser plugin for local and production visual verification. Reuse the current tab and session. If it is unavailable, keep implementation and deterministic checks moving, do not open another browser context, and report the pixel-level visual gap.
 
 ## History pointers
 

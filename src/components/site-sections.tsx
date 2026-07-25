@@ -10,7 +10,7 @@ import {
   Video,
   Workflow,
 } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
 import type { LandingContent } from '../content/landing-content'
 import {
   siteContent,
@@ -18,8 +18,12 @@ import {
   type OfferingContent,
 } from '../content/site-content'
 import { insetPhotos, sectionPhotos } from '../lib/site-assets'
+import { useHydratedReducedMotion } from '../lib/use-hydrated-reduced-motion'
+import type { ReadinessResult } from '../lib/workflow-readiness'
 import { ContentCarousel } from './content-carousel'
+import { HeroHeadlineCarousel } from './hero-headline-carousel'
 import { LeadIntakeForm } from './lead-intake-form'
+import { PlatformChips } from './platform-chips'
 import { WorkflowDiagnostic } from './workflow-diagnostic'
 import {
   CtaBlock,
@@ -37,7 +41,7 @@ import { Badge } from './ui/badge'
 export function AhziWordmark() {
   return (
     <span className="inline-flex items-center gap-2.5">
-      <span className="grid h-9 w-9 place-items-center rounded-md bg-[var(--surface-raised)] text-[var(--accent-muted)] shadow-[var(--control-shadow)]">
+      <span className="grid h-9 w-9 place-items-center rounded-md bg-[var(--surface-raised)] text-[var(--action)] shadow-[var(--control-shadow)]">
         <svg
           aria-hidden="true"
           className="h-6 w-6"
@@ -72,7 +76,8 @@ function HeroReviewCard({ hero }: { hero: HeroContent }) {
 }
 
 export function HeroSection({ hero = siteContent.hero }: { hero?: HeroContent }) {
-  const reducedMotion = Boolean(useReducedMotion())
+  const reducedMotion = useHydratedReducedMotion()
+  const headlines = [hero.title, ...(hero.alternateTitles ?? [])]
   const actions: CtaAction[] = [
     { ...hero.ctas[0], icon: Route },
     { ...hero.ctas[1], variant: 'outline' },
@@ -82,17 +87,16 @@ export function HeroSection({ hero = siteContent.hero }: { hero?: HeroContent })
     <section className="arcade-hero relative flex min-h-[78svh] items-center px-5 pt-24 sm:px-8" id="top">
       <SectionPhoto {...sectionPhotos.hero} />
       <SignalField />
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-10 py-16 lg:grid-cols-[minmax(0,1.28fr)_minmax(20rem,0.72fr)] lg:items-center">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-10 py-16 xl:grid-cols-[minmax(0,1.28fr)_minmax(20rem,0.72fr)] xl:items-center">
         <div className="max-w-4xl">
           <Badge><BadgeCheck aria-hidden="true" className="h-4 w-4" />{hero.badge}</Badge>
-          <motion.h1
+          <motion.div
             animate={{ opacity: 1, y: 0 }}
-            className="arcade-title mt-8 max-w-5xl text-balance text-5xl font-semibold leading-[0.98] text-[var(--foreground)] sm:text-7xl"
             initial={reducedMotion ? false : { opacity: 0.62, y: 10 }}
             transition={{ duration: reducedMotion ? 0 : 0.45, ease: 'easeOut' }}
           >
-            {hero.title}
-          </motion.h1>
+            <HeroHeadlineCarousel headlines={headlines} />
+          </motion.div>
           <p className="mt-8 max-w-2xl text-lg leading-8 text-[var(--foreground-muted)] sm:text-xl">{hero.body}</p>
           <CtaBlock actions={actions} className="mt-10" />
         </div>
@@ -126,13 +130,13 @@ export function LandingFocusSection({ landing }: { landing: LandingContent }) {
             <ol className="mt-5 grid gap-4">
               {landing.buyerQuestions.map((question, index) => (
                 <li className="flex items-start gap-3 text-sm leading-6 text-[var(--foreground-muted)]" key={question}>
-                  <span className="font-semibold text-[var(--accent-muted)]">0{index + 1}</span>
+                  <span className="font-semibold text-[var(--proof)]">0{index + 1}</span>
                   {question}
                 </li>
               ))}
             </ol>
             <div className="quiet-panel mt-6 rounded-md p-4">
-              <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-muted)]">
+              <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--proof)]">
                 Target outcome
               </div>
               <p className="mt-3 text-sm leading-6 text-[var(--foreground)]">
@@ -149,7 +153,7 @@ export function LandingFocusSection({ landing }: { landing: LandingContent }) {
 function OfferingDetail({ body, label }: { body: string; label: string }) {
   return (
     <div className="detail-surface p-4">
-      <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent-muted)]">
+      <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--proof)]">
         {label}
       </dt>
       <dd className="mt-2 text-sm leading-6 text-[var(--foreground-muted)]">{body}</dd>
@@ -164,7 +168,7 @@ function offeringId(offering: OfferingContent) {
 function OfferingSummary({ label, summary, title }: OfferingContent) {
   return (
     <span className="grid gap-2 text-left sm:grid-cols-[7rem_minmax(12rem,0.8fr)_minmax(16rem,1.2fr)] sm:items-center sm:gap-5">
-      <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-muted)]">
+      <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--proof)]">
         {label}
       </span>
       <span className="text-lg font-semibold text-[var(--foreground)]">{title}</span>
@@ -183,7 +187,7 @@ function OfferingPanel({ offering }: { offering: OfferingContent }) {
         <OfferingDetail body={offering.systems} label="Boundary" />
       </dl>
       <div className="mt-5">
-        <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent-muted)]">
+        <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--proof)]">
           Deliverables
         </div>
         <ProofList className="mt-3" items={offering.deliverables} />
@@ -207,7 +211,7 @@ export function OfferingsSection({ initialItemId }: { initialItemId?: string }) 
         <SectionHeading icon={Boxes} {...siteContent.offerings.heading} />
         <ContentCarousel
           ariaLabel="Ahzi offerings"
-          className="mt-10"
+          className="mt-12"
           getItemId={offeringId}
           getItemLabel={({ title }) => title}
           groupId="offerings"
@@ -216,6 +220,7 @@ export function OfferingsSection({ initialItemId }: { initialItemId?: string }) 
           renderPanel={(offering) => <OfferingPanel offering={offering} />}
           renderSummary={(offering) => <OfferingSummary {...offering} />}
         />
+        <PlatformChips />
       </div>
     </SectionShell>
   )
@@ -238,7 +243,7 @@ export function UseCasesSection({ initialItemId }: { initialItemId?: string }) {
           renderSummary={({ label, summary, title }) => (
             <span className="grid gap-2 text-left sm:grid-cols-[minmax(12rem,0.8fr)_minmax(18rem,1.2fr)] sm:items-center sm:gap-6">
               <span>
-                <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-muted)]">
+                <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--proof)]">
                   {label}
                 </span>
                 <span className="mt-2 block text-lg font-semibold text-[var(--foreground)]">
@@ -282,9 +287,12 @@ export function ProofSection() {
           <div>
             <h3 className="text-xl font-semibold text-[var(--foreground)]">Delivery proof</h3>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              {siteContent.proof.claims.map(({ body, title }) => (
+              {siteContent.proof.claims.map(({ body, context, title }) => (
                 <div className="detail-surface p-4" key={title}>
-                  <h4 className="font-semibold text-[var(--foreground)]">{title}</h4>
+                  <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--proof)]">
+                    {context}
+                  </div>
+                  <h4 className="mt-2 font-semibold text-[var(--foreground)]">{title}</h4>
                   <p className="mt-2 text-sm leading-6 text-[var(--foreground-muted)]">{body}</p>
                 </div>
               ))}
@@ -329,7 +337,7 @@ export function EngagementSection() {
             <ol className="grid gap-5 sm:grid-cols-3">
               {siteContent.engagement.steps.map(({ body, title }, index) => (
                 <li className="detail-surface p-4" key={title}>
-                  <span className="text-xs font-semibold text-[var(--accent-muted)]">
+                  <span className="text-xs font-semibold text-[var(--proof)]">
                     0{index + 1}
                   </span>
                   <h3 className="mt-2 font-semibold text-[var(--foreground)]">{title}</h3>
@@ -346,32 +354,39 @@ export function EngagementSection() {
   )
 }
 
-export function ReadinessSection() {
+export function ReadinessSection({
+  onResult,
+}: {
+  onResult?: (result: ReadinessResult | null) => void
+}) {
   return (
     <SectionShell id="readiness" photo={sectionPhotos.approach} spacing="compact" surface="soft">
       <div className="mx-auto max-w-7xl">
         <SectionHeading icon={CircleGauge} {...siteContent.readiness.heading} />
         <div className="mt-10">
-          <WorkflowDiagnostic />
+          <WorkflowDiagnostic onResult={onResult} />
         </div>
       </div>
     </SectionShell>
   )
 }
 
-export function BookingSection() {
+export function BookingSection({ landing }: { landing?: LandingContent }) {
   const actions: CtaAction[] = [
     {
       icon: CalendarDays,
-      label: 'View live availability',
+      label: landing?.booking.ctaLabel ?? 'View live availability',
       target: siteContent.booking.bookingUrl,
     },
   ]
+  const heading = landing
+    ? { ...siteContent.booking.heading, title: landing.booking.title }
+    : siteContent.booking.heading
 
   return (
     <SectionShell id="schedule" photo={sectionPhotos.contact} spacing="compact" surface="ink">
       <div className="mx-auto max-w-7xl">
-        <SectionHeading icon={CalendarDays} tone="ink" {...siteContent.booking.heading} />
+        <SectionHeading icon={CalendarDays} tone="ink" {...heading} />
         <GradientCard
           as="div"
           className="mt-10 grid gap-8 p-6 lg:grid-cols-[1.15fr_0.85fr]"
@@ -381,7 +396,7 @@ export function BookingSection() {
             <div className="grid gap-5 sm:grid-cols-3">
               {siteContent.booking.details.map(({ body, title }, index) => (
                 <div className="detail-surface p-4" key={title}>
-                  <span className="text-xs font-semibold text-[var(--accent-soft)]">
+                  <span className="text-xs font-semibold text-[var(--proof-strong)]">
                     0{index + 1}
                   </span>
                   <h3 className="mt-2 font-semibold text-[var(--ink-foreground)]">{title}</h3>
@@ -397,7 +412,7 @@ export function BookingSection() {
           </div>
           <div>
             <div className="flex items-center gap-3 text-[var(--ink-foreground)]">
-              <Video aria-hidden="true" className="h-5 w-5 text-[var(--accent-soft)]" />
+              <Video aria-hidden="true" className="h-5 w-5 text-[var(--proof-strong)]" />
               <h3 className="font-semibold">Booking details</h3>
             </div>
             <ProofList className="mt-5" items={siteContent.booking.logistics} tone="ink" />
@@ -411,9 +426,11 @@ export function BookingSection() {
 export function ConversionSection({
   contactNotice,
   onPrepareDraft,
+  readinessResult,
 }: {
   contactNotice: string
   onPrepareDraft: (mailTo: string) => boolean
+  readinessResult?: ReadinessResult | null
 }) {
   return (
     <SectionShell id="contact" photo={sectionPhotos.contact} spacing="compact" surface="soft">
@@ -431,6 +448,7 @@ export function ConversionSection({
           <LeadIntakeForm
             formTitle={siteContent.conversion.formTitle}
             onPrepareDraft={onPrepareDraft}
+            readinessResult={readinessResult}
           />
         </div>
       </div>

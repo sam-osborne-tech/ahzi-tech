@@ -1,14 +1,28 @@
 // @vitest-environment jsdom
 
 import '@testing-library/jest-dom/vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { landingPages } from './content/landing-content'
 import { siteContent } from './content/site-content'
+import { systemOptions, timingOptions } from './lib/lead-intake'
+import { readinessQuestions } from './lib/workflow-readiness'
+
+const { prepareLeadDraftMock } = vi.hoisted(() => ({
+  prepareLeadDraftMock: vi.fn((mailTo: string) => Boolean(mailTo)),
+}))
 
 vi.mock('./components/scroll-progress', () => ({
   ScrollProgress: () => null,
+}))
+
+vi.mock('./components/use-protected-contact', () => ({
+  useProtectedContact: () => ({
+    contactNotice: '',
+    prepareLeadDraft: prepareLeadDraftMock,
+  }),
 }))
 
 vi.mock('./components/use-section-reveals', () => ({
@@ -39,6 +53,8 @@ afterEach(() => {
   cleanup()
   window.history.replaceState(null, '', '/')
   vi.restoreAllMocks()
+  prepareLeadDraftMock.mockReset()
+  prepareLeadDraftMock.mockReturnValue(true)
 })
 
 describe('focused route integration', () => {
@@ -55,11 +71,15 @@ describe('focused route integration', () => {
       'href',
       '#schedule',
     )
+    expect(screen.getByRole('link', { name: 'Ahzi home' })).toHaveAttribute(
+      'href',
+      '/',
+    )
   })
 
   it.each(landingPages)(
     'forwards every configured default on $path',
-    ({ agentLabScenarioId, carouselDefaults, hero, path }) => {
+    ({ agentLabScenarioId, booking, carouselDefaults, hero, path }) => {
       window.history.replaceState(null, '', path)
       render(<App />)
 
@@ -69,10 +89,85 @@ describe('focused route integration', () => {
       const useCase = itemForId(siteContent.useCases.items, carouselDefaults.useCaseId)
 
       expect(screen.getByRole('heading', { level: 1, name: hero.title })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: booking.title })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: booking.ctaLabel })).toHaveAttribute(
+        'href',
+        siteContent.booking.bookingUrl,
+      )
       expect(selectedTabText('Agent scenarios')).toContain(scenario.label)
       expect(selectedTabText('Choose a ahzi offerings slide')).toContain(offering.title)
       expect(selectedTabText('Choose a agent catalog slide')).toContain(agent.title)
       expect(selectedTabText('Choose a workflow walkthroughs slide')).toContain(useCase.title)
     },
   )
+
+  it('carries a completed readiness result into the prepared lead draft and clears it on reset', async () => {
+    const user = userEvent.setup()
+    let currentTime = 0
+
+    vi.spyOn(Date, 'now').mockImplementation(() => currentTime)
+    render(<App />)
+
+    for (const question of readinessQuestions) {
+      await user.click(
+        screen.getByRole('radio', { name: question.options[2].label }),
+      )
+    }
+
+    expect(
+      await screen.findByText('Readiness result: 10/10.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Readiness score 10/10')).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText(/^Name/), 'Jordan Lee')
+    await user.type(screen.getByLabelText(/^Work email/), 'jordan@example.com')
+    await user.selectOptions(
+      screen.getByLabelText(/^Current system/),
+      systemOptions[0],
+    )
+    await user.type(
+      screen.getByLabelText(/^Workflow to review/),
+      'Review incoming service requests and route approved work.',
+    )
+    await user.selectOptions(
+      screen.getByLabelText(/^Timing/),
+      timingOptions[0],
+    )
+
+    currentTime = 2_000
+    await user.click(
+      screen.getByRole('button', { name: 'Prepare my review request' }),
+    )
+
+    await waitFor(() => expect(prepareLeadDraftMock).toHaveBeenCalledTimes(1))
+
+    const preparedMailTo = prepareLeadDraftMock.mock.calls[0][0]
+    const preparedBody = new URL(preparedMailTo).searchParams.get('body')
+
+    expect(preparedBody).toContain('Workflow readiness:')
+    expect(preparedBody).toContain('Score: 10/10')
+    expect(preparedBody).toContain('Result: Ready for a workflow review')
+    expect(preparedBody).toContain('Focus items: None from the assessment')
+
+    await user.click(screen.getByRole('button', { name: 'Reset' }))
+
+    await waitFor(() => {
+      expect(
+        screen.queryByText('Readiness result: 10/10.'),
+      ).not.toBeInTheDocument()
+      expect(screen.queryByText('Readiness score 10/10')).not.toBeInTheDocument()
+    })
+
+    await user.click(
+      screen.getByRole('button', { name: 'Prepare my review request' }),
+    )
+
+    await waitFor(() => expect(prepareLeadDraftMock).toHaveBeenCalledTimes(2))
+
+    const resetMailTo = prepareLeadDraftMock.mock.calls[1][0]
+    const resetBody = new URL(resetMailTo).searchParams.get('body')
+
+    expect(resetBody).not.toContain('Workflow readiness:')
+    expect(resetBody).not.toContain('Score: 10/10')
+  })
 })

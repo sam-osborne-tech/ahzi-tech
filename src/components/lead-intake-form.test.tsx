@@ -5,7 +5,16 @@ import { LeadIntakeForm } from './lead-intake-form'
 describe('LeadIntakeForm', () => {
   it('renders an accessible, low-friction qualification form', () => {
     const markup = renderToStaticMarkup(
-      <LeadIntakeForm formTitle="Share the workflow context" onPrepareDraft={() => true} />,
+      <LeadIntakeForm
+        formTitle="Share the workflow context"
+        onPrepareDraft={() => true}
+        readinessResult={{
+          band: 'review-ready',
+          focus: [],
+          score: 10,
+          title: 'Ready for a workflow review',
+        }}
+      />,
     )
 
     expect(markup).toContain('<form')
@@ -17,5 +26,7 @@ describe('LeadIntakeForm', () => {
     expect(markup).toContain('name="timing"')
     expect(markup).toContain('type="submit"')
     expect(markup).toContain('no third-party form or analytics scripts')
+    expect(markup).toContain('Readiness result: 10/10.')
+    expect(markup).toContain('It will be included in your email draft')
   })
 })

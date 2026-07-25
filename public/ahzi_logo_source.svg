@@ -1,38 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title description">
   <title id="title">Ahzi</title>
-  <description id="description">Ahzi circuit logo in white and gray on a black background.</description>
+  <description id="description">Ahzi circuit logo in warm apricot and mineral teal on a charcoal background.</description>
   <defs>
     <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
-      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity=".05" stroke-width="2"/>
+      <path d="M48 0H0V48" fill="none" stroke="#78b8ae" stroke-opacity=".06" stroke-width="2"/>
     </pattern>
     <radialGradient id="glow" cx="50%" cy="42%" r="56%">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".1"/>
-      <stop offset=".58" stop-color="#b3b3b3" stop-opacity=".04"/>
+      <stop offset="0" stop-color="#e6a15a" stop-opacity=".12"/>
+      <stop offset=".58" stop-color="#78b8ae" stop-opacity=".05"/>
       <stop offset="1" stop-color="#050505" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="1024" height="1024" fill="#050505"/>
   <rect width="1024" height="1024" fill="url(#grid)"/>
   <rect width="1024" height="1024" fill="url(#glow)"/>
-  <g fill="none" stroke="#f5f5f5" stroke-linecap="square" stroke-linejoin="miter" stroke-width="18">
+  <g fill="none" stroke="#e6a15a" stroke-linecap="square" stroke-linejoin="miter" stroke-width="18">
     <path d="M420 492V388l-72-72"/>
     <path d="M474 492V254"/>
     <path d="M528 492V316"/>
     <path d="M582 492v-92l72-72"/>
   </g>
-  <g fill="#050505" stroke="#b3b3b3" stroke-width="16">
+  <g fill="#050505" stroke="#78b8ae" stroke-width="16">
     <circle cx="348" cy="316" r="27"/>
     <circle cx="474" cy="254" r="27"/>
     <circle cx="528" cy="316" r="27"/>
     <circle cx="654" cy="328" r="27"/>
   </g>
-  <g fill="#b3b3b3">
+  <g fill="#78b8ae">
     <rect x="409" y="480" width="22" height="22"/>
     <rect x="463" y="480" width="22" height="22"/>
     <rect x="517" y="480" width="22" height="22"/>
     <rect x="571" y="480" width="22" height="22"/>
   </g>
   <text x="512" y="660" fill="#f5f5f5" font-family="Menlo, Monaco, Consolas, monospace" font-size="132" font-weight="700" letter-spacing="6" text-anchor="middle">Ahzi</text>
-  <path d="M344 710H680" stroke="#f5f5f5" stroke-width="14"/>
-  <path d="M344 730H596" stroke="#b3b3b3" stroke-width="6"/>
+  <path d="M344 710H680" stroke="#e6a15a" stroke-width="14"/>
+  <path d="M344 730H596" stroke="#78b8ae" stroke-width="6"/>
 </svg>

@@ -9,12 +9,14 @@ import {
   validateLeadIntake,
   type LeadIntakeField,
   type LeadIntakeValues,
+  type LeadReadinessContext,
 } from '../lib/lead-intake'
 import { foregroundHoverClass } from '../lib/style-classes'
 
 type LeadIntakeFormProps = {
   formTitle: string
   onPrepareDraft: (mailTo: string) => boolean
+  readinessResult?: LeadReadinessContext | null
 }
 
 type SubmissionState = 'idle' | 'invalid' | 'blocked' | 'prepared'
@@ -23,7 +25,7 @@ type FormChangeEvent = ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTe
 type UpdateValue = (field: keyof LeadIntakeValues) => (event: FormChangeEvent) => void
 
 const fieldClassName =
-  'mt-2 w-full rounded-md border border-[var(--field-border)] bg-[var(--surface-raised)] px-3 py-3 text-base text-[var(--foreground)] shadow-[inset_0_1px_0_rgb(255_255_255_/_5%)] outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-[var(--foreground-subtle)] aria-[invalid=true]:border-[var(--ring)] aria-[invalid=true]:bg-[var(--accent-wash)] focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)]'
+  'mt-2 w-full rounded-md border border-[var(--field-border)] bg-[var(--surface-raised)] px-3 py-3 text-base text-[var(--foreground)] shadow-[inset_0_1px_0_rgb(255_255_255_/_5%)] outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-[var(--foreground-subtle)] aria-[invalid=true]:border-[var(--action)] aria-[invalid=true]:bg-[var(--action-wash)] focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)]'
 const labelClassName = 'text-sm font-semibold text-[var(--foreground)]'
 
 function createInitialValues(): LeadIntakeValues {
@@ -42,7 +44,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null
 
   return (
-    <span className="mt-2 block text-sm text-[var(--accent-soft)]" id={id}>
+    <span className="mt-2 block text-sm text-[var(--action-hover)]" id={id}>
       {message}
     </span>
   )
@@ -155,7 +157,7 @@ function SelectField({
 function FormHeader({ title }: { title: string }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-[var(--accent-wash)] text-[var(--accent)]">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-[var(--proof-wash)] text-[var(--proof)]">
         <Mail aria-hidden="true" className="h-5 w-5" />
       </span>
       <div>
@@ -250,7 +252,10 @@ function initialAttribution() {
   return collectLeadAttribution(window.location.href, document.referrer)
 }
 
-function useLeadIntakeController(onPrepareDraft: LeadIntakeFormProps['onPrepareDraft']) {
+function useLeadIntakeController(
+  onPrepareDraft: LeadIntakeFormProps['onPrepareDraft'],
+  readinessResult: LeadIntakeFormProps['readinessResult'],
+) {
   const [values, setValues] = useState(createInitialValues)
   const [errors, setErrors] = useState<FormErrors>({})
   const [submissionState, setSubmissionState] = useState<SubmissionState>('idle')
@@ -298,13 +303,29 @@ function useLeadIntakeController(onPrepareDraft: LeadIntakeFormProps['onPrepareD
       return
     }
 
-    const mailTo = buildLeadMailTo(values, attribution)
+    const mailTo = buildLeadMailTo(values, attribution, readinessResult)
     setErrors({})
     setPreparedMailTo(mailTo)
     setSubmissionState(onPrepareDraft(mailTo) ? 'prepared' : 'blocked')
   }
 
   return { errors, formRef, handleSubmit, preparedMailTo, submissionState, updateValue, values }
+}
+
+function ReadinessContextNote({
+  readinessResult,
+}: {
+  readinessResult?: LeadReadinessContext | null
+}) {
+  if (!readinessResult) return null
+
+  return (
+    <div className="quiet-panel mt-5 rounded-md p-4 text-sm leading-6 text-[var(--foreground)]">
+      <span className="font-semibold">Readiness result: {readinessResult.score}/10.</span>{' '}
+      {readinessResult.title}. It will be included in your email draft so you do not have to
+      repeat it.
+    </div>
+  )
 }
 
 function statusMessage(submissionState: SubmissionState) {
@@ -358,7 +379,11 @@ function PrivacyNote() {
   )
 }
 
-export function LeadIntakeForm({ formTitle, onPrepareDraft }: LeadIntakeFormProps) {
+export function LeadIntakeForm({
+  formTitle,
+  onPrepareDraft,
+  readinessResult,
+}: LeadIntakeFormProps) {
   const {
     errors,
     formRef,
@@ -367,7 +392,7 @@ export function LeadIntakeForm({ formTitle, onPrepareDraft }: LeadIntakeFormProp
     submissionState,
     updateValue,
     values,
-  } = useLeadIntakeController(onPrepareDraft)
+  } = useLeadIntakeController(onPrepareDraft, readinessResult)
 
   return (
     <form
@@ -377,6 +402,7 @@ export function LeadIntakeForm({ formTitle, onPrepareDraft }: LeadIntakeFormProp
       ref={formRef}
     >
       <FormHeader title={formTitle} />
+      <ReadinessContextNote readinessResult={readinessResult} />
 
       <IdentityFields
         errors={errors}
@@ -395,7 +421,7 @@ export function LeadIntakeForm({ formTitle, onPrepareDraft }: LeadIntakeFormProp
       />
 
       <button
-        className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-transparent bg-[var(--accent)] px-6 text-base font-semibold text-[var(--accent-foreground)] shadow-[var(--control-shadow)] transition hover:bg-[var(--accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] sm:w-auto"
+        className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-transparent bg-[var(--action)] px-6 text-base font-semibold text-[var(--action-foreground)] shadow-[var(--control-shadow)] transition hover:bg-[var(--action-hover)] active:bg-[var(--action-pressed)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] sm:w-auto"
         data-slot="button"
         type="submit"
       >

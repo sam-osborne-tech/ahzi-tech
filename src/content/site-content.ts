@@ -10,12 +10,31 @@ export type SectionHeadingContent = {
 }
 
 export type HeroContent = {
+  alternateTitles?: readonly string[]
   badge: string
   body: string
   ctas: readonly CallToActionContent[]
   reviewOutputs: readonly string[]
   reviewTitle: string
   title: string
+}
+
+export type PlatformContent = {
+  accent: string
+  focus: string
+  initials?: string
+  logo:
+    | 'anthropic'
+    | 'aws'
+    | 'gemini'
+    | 'meta'
+    | 'microsoft'
+    | 'mistral'
+    | 'openai'
+    | 'perplexity'
+    | 'salesforce'
+    | 'wordmark'
+  name: string
 }
 
 export type OfferingContent = {
@@ -100,6 +119,70 @@ const callsToAction = {
   },
 } as const satisfies Record<string, CallToActionContent>
 
+const platforms = [
+  {
+    accent: '#74aa9c',
+    focus: 'Assistants, tool use, model adaptation, and evaluation',
+    logo: 'openai',
+    name: 'OpenAI',
+  },
+  {
+    accent: '#d4b896',
+    focus: 'Knowledge work, review loops, coding agents, and governed actions',
+    logo: 'anthropic',
+    name: 'Anthropic',
+  },
+  {
+    accent: '#00a1e0',
+    focus: 'CRM context, service handoffs, agent actions, and record updates',
+    logo: 'salesforce',
+    name: 'Salesforce Agentforce',
+  },
+  {
+    accent: '#8e75b2',
+    focus: 'Workspace context, multimodal models, search, and operations support',
+    logo: 'gemini',
+    name: 'Google Gemini',
+  },
+  {
+    accent: '#f25022',
+    focus: 'Business copilots, Microsoft application context, and team workflows',
+    logo: 'microsoft',
+    name: 'Microsoft Copilot',
+  },
+  {
+    accent: '#ff9900',
+    focus: 'Cloud deployment, model access, security boundaries, and data services',
+    logo: 'aws',
+    name: 'AWS Bedrock',
+  },
+  {
+    accent: '#0668e1',
+    focus: 'Open-model strategy, adaptation, and private deployment paths',
+    logo: 'meta',
+    name: 'Meta Llama',
+  },
+  {
+    accent: '#fa520f',
+    focus: 'Efficient models, agent workflows, and private deployment',
+    logo: 'mistral',
+    name: 'Mistral AI',
+  },
+  {
+    accent: '#39594d',
+    focus: 'Retrieval, reranking, and enterprise knowledge systems',
+    initials: 'co',
+    logo: 'wordmark',
+    name: 'Cohere',
+  },
+  {
+    accent: '#20b8a7',
+    focus: 'Research workflows, search, and sourced answer surfaces',
+    logo: 'perplexity',
+    name: 'Perplexity',
+  },
+] as const satisfies readonly PlatformContent[]
+
 const offerings = [
   {
     controls:
@@ -134,20 +217,20 @@ const offerings = [
       'Evaluation cases, deployment checks, operating runbook, and rollback path',
     ],
     forWho:
-      'Teams that already know the workflow and need an agent connected to business systems.',
+      'Leaders implementing a production agent across Salesforce or another cross-stack system boundary.',
     id: 'offering-production-agent',
     label: 'Build',
     nextDecision:
       'Approve a bounded release, hold for remediation, or keep the agent in supervised operation.',
     problem:
-      'The prototype produces an answer but lacks record retrieval, approved actions, and production review evidence.',
+      'The AI initiative spans product code, records, APIs, data, and cloud infrastructure, but no one owns the complete operating path.',
     summary:
-      'Connect one owned workflow to approved systems, tools, and release controls.',
+      'Connect one owned workflow across Salesforce, applications, data, APIs, and cloud systems.',
     systems:
-      'CRM, approved knowledge sources, internal APIs, and workflow queues, first in a sandbox and then behind a release decision.',
-    title: 'Production Agent Build',
+      'Salesforce or another CRM, product code, APIs, data services, cloud infrastructure, approved knowledge, and workflow queues.',
+    title: 'Production AI Engineering',
     work:
-      'Ahzi implements the trigger, context assembly, tool plan, human gate, write path, trace, and evaluation loop as one inspectable system.',
+      'Ahzi engineers the trigger, context assembly, tools, permissions, human gate, write path, trace, evaluation, deployment, and rollback as one inspectable system.',
   },
   {
     controls:
@@ -175,27 +258,27 @@ const offerings = [
   },
   {
     controls:
-      'Product owners set the approved sources, review consequential actions, control rollout, and retain override and rollback paths.',
+      'The customer owns the approved corpus, business structure, evaluation set, release thresholds, and every exportable artifact defined in scope.',
     deliverables: [
-      'Embedded assistant surface and application integration',
-      'Retrieval and tool boundaries with trace capture',
-      'Regression suite, release checks, and production monitoring plan',
+      'Versioned agent harness with retrieval, memory, tools, and trace capture',
+      'Business ontology, memory schema, and model adaptation recipe',
+      'Exportable checkpoints, adapters, or model weights when the selected license and runtime permit ownership',
     ],
     forWho:
-      'Product and engineering teams embedding AI into customer software or an internal operating tool.',
+      'Teams that need business-specific behavior, controlled memory, and portable AI assets instead of another isolated prompt.',
     id: 'offering-embedded-copilot',
-    label: 'Embed',
+    label: 'Own',
     nextDecision:
-      'Release to a limited audience, keep the feature behind a flag, or return it to evaluation.',
+      'Deploy the business-owned harness on the selected runtime, export eligible checkpoints or adapters, or hold the model change until evaluation clears the release gate.',
     problem:
-      'The prompt works in isolation, but the product lacks grounded context, safe actions, version comparison, and a release mechanism.',
+      'Business rules, examples, and operating context are scattered across prompts, documents, and individual knowledge, while behavior remains hard to reproduce.',
     summary:
-      'Embed grounded retrieval and approved actions inside an existing product.',
+      'Build a business-specific AI system with an explicit business ontology, controlled memory, and a custom harness your team can evaluate, deploy, and extend.',
     systems:
-      'Existing product or internal application, approved knowledge, model provider, application APIs, telemetry, and feature controls.',
-    title: 'Embedded Copilot Delivery',
+      'Approved domain corpus, business ontology, retrieval and memory stores, base model or owned checkpoint runtime, tools, evaluation data, and deployment controls.',
+    title: 'Business-Specific AI Harness',
     work:
-      'Ahzi connects the interface, retrieval, tools, trace, feedback, and release gates inside the existing product.',
+      'Ahzi structures the business ontology, retrieval and memory layers, and, where justified, a separately evaluated fine-tuning or model-weight adaptation path, tool harness, evaluation suite, and deployment interface.',
   },
   {
     controls:
@@ -203,10 +286,10 @@ const offerings = [
     deliverables: [
       'Trace schema and failure taxonomy',
       'Versioned evaluation dataset with deterministic and judged checks',
-      'Release gate, review queue, incident path, and operating dashboard definition',
+      'Release gate, operating runbook, and hands-on agentic engineering workshop using the team’s system',
     ],
     forWho:
-      'Teams with an existing agent or AI feature that lacks a dependable quality and release loop.',
+      'Teams with an existing agent or AI feature that need a dependable quality loop and engineers who can operate and extend it.',
     id: 'offering-agent-operations',
     label: 'Operate',
     nextDecision:
@@ -214,12 +297,12 @@ const offerings = [
     problem:
       'A completed run lacks proof for the tool choice, intermediate decisions, and final action.',
     summary:
-      'Turn traces and failures into repeatable release gates and operating checks.',
+      'Turn traces and failures into a release system the engineering team can operate and extend.',
     systems:
       'Existing agent runtime, traces, evaluation data, CI or release workflow, human review queue, and production telemetry.',
-    title: 'Agent Evaluation and Operations',
+    title: 'Agent Operations and Engineering Training',
     work:
-      'Ahzi instruments the run, defines representative cases and rubrics, connects failures to regression tests, and creates an owner-operated release loop.',
+      'Ahzi instruments the run, builds the case set and rubric, connects failures to regression tests, and trains the team on the harness, release gate, incident path, and next build cycle.',
   },
 ] as const satisfies readonly OfferingContent[]
 
@@ -516,25 +599,32 @@ const agentLabScenarios = [
 export const siteContent = {
   narrativeOrder: [
     'top',
+    'proof',
     'agent-lab',
     'offerings',
     'agent-catalog',
     'use-cases',
-    'proof',
     'engagement',
     'readiness',
     'schedule',
     'contact',
   ],
   nav: [
+    { label: 'Proof', target: '#proof' },
     { label: 'Agent Lab', target: '#agent-lab' },
     { label: 'Offerings', target: '#offerings' },
     { label: 'Workflow paths', target: '#use-cases' },
-    { label: 'Proof', target: '#proof' },
     { label: 'Check fit', target: '#readiness' },
     { label: 'Book a review', target: '#schedule' },
   ],
   hero: {
+    alternateTitles: [
+      'Build the agent around the workflow your team already owns.',
+      'Connect the records, approvals, and exceptions behind the decision.',
+      'Move from an agent demo to a governed workflow your team can run.',
+      'Make every agent action traceable to its source, policy, and owner.',
+      'Test the riskiest boundary before you fund the full build.',
+    ],
     badge: 'Forward-deployed AI systems',
     body:
       'Ahzi maps the system boundary, builds the agent and its tools, and leaves behind the tests, approval path, and runbook needed for a release decision.',
@@ -574,10 +664,18 @@ export const siteContent = {
     heading: {
       badge: 'What Ahzi delivers',
       body:
-        'Each engagement ends with defined artifacts, named controls, and a clear next decision.',
-      title: 'Choose the engagement that matches the decision.',
+        'Ahzi brings senior AI engineering across production agents, Salesforce and cross-stack integrations, custom harnesses, business-specific model systems, and the training and release controls needed to own them.',
+      title: 'Choose the engagement that matches the operating gap.',
     },
     items: offerings,
+  },
+  platforms: {
+    body:
+      'Model, cloud, CRM, and open-model choices connect through versioned interfaces inside the same owned harness.',
+    disclaimer:
+      'Platform names show integration targets and architecture options, not formal partnerships or equal delivery depth.',
+    heading: 'AI platform ecosystem',
+    items: platforms,
   },
   agentCatalog: {
     filters: ['All', 'Service', 'Operations', 'Legal', 'Revenue', 'Product', 'Data'] as const,
@@ -760,21 +858,25 @@ export const siteContent = {
       {
         body:
           'Ahzi has run contract intelligence across more than 5,000 agreements with population-level verification.',
+        context: 'Completed contract intelligence delivery',
         title: 'Contract data at population scale',
       },
       {
         body:
-          'Public experience includes agents connected to Salesforce context and governed record actions.',
-        title: 'Salesforce-connected agent work',
+          'Two decades of custom software work, including Salesforce delivery across CRM, applications, APIs, data platforms, and cloud infrastructure, shape how Ahzi connects AI to existing systems.',
+        context: 'Salesforce and cross-stack delivery',
+        title: 'AI connected to real enterprise systems',
       },
       {
         body:
-          'Internal MCP tools, review queues, benchmarks, and agent harnesses run Ahzi operating workflows.',
+          'Internal MCP tools, review queues, benchmarks, evaluation runners, and custom agent harnesses run Ahzi operating workflows.',
+        context: 'Live Ahzi toolchain',
         title: 'Operator-owned AI tooling',
       },
       {
         body:
           'AI delivery inside a utility-scale enterprise informs the permission, ownership, exception, and release controls used in the build process.',
+        context: 'Enterprise operating experience',
         title: 'Enterprise delivery context',
       },
     ],
@@ -785,7 +887,7 @@ export const siteContent = {
       'Operating boundary: trace capture, exception ownership, release gate, and rollback path',
     ],
     heading: {
-      badge: 'Proof and controls',
+      badge: 'Relevant delivery experience',
       body:
         'Delivery evidence sits beside the permissions, approvals, evaluation, and rollback path.',
       title: 'Proof from shipped work. Controls for the next build.',
