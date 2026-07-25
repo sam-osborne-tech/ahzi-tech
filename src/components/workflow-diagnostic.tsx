@@ -23,7 +23,7 @@ function Question({
   question: ReadinessQuestion
 }) {
   return (
-    <fieldset className="border-t border-[var(--line)] pt-5">
+    <fieldset className="mt-3 rounded-md bg-[rgb(255_255_255_/_2.5%)] p-4">
       <legend className="pr-3 text-base font-semibold text-[var(--foreground)]">
         <span className="mr-2 text-[var(--accent-muted)]">0{index + 1}</span>
         {question.prompt}
@@ -36,10 +36,10 @@ function Question({
           return (
             <label
               className={cn(
-                'flex cursor-pointer items-start gap-3 rounded-md border px-4 py-3 text-sm leading-6 transition focus-within:outline-none focus-within:ring-2 focus-within:ring-[var(--ring)] focus-within:ring-offset-2 focus-within:ring-offset-[var(--background)]',
+                'control-surface flex cursor-pointer items-start gap-3 rounded-md px-4 py-3 text-sm leading-6 transition focus-within:outline-none focus-within:ring-2 focus-within:ring-[var(--ring)] focus-within:ring-offset-2 focus-within:ring-offset-[var(--background)]',
                 selected
-                  ? 'border-[var(--accent)] bg-[var(--accent-wash)] text-[var(--foreground)]'
-                  : 'border-[var(--line)] text-[var(--foreground-muted)] hover:border-[var(--accent-border)]',
+                  ? 'control-surface--selected text-[var(--foreground)]'
+                  : 'text-[var(--foreground-muted)]',
               )}
               htmlFor={id}
               key={option.score}
@@ -79,7 +79,7 @@ export function WorkflowDiagnostic() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
-      <div className="photo-card rounded-md border border-[var(--line)] p-5 shadow-[var(--panel-shadow)] sm:p-7">
+      <div className="photo-card surface-frame p-5 sm:p-7">
         <div className="flex items-center justify-between gap-4">
           <p className="text-sm text-[var(--foreground-muted)]">
             {answeredCount} of {readinessQuestions.length} answered
@@ -110,7 +110,7 @@ export function WorkflowDiagnostic() {
 
       <aside
         aria-live="polite"
-        className="photo-card rounded-md border border-[var(--line)] p-6 shadow-[var(--panel-shadow)] lg:sticky lg:top-24"
+        className="photo-card surface-frame p-6 lg:sticky lg:top-24"
       >
         <motion.div
           animate={{ opacity: 1, y: 0 }}

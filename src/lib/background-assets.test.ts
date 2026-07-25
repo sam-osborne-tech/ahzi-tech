@@ -296,7 +296,7 @@ describe('stock image backgrounds', () => {
     )
     expect(styles).toContain('brightness(var(--section-photo-brightness))')
     expect(styles).toContain('opacity: var(--section-photo-opacity)')
-    expect(styles).toContain('rgb(5 5 5 / var(--section-photo-overlay-alpha))')
+    expect(styles).toContain('rgb(6 6 6 / var(--section-photo-overlay-alpha))')
     expect(styles).toContain('object-fit: cover')
   })
 

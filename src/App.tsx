@@ -22,8 +22,10 @@ import { siteContent } from './content/site-content'
 import { footerLinkClass, foregroundHoverClass } from './lib/style-classes'
 
 function SiteHeader() {
+  const headerLinks = siteContent.nav.filter(({ target }) => target !== '#schedule')
+
   return (
-    <header className="arcade-header fixed inset-x-0 top-0 z-50 border-b border-[var(--line)] bg-[var(--background-glass)] backdrop-blur-xl">
+    <header className="arcade-header fixed inset-x-0 top-0 z-50 bg-[var(--background-glass)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
         <a
           aria-label="Ahzi home"
@@ -32,8 +34,11 @@ function SiteHeader() {
         >
           <AhziWordmark />
         </a>
-        <nav className="hidden items-center gap-6 text-sm text-[var(--foreground-muted)] xl:flex">
-          {siteContent.nav.map(({ label, target }) => (
+        <nav
+          aria-label="Primary"
+          className="hidden items-center gap-3 text-[var(--foreground-muted)] lg:flex xl:gap-6"
+        >
+          {headerLinks.map(({ label, target }) => (
             <a className={foregroundHoverClass} href={target} key={target}>
               {label}
             </a>
@@ -53,7 +58,7 @@ function SiteHeader() {
 
 function SiteFooter() {
   return (
-    <footer className="border-t border-[var(--line)] px-5 py-8 text-sm text-[var(--foreground-subtle)] sm:px-8">
+    <footer className="bg-[var(--background-soft)] px-5 py-8 text-sm text-[var(--foreground-subtle)] sm:px-8">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <span>{siteContent.footer.tagline}</span>
         <a className={footerLinkClass} href={siteContent.footer.cta.target}>

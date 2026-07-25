@@ -3,7 +3,6 @@
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { siteContent } from '../content/site-content'
 import { ScrollProgress } from './scroll-progress'
 import { useSectionReveals } from './use-section-reveals'
 import { useStableHashNavigation } from './use-stable-hash-navigation'
@@ -82,12 +81,7 @@ afterEach(() => {
 })
 
 describe('navigation effects', () => {
-  it('reports page progress and marks observed sections as visited', () => {
-    const firstSection = siteContent.nav[0]
-    const observedSection = document.createElement('section')
-    observedSection.id = firstSection.target.slice(1)
-    document.body.append(observedSection)
-
+  it('reports page progress without adding decorative section dots', () => {
     Object.defineProperty(document.documentElement, 'scrollHeight', {
       configurable: true,
       value: 2000,
@@ -101,18 +95,8 @@ describe('navigation effects', () => {
       'aria-valuenow',
       '50',
     )
-    expect(IntersectionObserverMock.instances).toHaveLength(1)
-
-    act(() => {
-      IntersectionObserverMock.instances[0].emit([
-        { isIntersecting: true, target: observedSection },
-      ])
-    })
-
-    expect(screen.getByRole('link', { name: firstSection.label })).toHaveAttribute(
-      'data-visited',
-      'true',
-    )
+    expect(screen.queryByRole('navigation', { name: 'Section navigation' })).not.toBeInTheDocument()
+    expect(IntersectionObserverMock.instances).toHaveLength(0)
   })
 
   it('applies direction-aware reveal states and removes them on cleanup', () => {

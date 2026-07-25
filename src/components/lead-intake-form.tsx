@@ -23,7 +23,7 @@ type FormChangeEvent = ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTe
 type UpdateValue = (field: keyof LeadIntakeValues) => (event: FormChangeEvent) => void
 
 const fieldClassName =
-  'mt-2 w-full rounded-md border border-[var(--line)] bg-[rgb(255_255_255_/_6%)] px-3 py-3 text-base text-[var(--foreground)] outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-[var(--foreground-subtle)] aria-[invalid=true]:border-[var(--accent-muted)] aria-[invalid=true]:bg-[var(--accent-wash)] focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--accent-wash)]'
+  'mt-2 w-full rounded-md border border-[var(--field-border)] bg-[var(--surface-raised)] px-3 py-3 text-base text-[var(--foreground)] shadow-[inset_0_1px_0_rgb(255_255_255_/_5%)] outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-[var(--foreground-subtle)] aria-[invalid=true]:border-[var(--ring)] aria-[invalid=true]:bg-[var(--accent-wash)] focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)]'
 const labelClassName = 'text-sm font-semibold text-[var(--foreground)]'
 
 function createInitialValues(): LeadIntakeValues {
@@ -332,7 +332,7 @@ function SubmissionFeedback({
 
   return (
     <div
-      className="status-enter mt-5 rounded-md border border-[var(--accent-border)] bg-[var(--accent-wash)] p-4 text-sm leading-6 text-[var(--foreground)]"
+      className="quiet-panel status-enter mt-5 rounded-md p-4 text-sm leading-6 text-[var(--foreground)]"
       role={submissionState === 'invalid' || submissionState === 'blocked' ? 'alert' : 'status'}
     >
       {message}
@@ -371,7 +371,7 @@ export function LeadIntakeForm({ formTitle, onPrepareDraft }: LeadIntakeFormProp
 
   return (
     <form
-      className="photo-card rounded-md border border-[var(--line)] p-5 shadow-[var(--panel-shadow)] sm:p-7"
+      className="photo-card surface-frame p-5 sm:p-7"
       noValidate
       onSubmit={handleSubmit}
       ref={formRef}
@@ -395,7 +395,7 @@ export function LeadIntakeForm({ formTitle, onPrepareDraft }: LeadIntakeFormProp
       />
 
       <button
-        className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-[var(--accent)] bg-[var(--accent)] px-6 text-base font-semibold text-[var(--accent-foreground)] transition hover:bg-[var(--accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] sm:w-auto"
+        className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-transparent bg-[var(--accent)] px-6 text-base font-semibold text-[var(--accent-foreground)] shadow-[var(--control-shadow)] transition hover:bg-[var(--accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] sm:w-auto"
         data-slot="button"
         type="submit"
       >

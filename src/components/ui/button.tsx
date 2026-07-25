@@ -3,14 +3,14 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '../../lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex h-11 items-center justify-center gap-2 rounded-md border px-5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] aria-disabled:pointer-events-none aria-disabled:opacity-50',
+  'inline-flex h-11 items-center justify-center gap-2 rounded-md border border-transparent px-5 text-sm font-medium transition-[background-color,box-shadow,color,translate] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] aria-disabled:pointer-events-none aria-disabled:opacity-50',
   {
     variants: {
       variant: {
         default:
-          'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)] hover:bg-[var(--accent-strong)]',
+          'bg-[var(--accent)] text-[var(--accent-foreground)] hover:bg-[var(--accent-strong)]',
         outline:
-          'border-[var(--line)] bg-[var(--surface)] text-[var(--foreground)] hover:border-[var(--accent-muted)] hover:text-[var(--accent-muted)]',
+          'bg-[var(--surface-raised)] text-[var(--foreground)] shadow-[var(--control-shadow)] hover:bg-[var(--surface-selected)]',
         ghost:
           'border-transparent bg-transparent text-[var(--foreground-muted)] hover:text-[var(--foreground)]',
       },

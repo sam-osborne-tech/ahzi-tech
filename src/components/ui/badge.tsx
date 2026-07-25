@@ -5,7 +5,7 @@ export function Badge({ className, ...props }: ComponentProps<'span'>) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--surface)] px-3 py-1 text-xs font-medium uppercase text-[var(--accent-muted)]',
+        'inline-flex items-center gap-2 rounded-md bg-[var(--surface-raised)] px-3 py-1 text-xs font-medium uppercase text-[var(--accent-muted)] shadow-[var(--control-shadow)]',
         className,
       )}
       data-slot="badge"

@@ -19,7 +19,7 @@ import {
 
 function AgentDetail({ body, label }: { body: string; label: string }) {
   return (
-    <div className="border-t border-[var(--line)] pt-4">
+    <div className="detail-surface p-4">
       <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent-muted)]">
         {label}
       </dt>
@@ -46,7 +46,7 @@ function AgentSummary({ businessFunction, outcome, title }: AgentPatternContent)
 
 function AgentPanel({ agent }: { agent: AgentPatternContent }) {
   return (
-    <dl className="grid gap-4 border-t border-[var(--line)] p-5 sm:p-6 lg:grid-cols-2">
+    <dl className="grid gap-4 p-5 sm:p-6 lg:grid-cols-2">
       <AgentDetail body={agent.trigger} label="Trigger" />
       <AgentDetail body={agent.readsFrom} label="Reads" />
       <AgentDetail body={agent.actions} label="Actions" />
@@ -81,10 +81,10 @@ export function AgentCatalog({ initialAgentId }: { initialAgentId?: string }) {
             <button
               aria-pressed={option === filter}
               className={cn(
-                'min-h-11 rounded-md border px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',
+                'control-surface min-h-11 rounded-md px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',
                 option === filter
-                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]'
-                  : 'border-[var(--line)] bg-[var(--surface)] text-[var(--foreground-muted)] hover:border-[var(--accent-muted)]',
+                  ? 'control-surface--selected text-[var(--foreground)]'
+                  : 'text-[var(--foreground-muted)]',
               )}
               key={option}
               onClick={() => selectFilter(option)}

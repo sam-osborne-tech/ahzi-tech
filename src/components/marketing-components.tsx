@@ -11,9 +11,9 @@ import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 
 const sectionSurfaceClasses = {
-  default: 'border-b border-[var(--line)]',
-  ink: 'border-y border-[var(--line)] bg-[var(--ink)] text-[var(--ink-foreground)]',
-  soft: 'border-y border-[var(--line)] bg-[var(--background-soft)]',
+  default: '',
+  ink: 'bg-[var(--ink)] text-[var(--ink-foreground)]',
+  soft: 'bg-[var(--background-soft)]',
 } as const
 
 const sectionSpacingClasses = {
@@ -99,7 +99,7 @@ export function SectionHeading({
 
   return (
     <div className={cn(centered && 'mx-auto max-w-4xl text-center', className)}>
-      <Badge className={tone === 'ink' ? 'border-[var(--ink-line)] bg-transparent text-[var(--accent-soft)]' : undefined}>
+      <Badge className={tone === 'ink' ? 'bg-[rgb(255_255_255_/_4%)] text-[var(--accent-soft)]' : undefined}>
         <Icon aria-hidden="true" className="h-4 w-4" />
         {badge}
       </Badge>
@@ -147,9 +147,9 @@ export function GradientCard({
   return (
     <Tag
       className={cn(
-        'photo-card rounded-md border p-5 shadow-[var(--panel-shadow)]',
-        tone === 'ink' ? 'border-[var(--ink-line)]' : 'border-[var(--line)]',
-        interactive && 'photo-card-interactive transition hover:border-[var(--accent-border)]',
+        'photo-card surface-frame rounded-md p-5',
+        tone === 'ink' && 'text-[var(--ink-foreground)]',
+        interactive && 'photo-card-interactive transition',
         className,
       )}
     >
@@ -172,13 +172,11 @@ export function ProofList({
   tone = 'default',
 }: ProofListProps) {
   const textColor = tone === 'ink' ? 'text-[var(--ink-muted)]' : 'text-[var(--foreground-muted)]'
-  const borderColor = tone === 'ink' ? 'border-[var(--ink-line)]' : 'border-[var(--line)]'
-
   return (
     <ul className={cn('grid gap-3', proofColumnClasses[columns], className)}>
       {items.map((item) => (
         <li
-          className={cn('flex items-start gap-3 rounded-md border px-4 py-3 text-sm leading-6', borderColor, textColor)}
+          className={cn('quiet-panel flex items-start gap-3 rounded-md px-4 py-3 text-sm leading-6', textColor)}
           key={item}
         >
           <BadgeCheck aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-[var(--accent-muted)]" />
@@ -241,7 +239,7 @@ function UseCaseDetail({
   label: string
 }) {
   return (
-    <div className="rounded-md border border-[var(--line)] px-4 py-4">
+    <div className="detail-surface px-4 py-4">
       <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-muted)]">
         {label}
       </dt>
@@ -255,7 +253,7 @@ export function StepFlow({ items }: { items: readonly string[] }) {
     <ol aria-label="Workflow sequence" className="grid gap-2 lg:grid-cols-5">
       {items.map((item) => (
         <li
-          className="relative rounded-md border border-[var(--line)] px-3 py-3 text-sm leading-5 text-[var(--foreground-muted)]"
+          className="detail-surface relative px-3 py-3 text-sm leading-5 text-[var(--foreground-muted)]"
           key={item}
         >
           {item}
@@ -267,7 +265,7 @@ export function StepFlow({ items }: { items: readonly string[] }) {
 
 export function UseCaseFlow({ useCase }: { useCase: UseCaseContent }) {
   return (
-    <div className="border-t border-[var(--line)] p-5 sm:p-6">
+    <div className="p-5 sm:p-6">
       <StepFlow items={useCase.flow} />
       <dl className="mt-5 grid gap-3 lg:grid-cols-2">
         <UseCaseDetail body={useCase.startingState} label="Starting state" />

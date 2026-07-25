@@ -24,14 +24,14 @@ Vite + React 19 + TypeScript + Tailwind 4 (via `@tailwindcss/vite`), with `motio
 - `src/components/site-sections.tsx`: focused business sections for the promise, productized offerings, deep use cases, public proof, a source-to-release evidence chain, readiness, booking, and conversion.
 - `src/components/workflow-diagnostic.tsx`: five-question local readiness assessment. Answers remain in browser memory and are never transmitted.
 - `src/index.css`: theme variables, reveal state machine CSS, photo treatment, all custom styling.
-- `src/components/`: `scroll-progress.tsx` provides the top progress bar and section dots; `use-section-reveals.ts` owns the reveal state machine.
+- `src/components/`: `scroll-progress.tsx` provides the top progress bar; the header provides section links from 1024px upward; `use-section-reveals.ts` owns the reveal state machine.
 - `public/photos/`: self-hosted webp photography. `public/ahzi-social-v2.png` is the OG card, `public/ahzi-logo.png` + `ahzi_logo_source.svg` the logo.
 
 Commands: `npm run test` (Vitest), `npm run build` (tsc + Vite), `npm run lint` (ESLint), `npm run preview -- --port 4173 --strictPort` for local preview of `dist/`. Tests, lint, and build must be green before any commit.
 
 ## Design system
 
-Calm monochrome professional with black, gray, and white tokens in `src/index.css` `:root`. White is the single action accent. Thin gray boundaries, restrained motion, named carousel selectors, strong type hierarchy, and product-native evidence flows provide the visual structure. No blue, neon, magenta, bright green, glow shadows, or arcade styling. Shared tint variables `--accent-border` and `--accent-wash` drive borders and washes; do not hardcode new color accents. Content cards over photography use the shared opaque layered `--photo-card-*` gradients, never a flat color fill or translucent glass surface; grayscale photography stays visible around the card bounds.
+Calm monochrome professional with black, gray, and white tokens in `src/index.css` `:root`. White is reserved for primary actions and focus visibility. Tonal surfaces, low-contrast inset highlights, restrained shadow, named carousel selectors, strong type hierarchy, and product-native evidence flows provide the visual structure. Visible outlines are reserved for inputs, focus, and necessary structural separation. No blue, neon, magenta, bright green, glow shadows, or arcade styling. Shared tint variables `--line`, `--line-strong`, and `--accent-wash` drive necessary boundaries and washes; do not hardcode new color accents. Content cards over photography use the shared opaque layered `--photo-card-*` gradients, never a flat color fill or translucent glass surface; grayscale photography stays visible around the card bounds.
 
 ## Reveal state machine (do not regress this)
 

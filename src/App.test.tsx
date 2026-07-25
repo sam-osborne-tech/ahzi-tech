@@ -42,6 +42,21 @@ afterEach(() => {
 })
 
 describe('focused route integration', () => {
+  it('keeps primary section links available at the desktop breakpoint', () => {
+    render(<App />)
+
+    const navigation = screen.getByRole('navigation', { name: 'Primary' })
+
+    expect(navigation).toHaveClass('lg:flex')
+    expect(within(navigation).getAllByRole('link')).toHaveLength(
+      siteContent.nav.filter(({ target }) => target !== '#schedule').length,
+    )
+    expect(screen.getByRole('link', { name: 'Book a review' })).toHaveAttribute(
+      'href',
+      '#schedule',
+    )
+  })
+
   it.each(landingPages)(
     'forwards every configured default on $path',
     ({ agentLabScenarioId, carouselDefaults, hero, path }) => {

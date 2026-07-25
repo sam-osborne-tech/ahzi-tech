@@ -35,7 +35,7 @@ import {
 import { SectionHeading, SectionShell } from './marketing-components'
 
 const controlButtonClass =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold transition hover:border-[var(--accent-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] disabled:cursor-not-allowed disabled:opacity-45'
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-transparent px-4 py-2 text-sm font-semibold transition-[background-color,box-shadow,color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] disabled:cursor-not-allowed disabled:opacity-45'
 
 const stepIcons: Record<AgentLabStepKind, LucideIcon> = {
   approval: ShieldCheck,
@@ -72,7 +72,7 @@ function ScenarioTabs({
   return (
     <div
       aria-label="Agent scenarios"
-      className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5"
+      className="grid gap-1.5 rounded-[1rem] bg-[rgb(255_255_255_/_3%)] p-1.5 sm:grid-cols-2 lg:grid-cols-5"
       role="tablist"
     >
       {scenarios.map((scenario, index) => {
@@ -85,8 +85,8 @@ function ScenarioTabs({
               controlButtonClass,
               'justify-start text-left',
               selected
-                ? 'border-[var(--accent)] bg-[var(--accent-wash)] text-[var(--foreground)]'
-                : 'border-[var(--line)] bg-[var(--surface)] text-[var(--foreground-muted)]',
+                ? 'control-surface control-surface--selected text-[var(--foreground)]'
+                : 'control-surface text-[var(--foreground-muted)]',
             )}
             id={`agent-lab-tab-${scenario.id}`}
             key={scenario.id}
@@ -114,7 +114,7 @@ function PolicyControl({
   policy: AgentLabPolicy
 }) {
   return (
-    <fieldset className="mt-5 rounded-md border border-[var(--line)] p-4">
+    <fieldset className="mt-5 rounded-[1rem] bg-[rgb(255_255_255_/_3%)] p-4 shadow-[inset_0_1px_0_rgb(255_255_255_/_4%)]">
       <legend className="px-2 text-sm font-semibold text-[var(--foreground)]">
         Approval policy
       </legend>
@@ -122,10 +122,10 @@ function PolicyControl({
         {siteContent.agentLab.policies.map((option) => (
           <label
             className={cn(
-              'flex cursor-pointer items-start gap-3 rounded-md border p-3 transition focus-within:outline-none focus-within:ring-2 focus-within:ring-[var(--ring)] focus-within:ring-offset-2 focus-within:ring-offset-[var(--ink)]',
+              'control-surface flex cursor-pointer items-start gap-3 rounded-md p-3 transition focus-within:outline-none focus-within:ring-2 focus-within:ring-[var(--ring)] focus-within:ring-offset-2 focus-within:ring-offset-[var(--ink)]',
               option.id === policy
-                ? 'border-[var(--accent)] bg-[var(--accent-wash)]'
-                : 'border-[var(--line)]',
+                ? 'control-surface--selected'
+                : 'text-[var(--foreground-muted)]',
             )}
             key={option.id}
           >
@@ -174,10 +174,10 @@ function TraceList({
             <button
               aria-current={current ? 'step' : undefined}
               className={cn(
-                'flex w-full items-center gap-3 rounded-md border px-3 py-3 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',
+                'control-surface flex w-full items-center gap-3 rounded-md px-3 py-3 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',
                 current
-                  ? 'border-[var(--accent)] bg-[var(--accent-wash)] text-[var(--foreground)]'
-                  : 'border-[var(--line)] text-[var(--foreground-muted)]',
+                  ? 'control-surface--selected text-[var(--foreground)]'
+                  : 'text-[var(--foreground-muted)]',
               )}
               disabled={!available}
               onClick={() => dispatch({ stepIndex: index, type: 'inspect-step' })}
@@ -204,7 +204,7 @@ function ApprovalActions({
   return (
     <div className="mt-5 grid gap-2 sm:grid-cols-2">
       <button
-        className={`${controlButtonClass} border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]`}
+        className={`${controlButtonClass} bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[var(--control-shadow)] hover:bg-[var(--accent-strong)]`}
         onClick={() => dispatch({ decision: 'approved', type: 'decide' })}
         type="button"
       >
@@ -212,7 +212,7 @@ function ApprovalActions({
         Approve action
       </button>
       <button
-        className={`${controlButtonClass} border-[var(--line)] bg-[var(--surface)] text-[var(--foreground)]`}
+        className={`${controlButtonClass} control-surface text-[var(--foreground)]`}
         onClick={() => dispatch({ decision: 'exception', type: 'decide' })}
         type="button"
       >
@@ -239,7 +239,7 @@ function TraceDetail({
     <motion.div
       animate={{ opacity: 1, y: 0 }}
       aria-live="polite"
-      className="photo-card rounded-md border border-[var(--line)] p-5"
+      className="photo-card surface-frame p-5"
       initial={reducedMotion ? false : { opacity: 0.45, y: 8 }}
       key={`${state.scenarioId}-${state.policy}-${state.stepIndex}-${state.decision}`}
       transition={traceTransition(reducedMotion)}
@@ -249,7 +249,7 @@ function TraceDetail({
       </div>
       <h3 className="mt-3 text-2xl font-semibold text-[var(--foreground)]">{step.label}</h3>
       <p className="mt-4 text-sm leading-6 text-[var(--foreground-muted)]">{step.detail}</p>
-      <div className="mt-5 rounded-md border border-[var(--line)] p-4">
+      <div className="detail-surface mt-5 p-4">
         <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--foreground-subtle)]">
           Evidence panel
         </div>
@@ -274,7 +274,7 @@ function RunNavigation({
   return (
     <div className="mt-4 flex flex-wrap gap-2">
       <button
-        className={`${controlButtonClass} border-[var(--line)] bg-[var(--surface)] text-[var(--foreground)]`}
+        className={`${controlButtonClass} control-surface text-[var(--foreground)]`}
         disabled={state.stepIndex === 0}
         onClick={() => dispatch({ type: 'previous' })}
         type="button"
@@ -283,7 +283,7 @@ function RunNavigation({
         Previous stage
       </button>
       <button
-        className={`${controlButtonClass} border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]`}
+        className={`${controlButtonClass} bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[var(--control-shadow)] hover:bg-[var(--accent-strong)]`}
         disabled={isComplete || !canContinue}
         onClick={() => dispatch({ type: 'next' })}
         type="button"
@@ -328,12 +328,12 @@ export function AgentLab({
         </div>
         <div
           aria-labelledby={`agent-lab-tab-${scenario.id}`}
-          className="mt-6 grid gap-4 lg:grid-cols-[0.72fr_1.28fr]"
+          className="mt-6 grid gap-4 rounded-[1.25rem] bg-[rgb(255_255_255_/_2.5%)] p-3 shadow-[var(--panel-shadow)] lg:grid-cols-[0.72fr_1.28fr] lg:p-4"
           id="agent-lab-run-panel"
           role="tabpanel"
         >
           <div>
-            <div className="mb-4 rounded-md border border-[var(--ink-line)] p-4">
+            <div className="quiet-panel mb-4 rounded-md p-4">
               <div className="text-sm font-semibold text-[var(--ink-foreground)]">
                 {scenario.label}
               </div>

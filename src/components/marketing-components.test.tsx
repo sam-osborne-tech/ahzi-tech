@@ -14,6 +14,32 @@ import {
   UseCaseFlow,
 } from './marketing-components'
 
+function cssHexVariable(styles: string, name: string) {
+  const value = styles.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1]
+
+  if (!value) throw new Error(`Missing CSS variable ${name}`)
+  return value
+}
+
+function relativeLuminance(hex: string) {
+  const channels = [1, 3, 5].map((offset) => {
+    const value = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  })
+
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+}
+
+function contrastRatio(first: string, second: string) {
+  const firstLuminance = relativeLuminance(first)
+  const secondLuminance = relativeLuminance(second)
+
+  return (
+    (Math.max(firstLuminance, secondLuminance) + 0.05) /
+    (Math.min(firstLuminance, secondLuminance) + 0.05)
+  )
+}
+
 describe('marketing components', () => {
   it('renders a reusable photographed section with a focused heading and card grid', () => {
     const markup = renderToStaticMarkup(
@@ -94,5 +120,31 @@ describe('marketing components', () => {
     expect(styles).toContain('@keyframes arcade-card-reveal')
     expect(styles).not.toContain('.reveal-in article {\n  opacity: 1;\n  transform')
     expect(styles).toContain('.arcade-shell article:is(:hover, :focus-within)')
+  })
+
+  it('uses tonal hierarchy with accessible functional boundaries', () => {
+    const styles = readFileSync('src/index.css', 'utf8')
+    const leadForm = readFileSync('src/components/lead-intake-form.tsx', 'utf8')
+    const selectedCarouselTab = styles.match(
+      /\.content-carousel__tab\[aria-selected="true"\]\s*\{([^}]+)\}/,
+    )?.[1]
+    const fieldBorder = cssHexVariable(styles, '--field-border')
+    const fieldSurface = cssHexVariable(styles, '--surface-raised')
+    const selectedBorder = cssHexVariable(styles, '--control-state-border')
+    const selectedSurface = cssHexVariable(styles, '--surface-selected')
+
+    expect(styles).toContain('--line: rgb(255 255 255 / 9%)')
+    expect(styles).toContain('.control-surface--selected')
+    expect(styles).toContain('outline: 2px solid var(--ring)')
+    expect(leadForm).toContain('border-[var(--field-border)]')
+    expect(contrastRatio(fieldBorder, fieldSurface)).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(selectedBorder, selectedSurface)).toBeGreaterThanOrEqual(3)
+    expect(selectedCarouselTab).toContain('background: var(--surface-selected)')
+    expect(selectedCarouselTab).toContain('box-shadow: var(--control-shadow-selected)')
+    expect(selectedCarouselTab).not.toContain('border-color')
+    expect(styles).not.toContain('.signal-grid')
+    expect(styles).not.toContain('.signal-lines')
+    expect(styles).not.toContain('.arcade-hero::before')
+    expect(styles).not.toContain('.reveal-in::before')
   })
 })

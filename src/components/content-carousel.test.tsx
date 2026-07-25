@@ -109,6 +109,7 @@ describe('ContentCarousel', () => {
     const gamma = screen.getByRole('tab', { name: 'Show Gamma' })
 
     await user.click(beta)
+    expect(beta).toHaveFocus()
     expect(beta).toHaveAttribute('aria-selected', 'true')
 
     await user.keyboard('{ArrowRight}')

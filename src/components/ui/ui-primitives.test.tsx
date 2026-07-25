@@ -28,7 +28,8 @@ describe('UI primitives', () => {
     expect(markup).toContain('tabindex="-1"')
     expect(markup).toContain('focus-visible:ring-2')
     expect(markup).toContain('h-9 px-3')
-    expect(markup).toContain('border-[var(--line)]')
+    expect(markup).toContain('border-transparent')
+    expect(markup).toContain('bg-[var(--surface-raised)]')
   })
 
   it('prevents disabled button activation', async () => {

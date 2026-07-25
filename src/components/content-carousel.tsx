@@ -93,12 +93,14 @@ export function ContentCarousel<Item>({
 
     window.addEventListener('hashchange', revealLinkedItem)
     window.addEventListener('popstate', revealLinkedItem)
-    const initialLinkedId = linkedItemId(itemIds)
-    if (initialLinkedId && !focusedInitialHash.current) {
+    if (!focusedInitialHash.current) {
       focusedInitialHash.current = true
-      window.requestAnimationFrame(() => {
-        document.getElementById(initialLinkedId)?.focus({ preventScroll: true })
-      })
+      const initialLinkedId = linkedItemId(itemIds)
+      if (initialLinkedId) {
+        window.requestAnimationFrame(() => {
+          document.getElementById(initialLinkedId)?.focus({ preventScroll: true })
+        })
+      }
     }
     return () => {
       window.removeEventListener('hashchange', revealLinkedItem)

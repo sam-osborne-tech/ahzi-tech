@@ -11,7 +11,6 @@ import {
   Workflow,
 } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
-import type { CSSProperties } from 'react'
 import type { LandingContent } from '../content/landing-content'
 import {
   siteContent,
@@ -38,7 +37,7 @@ import { Badge } from './ui/badge'
 export function AhziWordmark() {
   return (
     <span className="inline-flex items-center gap-2.5">
-      <span className="grid h-9 w-9 place-items-center rounded-md border border-[var(--accent-border)] bg-[var(--accent-wash)] text-[var(--accent-muted)] shadow-[0_10px_30px_rgb(0_0_0_/_22%)]">
+      <span className="grid h-9 w-9 place-items-center rounded-md bg-[var(--surface-raised)] text-[var(--accent-muted)] shadow-[var(--control-shadow)]">
         <svg
           aria-hidden="true"
           className="h-6 w-6"
@@ -58,16 +57,7 @@ export function AhziWordmark() {
 }
 
 function SignalField() {
-  return (
-    <div aria-hidden="true" className="signal-field">
-      <div className="signal-grid" />
-      <div className="signal-lines">
-        {Array.from({ length: 18 }).map((_, index) => (
-          <span key={index} style={{ '--i': index } as CSSProperties} />
-        ))}
-      </div>
-    </div>
-  )
+  return <div aria-hidden="true" className="signal-field" />
 }
 
 function HeroReviewCard({ hero }: { hero: HeroContent }) {
@@ -89,7 +79,7 @@ export function HeroSection({ hero = siteContent.hero }: { hero?: HeroContent })
   ]
 
   return (
-    <section className="arcade-hero relative flex min-h-[78svh] items-center border-b border-[var(--line)] px-5 pt-24 sm:px-8" id="top">
+    <section className="arcade-hero relative flex min-h-[78svh] items-center px-5 pt-24 sm:px-8" id="top">
       <SectionPhoto {...sectionPhotos.hero} />
       <SignalField />
       <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-10 py-16 lg:grid-cols-[minmax(0,1.28fr)_minmax(20rem,0.72fr)] lg:items-center">
@@ -141,7 +131,7 @@ export function LandingFocusSection({ landing }: { landing: LandingContent }) {
                 </li>
               ))}
             </ol>
-            <div className="mt-6 border-t border-[var(--line)] pt-5">
+            <div className="quiet-panel mt-6 rounded-md p-4">
               <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-muted)]">
                 Target outcome
               </div>
@@ -158,7 +148,7 @@ export function LandingFocusSection({ landing }: { landing: LandingContent }) {
 
 function OfferingDetail({ body, label }: { body: string; label: string }) {
   return (
-    <div className="border-t border-[var(--line)] pt-4">
+    <div className="detail-surface p-4">
       <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent-muted)]">
         {label}
       </dt>
@@ -185,7 +175,7 @@ function OfferingSummary({ label, summary, title }: OfferingContent) {
 
 function OfferingPanel({ offering }: { offering: OfferingContent }) {
   return (
-    <div className="border-t border-[var(--line)] p-5 sm:p-6">
+    <div className="p-5 sm:p-6">
       <dl className="grid gap-4 lg:grid-cols-2">
         <OfferingDetail body={offering.forWho} label="For" />
         <OfferingDetail body={offering.problem} label="Problem" />
@@ -293,7 +283,7 @@ export function ProofSection() {
             <h3 className="text-xl font-semibold text-[var(--foreground)]">Delivery proof</h3>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               {siteContent.proof.claims.map(({ body, title }) => (
-                <div className="border-t border-[var(--line)] pt-4" key={title}>
+                <div className="detail-surface p-4" key={title}>
                   <h4 className="font-semibold text-[var(--foreground)]">{title}</h4>
                   <p className="mt-2 text-sm leading-6 text-[var(--foreground-muted)]">{body}</p>
                 </div>
@@ -304,7 +294,7 @@ export function ProofSection() {
             <h3 className="text-xl font-semibold text-[var(--foreground)]">Build controls</h3>
             <ProofList className="mt-5" items={siteContent.proof.controls} />
           </div>
-          <div className="border-t border-[var(--line)] pt-6 lg:col-span-2">
+          <div className="quiet-panel rounded-md p-5 lg:col-span-2">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <h3 className="text-xl font-semibold text-[var(--foreground)]">Evidence path</h3>
               <p className="text-sm text-[var(--foreground-subtle)]">
@@ -338,7 +328,7 @@ export function EngagementSection() {
           <div>
             <ol className="grid gap-5 sm:grid-cols-3">
               {siteContent.engagement.steps.map(({ body, title }, index) => (
-                <li className="border-t border-[var(--line)] pt-4" key={title}>
+                <li className="detail-surface p-4" key={title}>
                   <span className="text-xs font-semibold text-[var(--accent-muted)]">
                     0{index + 1}
                   </span>
@@ -390,7 +380,7 @@ export function BookingSection() {
           <div>
             <div className="grid gap-5 sm:grid-cols-3">
               {siteContent.booking.details.map(({ body, title }, index) => (
-                <div className="border-t border-[var(--ink-line)] pt-4" key={title}>
+                <div className="detail-surface p-4" key={title}>
                   <span className="text-xs font-semibold text-[var(--accent-soft)]">
                     0{index + 1}
                   </span>
@@ -432,7 +422,7 @@ export function ConversionSection({
         <div>
           {contactNotice ? (
             <div
-              className="mb-4 rounded-md border border-[var(--accent-border)] bg-[var(--accent-wash)] p-4 text-sm text-[var(--foreground)]"
+              className="quiet-panel mb-4 rounded-md p-4 text-sm text-[var(--foreground)]"
               role="alert"
             >
               {contactNotice}
