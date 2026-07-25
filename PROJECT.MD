@@ -15,16 +15,18 @@ Public marketing site for Ahzi LLC (Sam's Georgia LLC, S-Corp election) at https
 Vite + React 19 + TypeScript + Tailwind 4 (via `@tailwindcss/vite`), with `motion` for reduced-motion-aware hero and Agent Lab state transitions.
 
 - `src/App.tsx`: page composition for the header, focused narrative, lead funnel, and scroll progress.
-- `src/content/site-content.ts`: typed offerings, agent patterns, synthetic Agent Lab scenarios, deep use cases, proof, controls, and CTA routes.
+- `src/content/site-content.ts`: typed offerings, agent patterns, Agent Lab scenarios, deep use cases, proof, controls, readiness, booking, and CTA routes.
+- `src/content/landing-content.ts`: buyer-specific entry content and path mapping for Salesforce service, contract intelligence, and agent evaluation.
 - `src/components/agent-lab.tsx`: manual synthetic run trace with scenario tabs, approval policy, human decision branch, evaluation evidence, keyboard navigation, and reduced-motion handling.
 - `src/components/agent-catalog.tsx`: accessible business-function filters and detailed buildable agent pattern disclosures.
 - `src/components/marketing-components.tsx`: shared section shells, headings, grids, gradient cards, workflow step flows, use-case flows, proof lists, CTA blocks, and image treatments.
-- `src/components/site-sections.tsx`: focused business sections for the promise, productized offerings, deep use cases, public proof and controls, engagement path, and conversion.
+- `src/components/site-sections.tsx`: focused business sections for the promise, productized offerings, deep use cases, public proof and controls, readiness, booking, and conversion.
+- `src/components/workflow-diagnostic.tsx`: five-question local readiness assessment. Answers remain in browser memory and are never transmitted.
 - `src/index.css`: theme variables, reveal state machine CSS, photo treatment, all custom styling.
 - `src/components/`: `scroll-progress.tsx` provides the top progress bar and section dots; `use-section-reveals.ts` owns the reveal state machine.
 - `public/photos/`: self-hosted webp photography. `public/ahzi-social.png` is the OG card, `public/ahzi-logo.png` + `ahzi_logo_source.svg` the logo.
 
-Commands: `npm run build` (tsc + vite), `npm run lint` (eslint), `npm run preview -- --port 4173 --strictPort` for local preview of `dist/`. Both lint and build must be green before any commit.
+Commands: `npm run test` (Vitest), `npm run build` (tsc + Vite), `npm run lint` (ESLint), `npm run preview -- --port 4173 --strictPort` for local preview of `dist/`. Tests, lint, and build must be green before any commit.
 
 ## Design system
 
@@ -59,7 +61,20 @@ Past defects this design exists to prevent (all shipped and hit by Sam before be
 
 - Email: built at submit time from protected parts in `src/lib/contact.ts`. `src/components/use-protected-contact.ts` requires a trusted user event plus a 900ms page-settle before `mailto:` fires; synthetic submissions show a retry notice instead. That guard blocking automation is correct behavior, not a bug.
 - The lead form validates and prepares a local email draft. It sends no network request and loads no analytics or third-party form script.
-- All marketing CTAs route to section anchors or the lead form. Marketing routes are single-sourced in `src/content/site-content.ts`.
+- The readiness diagnostic scores five explicit workflow dimensions in local React state and sends no answers over the network.
+- Live scheduling opens the Ahzi Google Calendar appointment schedule from the single booking URL in `src/content/site-content.ts`.
+- Marketing CTAs route to section anchors, the lead form, or the booking page. Marketing routes are single-sourced in `src/content/site-content.ts`.
+
+## Focused buyer pages
+
+Vite builds four HTML entry points so GitHub Pages serves each route directly without a single-page fallback:
+
+- `/`: full Ahzi funnel
+- `/salesforce-service/`: Salesforce case triage and governed action
+- `/contract-intelligence/`: source-linked contract data and exception review
+- `/agent-evaluation/`: trace-based evaluation, release gates, and rollback
+
+Each focused page supplies its own canonical URL, social metadata, and Service structured data, then renders the shared funnel with a specific hero and buyer brief.
 
 ## Photography
 

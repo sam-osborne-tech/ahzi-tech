@@ -72,4 +72,17 @@ describe('marketing components', () => {
     expect(markup).toContain('One checked claim')
     expect(markup).toContain('Review a specific workflow')
   })
+
+  it('opens external CTA destinations safely in a new tab', () => {
+    const markup = renderToStaticMarkup(
+      <CtaBlock
+        actions={[
+          { label: 'View live availability', target: 'https://calendar.example/review' },
+        ]}
+      />,
+    )
+
+    expect(markup).toContain('target="_blank"')
+    expect(markup).toContain('rel="noreferrer"')
+  })
 })

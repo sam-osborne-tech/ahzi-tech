@@ -9,6 +9,15 @@ export type SectionHeadingContent = {
   title: string
 }
 
+export type HeroContent = {
+  badge: string
+  body: string
+  ctas: readonly CallToActionContent[]
+  reviewOutputs: readonly string[]
+  reviewTitle: string
+  title: string
+}
+
 export type OfferingContent = {
   controls: string
   deliverables: readonly string[]
@@ -74,20 +83,20 @@ export type UseCaseContent = {
 
 const callsToAction = {
   heroPrimary: {
-    label: 'Request a workflow review',
-    target: '#contact',
+    label: 'Book a workflow review',
+    target: '#schedule',
   },
   heroSecondary: {
     label: 'Open the Agent Lab',
     target: '#agent-lab',
   },
   engagement: {
-    label: 'See what the review returns',
-    target: '#contact',
+    label: 'Check workflow readiness',
+    target: '#readiness',
   },
   footer: {
-    label: 'Review a workflow',
-    target: '#contact',
+    label: 'Book a workflow review',
+    target: '#schedule',
   },
 } as const satisfies Record<string, CallToActionContent>
 
@@ -440,15 +449,17 @@ export const siteContent = {
     'use-cases',
     'proof',
     'engagement',
+    'readiness',
+    'schedule',
     'contact',
   ],
   nav: [
     { label: 'Agent Lab', target: '#agent-lab' },
     { label: 'Offerings', target: '#offerings' },
-    { label: 'Agents we build', target: '#agent-catalog' },
     { label: 'Workflow paths', target: '#use-cases' },
     { label: 'Proof', target: '#proof' },
-    { label: 'Workflow review', target: '#engagement' },
+    { label: 'Check fit', target: '#readiness' },
+    { label: 'Book a review', target: '#schedule' },
   ],
   hero: {
     badge: 'Forward-deployed AI systems',
@@ -655,13 +666,50 @@ export const siteContent = {
       },
     ],
   },
+  readiness: {
+    heading: {
+      badge: 'Workflow readiness check',
+      body:
+        'Answer five operating questions to see whether a workflow is ready for a focused review or needs a prerequisite first.',
+      title: 'Check the workflow before you fund the build.',
+    },
+  },
+  booking: {
+    bookingUrl: 'https://calendar.app.google/iZFNmHDbrXwZFbQv5',
+    details: [
+      {
+        body: 'Bring one owned workflow, the system it runs through, and the current bottleneck.',
+        title: 'What to bring',
+      },
+      {
+        body: 'Map the trigger, reads, writes, owner, exception path, and first decision.',
+        title: 'What we will do',
+      },
+      {
+        body: 'Leave with a build direction, a prerequisite to fix, or a reason to stop.',
+        title: 'What you leave with',
+      },
+    ],
+    heading: {
+      badge: '30-minute workflow review',
+      body:
+        'Choose a live slot. The booking form asks for your company, role, workflow, system, and current bottleneck so the conversation starts with context.',
+      title: 'Put one real workflow on the calendar.',
+    },
+    logistics: [
+      '30 minutes on Google Meet',
+      'Weekday availability in Eastern Time',
+      'At least 24 hours of notice',
+      'No sales deck required',
+    ],
+  },
   conversion: {
     formTitle: 'Share the workflow context',
     heading: {
-      badge: 'Workflow review request',
+      badge: 'Prefer email',
       body:
-        'Name the trigger, system, owner, handoff, and action that needs a stronger control.',
-      title: 'Start with one workflow.',
+        'Name the trigger, system, owner, handoff, and action that needs a stronger control. Your browser prepares an email draft for you to review before sending.',
+      title: 'Send the workflow context first.',
     },
   },
   callsToAction: Object.values(callsToAction),

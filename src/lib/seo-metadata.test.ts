@@ -6,8 +6,12 @@ import { describe, expect, it } from 'vitest'
 const scriptStart = '<script type="application/ld+json">'
 const scriptEnd = '</script>'
 
-function structuredDataFromIndex() {
-  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
+function htmlFor(relativePath: string) {
+  return readFileSync(new URL(`../../${relativePath}`, import.meta.url), 'utf8')
+}
+
+function structuredDataFrom(relativePath: string) {
+  const html = htmlFor(relativePath)
   const start = html.indexOf(scriptStart)
   const end = html.indexOf(scriptEnd, start)
 
@@ -18,14 +22,35 @@ function structuredDataFromIndex() {
 
 describe('SEO metadata', () => {
   it('publishes valid structured data for the workflow selection offering', () => {
-    const data = structuredDataFromIndex()
+    const data = structuredDataFrom('index.html')
     const service = data['@graph'].find((entry: { '@type': string }) => entry['@type'] === 'Service')
 
     expect(service).toMatchObject({
       '@id': 'https://ahzi.tech/#workflow-selection-review',
       name: 'Workflow Selection Review',
       provider: { '@id': 'https://ahzi.tech/#organization' },
-      url: 'https://ahzi.tech/#contact',
+      potentialAction: {
+        '@type': 'ScheduleAction',
+        target: 'https://calendar.app.google/iZFNmHDbrXwZFbQv5',
+      },
+      url: 'https://ahzi.tech/#schedule',
     })
+  })
+
+  it.each([
+    ['salesforce-service/index.html', 'https://ahzi.tech/salesforce-service/'],
+    ['contract-intelligence/index.html', 'https://ahzi.tech/contract-intelligence/'],
+    ['agent-evaluation/index.html', 'https://ahzi.tech/agent-evaluation/'],
+  ])('publishes a canonical, social URL, and service for %s', (file, canonical) => {
+    const html = htmlFor(file)
+    const data = structuredDataFrom(file)
+    const service = data['@graph'].find(
+      (entry: { '@type': string }) => entry['@type'] === 'Service',
+    )
+
+    expect(html).toContain(`<link rel="canonical" href="${canonical}"`)
+    expect(html).toContain(`<meta property="og:url" content="${canonical}"`)
+    expect(service.url).toBe(canonical)
+    expect(service.provider).toEqual({ '@id': 'https://ahzi.tech/#organization' })
   })
 })

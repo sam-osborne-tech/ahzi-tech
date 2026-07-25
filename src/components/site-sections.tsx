@@ -1,17 +1,27 @@
 import {
   BadgeCheck,
   Boxes,
+  CalendarDays,
+  CircleGauge,
   FileCheck2,
+  ListChecks,
   Route,
   ShieldCheck,
+  Video,
   Workflow,
 } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import type { CSSProperties } from 'react'
-import { siteContent, type OfferingContent } from '../content/site-content'
+import type { LandingContent } from '../content/landing-content'
+import {
+  siteContent,
+  type HeroContent,
+  type OfferingContent,
+} from '../content/site-content'
 import { insetPhotos, sectionPhotos } from '../lib/site-assets'
 import { DisclosureGroup } from './disclosure-group'
 import { LeadIntakeForm } from './lead-intake-form'
+import { WorkflowDiagnostic } from './workflow-diagnostic'
 import {
   CtaBlock,
   GradientCard,
@@ -60,22 +70,22 @@ function SignalField() {
   )
 }
 
-function HeroReviewCard() {
+function HeroReviewCard({ hero }: { hero: HeroContent }) {
   return (
     <GradientCard as="div" className="p-6 sm:p-7">
       <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--foreground-subtle)]">
-        {siteContent.hero.reviewTitle}
+        {hero.reviewTitle}
       </div>
-      <ProofList className="mt-5" items={siteContent.hero.reviewOutputs} />
+      <ProofList className="mt-5" items={hero.reviewOutputs} />
     </GradientCard>
   )
 }
 
-export function HeroSection() {
+export function HeroSection({ hero = siteContent.hero }: { hero?: HeroContent }) {
   const reducedMotion = Boolean(useReducedMotion())
   const actions: CtaAction[] = [
-    { ...siteContent.hero.ctas[0], icon: Route },
-    { ...siteContent.hero.ctas[1], variant: 'outline' },
+    { ...hero.ctas[0], icon: Route },
+    { ...hero.ctas[1], variant: 'outline' },
   ]
 
   return (
@@ -84,21 +94,65 @@ export function HeroSection() {
       <SignalField />
       <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-10 py-16 lg:grid-cols-[minmax(0,1.28fr)_minmax(20rem,0.72fr)] lg:items-center">
         <div className="max-w-4xl">
-          <Badge><BadgeCheck aria-hidden="true" className="h-4 w-4" />{siteContent.hero.badge}</Badge>
+          <Badge><BadgeCheck aria-hidden="true" className="h-4 w-4" />{hero.badge}</Badge>
           <motion.h1
             animate={{ opacity: 1, y: 0 }}
             className="arcade-title mt-8 max-w-5xl text-balance text-5xl font-semibold leading-[0.98] text-[var(--foreground)] sm:text-7xl"
             initial={reducedMotion ? false : { opacity: 0, y: 20 }}
             transition={{ duration: reducedMotion ? 0 : 0.7, ease: 'easeOut' }}
           >
-            {siteContent.hero.title}
+            {hero.title}
           </motion.h1>
-          <p className="mt-8 max-w-2xl text-lg leading-8 text-[var(--foreground-muted)] sm:text-xl">{siteContent.hero.body}</p>
+          <p className="mt-8 max-w-2xl text-lg leading-8 text-[var(--foreground-muted)] sm:text-xl">{hero.body}</p>
           <CtaBlock actions={actions} className="mt-10" />
         </div>
-        <HeroReviewCard />
+        <HeroReviewCard hero={hero} />
       </div>
     </section>
+  )
+}
+
+export function LandingFocusSection({ landing }: { landing: LandingContent }) {
+  return (
+    <SectionShell id="focus" photo={sectionPhotos.approach} spacing="compact" surface="soft">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeading
+          badge="Buyer brief"
+          body={landing.sectionBody}
+          icon={ListChecks}
+          title={landing.sectionTitle}
+        />
+        <div className="mt-10 grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
+          <GradientCard as="div" className="p-6">
+            <h3 className="text-lg font-semibold text-[var(--foreground)]">
+              Operating proof
+            </h3>
+            <ProofList className="mt-5" items={landing.proof} />
+          </GradientCard>
+          <GradientCard as="div" className="p-6">
+            <h3 className="text-lg font-semibold text-[var(--foreground)]">
+              Questions for the workflow owner
+            </h3>
+            <ol className="mt-5 grid gap-4">
+              {landing.buyerQuestions.map((question, index) => (
+                <li className="flex items-start gap-3 text-sm leading-6 text-[var(--foreground-muted)]" key={question}>
+                  <span className="font-semibold text-[var(--accent-muted)]">0{index + 1}</span>
+                  {question}
+                </li>
+              ))}
+            </ol>
+            <div className="mt-6 border-t border-[var(--line)] pt-5">
+              <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-muted)]">
+                Target outcome
+              </div>
+              <p className="mt-3 text-sm leading-6 text-[var(--foreground)]">
+                {landing.outcome}
+              </p>
+            </div>
+          </GradientCard>
+        </div>
+      </div>
+    </SectionShell>
   )
 }
 
@@ -260,6 +314,68 @@ export function EngagementSection() {
             <CtaBlock actions={actions} className="mt-6" />
           </div>
           <InsetPhoto className="engagement-inset" photo={insetPhotos.firstSprint} />
+        </GradientCard>
+      </div>
+    </SectionShell>
+  )
+}
+
+export function ReadinessSection() {
+  return (
+    <SectionShell id="readiness" photo={sectionPhotos.approach} spacing="compact" surface="soft">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeading icon={CircleGauge} {...siteContent.readiness.heading} />
+        <div className="mt-10">
+          <WorkflowDiagnostic />
+        </div>
+      </div>
+    </SectionShell>
+  )
+}
+
+export function BookingSection() {
+  const actions: CtaAction[] = [
+    {
+      icon: CalendarDays,
+      label: 'View live availability',
+      target: siteContent.booking.bookingUrl,
+    },
+  ]
+
+  return (
+    <SectionShell id="schedule" photo={sectionPhotos.contact} spacing="compact" surface="ink">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeading icon={CalendarDays} tone="ink" {...siteContent.booking.heading} />
+        <GradientCard
+          as="div"
+          className="mt-10 grid gap-8 p-6 lg:grid-cols-[1.15fr_0.85fr]"
+          tone="ink"
+        >
+          <div>
+            <div className="grid gap-5 sm:grid-cols-3">
+              {siteContent.booking.details.map(({ body, title }, index) => (
+                <div className="border-t border-[var(--ink-line)] pt-4" key={title}>
+                  <span className="text-xs font-semibold text-[var(--accent-soft)]">
+                    0{index + 1}
+                  </span>
+                  <h3 className="mt-2 font-semibold text-[var(--ink-foreground)]">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[var(--ink-muted)]">{body}</p>
+                </div>
+              ))}
+            </div>
+            <CtaBlock actions={actions} className="mt-7" />
+            <p className="mt-4 text-xs leading-5 text-[var(--ink-muted)]">
+              Opens the Ahzi booking page in Google Calendar. Available times are shown in
+              your local time zone.
+            </p>
+          </div>
+          <div>
+            <div className="flex items-center gap-3 text-[var(--ink-foreground)]">
+              <Video aria-hidden="true" className="h-5 w-5 text-[var(--accent-soft)]" />
+              <h3 className="font-semibold">Booking details</h3>
+            </div>
+            <ProofList className="mt-5" items={siteContent.booking.logistics} tone="ink" />
+          </div>
         </GradientCard>
       </div>
     </SectionShell>

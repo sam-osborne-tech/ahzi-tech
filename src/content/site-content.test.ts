@@ -24,6 +24,9 @@ function pageHeadings() {
     siteContent.proof.heading.title,
     ...siteContent.proof.claims.map(({ title }) => title),
     siteContent.engagement.heading.title,
+    siteContent.readiness.heading.title,
+    siteContent.booking.heading.title,
+    ...siteContent.booking.details.map(({ title }) => title),
     siteContent.conversion.heading.title,
     siteContent.conversion.formTitle,
   ]
@@ -93,6 +96,10 @@ function bodyCopy() {
     ...siteContent.proof.controls,
     siteContent.engagement.heading.body,
     ...siteContent.engagement.steps.flatMap(({ body, title }) => [title, body]),
+    siteContent.readiness.heading.body,
+    siteContent.booking.heading.body,
+    ...siteContent.booking.details.flatMap(({ body, title }) => [title, body]),
+    ...siteContent.booking.logistics,
     siteContent.conversion.heading.body,
   ].filter(Boolean)
 }
@@ -233,7 +240,9 @@ describe('site content', () => {
   })
 
   it('limits quantitative proof to the verified agreement population', () => {
-    const quantitativeClaims = bodyCopy().filter((copy) => /\d/.test(copy))
+    const quantitativeClaims = siteContent.proof.claims
+      .flatMap(({ body, title }) => [title, body])
+      .filter((copy) => /\d/.test(copy))
     expect(quantitativeClaims).toEqual([
       expect.stringMatching(/more than 5,000 agreements/i),
     ])

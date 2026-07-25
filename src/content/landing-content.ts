@@ -1,0 +1,129 @@
+import type { HeroContent } from './site-content'
+
+export type LandingContent = {
+  buyerQuestions: readonly string[]
+  hero: HeroContent
+  id: string
+  outcome: string
+  path: string
+  proof: readonly string[]
+  sectionBody: string
+  sectionTitle: string
+}
+
+const sharedCtas = [
+  { label: 'Book a workflow review', target: '#schedule' },
+  { label: 'Check workflow readiness', target: '#readiness' },
+] as const
+
+export const landingPages = [
+  {
+    buyerQuestions: [
+      'Which case event should trigger the agent?',
+      'Which records and policies are authoritative?',
+      'Which field, queue, or customer action requires approval?',
+    ],
+    hero: {
+      badge: 'Salesforce service operations',
+      body:
+        'Connect case, account, entitlement, and routing context to a bounded agent that proposes the next action and preserves accountable approval.',
+      ctas: sharedCtas,
+      reviewOutputs: [
+        'A case trigger and named service owner',
+        'The Salesforce reads, allowed actions, and approval gate',
+        'Representative cases for a build or no-build decision',
+      ],
+      reviewTitle: 'What the Salesforce review produces',
+      title: 'Turn Salesforce case triage into an owned, auditable agent workflow.',
+    },
+    id: 'salesforce-service',
+    outcome:
+      'Complete service context, an owned route, and governed record changes with before and after evidence.',
+    path: '/salesforce-service/',
+    proof: [
+      'Reads only the Case, Account, entitlement, policy, and queue context approved for the workflow',
+      'Drafts classifications, clarifying questions, and routes before any consequential write',
+      'Requires an accountable service owner for queue changes or customer-facing language',
+      'Tests accepted, rejected, incomplete, and exception cases before a release decision',
+    ],
+    sectionBody:
+      'Start with the service event, the records needed to decide it, and the actions a service owner is willing to govern.',
+    sectionTitle: 'Define the case boundary before adding autonomy.',
+  },
+  {
+    buyerQuestions: [
+      'Which fields or clauses change a business decision?',
+      'What source evidence must accompany every value?',
+      'Who adjudicates missing, conflicting, or low-confidence records?',
+    ],
+    hero: {
+      badge: 'Contract intelligence',
+      body:
+        'Turn inconsistent agreements into source-linked structured records, with targeted OCR, material exception review, and full-population reconciliation.',
+      ctas: sharedCtas,
+      reviewOutputs: [
+        'A target schema tied to business decisions',
+        'The source, OCR, extraction, and review boundary',
+        'Population checks for publish, revise, or hold',
+      ],
+      reviewTitle: 'What the contract review produces',
+      title: 'Extract contract data your operators can trace back to the page.',
+    },
+    id: 'contract-intelligence',
+    outcome:
+      'Source-linked contract records with every material conflict routed to a named reviewer.',
+    path: '/contract-intelligence/',
+    proof: [
+      'Uses native text first and applies OCR only where the source requires it',
+      'Preserves page-level evidence for every material extracted field',
+      'Routes missing, conflicting, and low-confidence values instead of silently publishing them',
+      'Reconciles the complete population rather than relying on a clean sample',
+    ],
+    sectionBody:
+      'Start with the fields that drive renewal, obligation, risk, or reporting decisions, then design the evidence and exception path around them.',
+    sectionTitle: 'Build the review queue into the data pipeline.',
+  },
+  {
+    buyerQuestions: [
+      'Which representative cases define an acceptable release?',
+      'Which intermediate decisions and tool calls need scoring?',
+      'Who owns thresholds, exceptions, rollback, and the next release?',
+    ],
+    hero: {
+      badge: 'Agent evaluation and operations',
+      body:
+        'Turn traces, failures, and representative cases into a repeatable release gate with named ownership and an explicit rollback path.',
+      ctas: sharedCtas,
+      reviewOutputs: [
+        'A failure taxonomy and representative case set',
+        'Deterministic and reviewed scoring at the right steps',
+        'A ship, hold, remediate, or rollback decision',
+      ],
+      reviewTitle: 'What the evaluation review produces',
+      title: 'Know why an agent release is safer, not just whether the demo passed.',
+    },
+    id: 'agent-evaluation',
+    outcome:
+      'A release decision backed by versioned cases, step-level traces, regression evidence, and rollback triggers.',
+    path: '/agent-evaluation/',
+    proof: [
+      'Scores the final result and the intermediate retrieval, reasoning, and tool steps that produced it',
+      'Combines deterministic checks with calibrated domain review where judgment is required',
+      'Promotes production failures into the regression set and assigns an exception owner',
+      'Keeps release thresholds, deployment holds, and rollback authority explicit',
+    ],
+    sectionBody:
+      'Start with the decision a release owner must make, then collect only the traces and tests that make that decision defensible.',
+    sectionTitle: 'Make evaluation part of the operating system.',
+  },
+] as const satisfies readonly LandingContent[]
+
+function normalizePathname(pathname: string) {
+  const normalized = `/${pathname.split('?')[0].split('#')[0].replace(/^\/+|\/+$/g, '')}/`
+  return normalized === '//' ? '/' : normalized
+}
+
+export function landingForPath(pathname: string) {
+  const normalized = normalizePathname(pathname)
+  return landingPages.find(({ path }) => path === normalized)
+}

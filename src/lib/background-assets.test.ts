@@ -241,7 +241,7 @@ describe('stock image backgrounds', () => {
     expect(engagement).toContain(`src="${insetPhotos.firstSprint.src}"`)
   })
 
-  it('copies every image to the production build with relative Pages paths', () => {
+  it('copies every image to the production build with root-relative paths', () => {
     const builtIndex = readFileSync(join(buildDirectory, 'index.html'), 'utf8')
     const builtJavaScript = readdirSync(join(buildDirectory, 'assets'))
       .filter((file) => file.endsWith('.js'))
@@ -260,9 +260,9 @@ describe('stock image backgrounds', () => {
       expect(builtJavaScript).toContain(image.file)
     }
 
-    expect(builtJavaScript).toMatch(/src:`\.\/\$\{[^}]+\}`/)
-    expect(builtJavaScript).not.toMatch(/["']\/photos\//)
-    expect(builtIndex).toContain('href="./favicon.svg"')
+    expect(builtJavaScript).toMatch(/src:`\/\$\{[^}]+\}`/)
+    expect(builtJavaScript).not.toMatch(/src:`\.\/\$\{[^}]+\}`/)
+    expect(builtIndex).toContain('href="/favicon.svg"')
     for (const file of metadataImageFiles) {
       expect(builtIndex).toContain(file)
     }

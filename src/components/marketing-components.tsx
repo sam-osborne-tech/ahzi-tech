@@ -209,15 +209,26 @@ export function CtaBlock({ actions, align = 'left', className }: CtaBlockProps) 
         className,
       )}
     >
-      {actions.map(({ icon: Icon, label, target, variant }) => (
-        <Button href={target} key={label} size="lg" variant={variant}>
-          {Icon ? <Icon aria-hidden="true" className="h-5 w-5" /> : null}
-          {label}
-          {!Icon && variant === 'outline' ? (
-            <ArrowUpRight aria-hidden="true" className="h-5 w-5" />
-          ) : null}
-        </Button>
-      ))}
+      {actions.map(({ icon: Icon, label, target, variant }) => {
+        const external = /^https?:\/\//.test(target)
+
+        return (
+          <Button
+            href={target}
+            key={label}
+            rel={external ? 'noreferrer' : undefined}
+            size="lg"
+            target={external ? '_blank' : undefined}
+            variant={variant}
+          >
+            {Icon ? <Icon aria-hidden="true" className="h-5 w-5" /> : null}
+            {label}
+            {!Icon && variant === 'outline' ? (
+              <ArrowUpRight aria-hidden="true" className="h-5 w-5" />
+            ) : null}
+          </Button>
+        )
+      })}
     </div>
   )
 }

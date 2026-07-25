@@ -5,7 +5,17 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: './',
+  base: '/',
+  build: {
+    rollupOptions: {
+      input: {
+        agentEvaluation: fileURLToPath(new URL('./agent-evaluation/index.html', import.meta.url)),
+        contractIntelligence: fileURLToPath(new URL('./contract-intelligence/index.html', import.meta.url)),
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        salesforceService: fileURLToPath(new URL('./salesforce-service/index.html', import.meta.url)),
+      },
+    },
+  },
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

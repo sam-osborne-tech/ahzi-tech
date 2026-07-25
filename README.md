@@ -1,6 +1,6 @@
 # Ahzi Tech
 
-A React showcase for Ahzi's productized agent builds, document intelligence, embedded copilots, and evaluation operations.
+A React lead funnel for Ahzi's productized agent builds, document intelligence, embedded copilots, and evaluation operations.
 
 ## Stack
 
@@ -14,6 +14,7 @@ A React showcase for Ahzi's productized agent builds, document intelligence, emb
 
 ```bash
 npm run dev
+npm run test
 npm run lint
 npm run build
 ```
@@ -23,6 +24,8 @@ npm run build
 Production is served by GitHub Pages at `https://ahzi.tech`; Squarespace manages the domain and DNS.
 
 The `main` branch deploys through the Pages workflow. Run `npm run build` before release; the static output is written to `dist/`.
+
+The build publishes the home page plus focused buyer pages at `/salesforce-service/`, `/contract-intelligence/`, and `/agent-evaluation/`. Each page routes visitors through the local workflow readiness check, the protected email intake, or the live Google Calendar booking page.
 
 ## Photography
 

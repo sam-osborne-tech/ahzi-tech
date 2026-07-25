@@ -3,17 +3,21 @@ import { AgentLab } from './components/agent-lab'
 import { ScrollProgress } from './components/scroll-progress'
 import {
   AhziWordmark,
+  BookingSection,
   ConversionSection,
   EngagementSection,
   HeroSection,
+  LandingFocusSection,
   OfferingsSection,
   ProofSection,
+  ReadinessSection,
   UseCasesSection,
 } from './components/site-sections'
 import { useProtectedContact } from './components/use-protected-contact'
 import { useSectionReveals } from './components/use-section-reveals'
 import { useStableHashNavigation } from './components/use-stable-hash-navigation'
 import { Button } from './components/ui/button'
+import { landingForPath } from './content/landing-content'
 import { siteContent } from './content/site-content'
 import { footerLinkClass, foregroundHoverClass } from './lib/style-classes'
 
@@ -32,11 +36,11 @@ function SiteHeader() {
           ))}
         </nav>
         <Button
-          href="#contact"
+          href="#schedule"
           size="sm"
           variant="outline"
         >
-          Review a workflow
+          Book a review
         </Button>
       </div>
     </header>
@@ -58,21 +62,27 @@ function SiteFooter() {
 
 function App() {
   const { contactNotice, prepareLeadDraft } = useProtectedContact()
+  const landing = landingForPath(
+    typeof window === 'undefined' ? '/' : window.location.pathname,
+  )
 
   useSectionReveals()
   useStableHashNavigation()
 
   return (
-    <main className="arcade-shell min-h-screen overflow-hidden bg-[var(--background)] text-[var(--foreground)]">
+    <main className="arcade-shell min-h-screen overflow-x-clip bg-[var(--background)] text-[var(--foreground)]">
       <a className="skip-link" href="#top">Skip to main content</a>
       <SiteHeader />
-      <HeroSection />
+      <HeroSection hero={landing?.hero} />
+      {landing ? <LandingFocusSection landing={landing} /> : null}
       <AgentLab />
       <OfferingsSection />
       <AgentCatalog />
       <UseCasesSection />
       <ProofSection />
       <EngagementSection />
+      <ReadinessSection />
+      <BookingSection />
       <ConversionSection contactNotice={contactNotice} onPrepareDraft={prepareLeadDraft} />
       <SiteFooter />
       <ScrollProgress />
