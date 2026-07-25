@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '../../lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex h-11 items-center justify-center gap-2 rounded-md border px-5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex h-11 items-center justify-center gap-2 rounded-md border px-5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] aria-disabled:pointer-events-none aria-disabled:opacity-50',
   {
     variants: {
       variant: {
@@ -37,13 +37,25 @@ export function Button({
   variant,
   size,
   disabled,
+  href,
+  onClick,
+  tabIndex,
   ...props
 }: ButtonProps) {
   return (
     <a
-      aria-disabled={disabled}
+      aria-disabled={disabled || undefined}
       className={cn(buttonVariants({ variant, size }), className)}
       data-slot="button"
+      href={disabled ? undefined : href}
+      onClick={
+        disabled
+          ? (event) => {
+              event.preventDefault()
+            }
+          : onClick
+      }
+      tabIndex={disabled ? -1 : tabIndex}
       {...props}
     />
   )
