@@ -98,8 +98,8 @@ export function HeroSection({ hero = siteContent.hero }: { hero?: HeroContent })
           <motion.h1
             animate={{ opacity: 1, y: 0 }}
             className="arcade-title mt-8 max-w-5xl text-balance text-5xl font-semibold leading-[0.98] text-[var(--foreground)] sm:text-7xl"
-            initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-            transition={{ duration: reducedMotion ? 0 : 0.7, ease: 'easeOut' }}
+            initial={reducedMotion ? false : { opacity: 0.62, y: 10 }}
+            transition={{ duration: reducedMotion ? 0 : 0.45, ease: 'easeOut' }}
           >
             {hero.title}
           </motion.h1>

@@ -13,6 +13,7 @@ export default defineConfig({
         contractIntelligence: fileURLToPath(new URL('./contract-intelligence/index.html', import.meta.url)),
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         salesforceService: fileURLToPath(new URL('./salesforce-service/index.html', import.meta.url)),
+        workflowRescue: fileURLToPath(new URL('./workflow-rescue/index.html', import.meta.url)),
       },
     },
   },

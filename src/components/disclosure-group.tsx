@@ -109,13 +109,15 @@ export function DisclosureGroup<Item>({
               />
             </button>
             <div
+              aria-hidden={!isOpen}
               aria-labelledby={triggerId}
               className="disclosure-panel"
-              hidden={!isOpen}
               id={panelId}
               role="region"
             >
-              {renderPanel(item)}
+              <div className="disclosure-panel__inner">
+                {renderPanel(item)}
+              </div>
             </div>
           </article>
         )

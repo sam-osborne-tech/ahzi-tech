@@ -43,8 +43,9 @@ describe('DisclosureGroup', () => {
     expect(beta).toHaveAttribute('aria-controls', 'sample-beta-panel')
     expect(container.textContent).toContain(items[0].detail)
     expect(container.textContent).toContain(items[1].detail)
-    expect(document.getElementById('sample-alpha-panel')).toHaveAttribute('hidden')
-    expect(document.getElementById('sample-beta-panel')).toHaveAttribute('hidden')
+    expect(document.getElementById('sample-alpha-panel')).toHaveAttribute('aria-hidden', 'true')
+    expect(document.getElementById('sample-beta-panel')).toHaveAttribute('aria-hidden', 'true')
+    expect(container.querySelectorAll('.disclosure-panel__inner')).toHaveLength(2)
   })
 
   it('keeps exactly one item open', async () => {
@@ -55,11 +56,14 @@ describe('DisclosureGroup', () => {
 
     await user.click(alpha)
     expect(alpha).toHaveAttribute('aria-expanded', 'true')
+    expect(document.getElementById('sample-alpha-panel')).toHaveAttribute('aria-hidden', 'false')
     expect(beta).toHaveAttribute('aria-expanded', 'false')
 
     await user.click(beta)
     expect(alpha).toHaveAttribute('aria-expanded', 'false')
+    expect(document.getElementById('sample-alpha-panel')).toHaveAttribute('aria-hidden', 'true')
     expect(beta).toHaveAttribute('aria-expanded', 'true')
+    expect(document.getElementById('sample-beta-panel')).toHaveAttribute('aria-hidden', 'false')
   })
 
   it('supports native Enter and Space keyboard activation', async () => {
@@ -113,6 +117,7 @@ describe('DisclosureGroup', () => {
     const reducedMotion = styles.slice(styles.indexOf('@media (prefers-reduced-motion: reduce)'))
 
     expect(reducedMotion).toContain('.disclosure-chevron')
+    expect(reducedMotion).toContain('.disclosure-panel')
     expect(reducedMotion).toContain('transition: none')
   })
 })

@@ -38,6 +38,7 @@ describe('SEO metadata', () => {
   })
 
   it.each([
+    ['workflow-rescue/index.html', 'https://ahzi.tech/workflow-rescue/'],
     ['salesforce-service/index.html', 'https://ahzi.tech/salesforce-service/'],
     ['contract-intelligence/index.html', 'https://ahzi.tech/contract-intelligence/'],
     ['agent-evaluation/index.html', 'https://ahzi.tech/agent-evaluation/'],

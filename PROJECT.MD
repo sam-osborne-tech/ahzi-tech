@@ -16,7 +16,7 @@ Vite + React 19 + TypeScript + Tailwind 4 (via `@tailwindcss/vite`), with `motio
 
 - `src/App.tsx`: page composition for the header, focused narrative, lead funnel, and scroll progress.
 - `src/content/site-content.ts`: typed offerings, agent patterns, Agent Lab scenarios, deep use cases, proof, controls, readiness, booking, and CTA routes.
-- `src/content/landing-content.ts`: buyer-specific entry content and path mapping for Salesforce service, contract intelligence, and agent evaluation.
+- `src/content/landing-content.ts`: buyer-specific entry content and path mapping for workflow rescue, Salesforce service, contract intelligence, and agent evaluation.
 - `src/components/agent-lab.tsx`: manual synthetic run trace with scenario tabs, approval policy, human decision branch, evaluation evidence, keyboard navigation, and reduced-motion handling.
 - `src/components/agent-catalog.tsx`: accessible business-function filters and detailed buildable agent pattern disclosures.
 - `src/components/marketing-components.tsx`: shared section shells, headings, grids, gradient cards, workflow step flows, use-case flows, proof lists, CTA blocks, and image treatments.
@@ -67,9 +67,10 @@ Past defects this design exists to prevent (all shipped and hit by Sam before be
 
 ## Focused buyer pages
 
-Vite builds four HTML entry points so GitHub Pages serves each route directly without a single-page fallback:
+Vite builds five HTML entry points so GitHub Pages serves each route directly without a single-page fallback:
 
 - `/`: full Ahzi funnel
+- `/workflow-rescue/`: one spreadsheet-bound handoff mapped into a governed agent workflow
 - `/salesforce-service/`: Salesforce case triage and governed action
 - `/contract-intelligence/`: source-linked contract data and exception review
 - `/agent-evaluation/`: trace-based evaluation, release gates, and rollback

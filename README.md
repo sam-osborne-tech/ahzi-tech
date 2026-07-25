@@ -25,7 +25,7 @@ Production is served by GitHub Pages at `https://ahzi.tech`; Squarespace manages
 
 The `main` branch deploys through the Pages workflow. Run `npm run build` before release; the static output is written to `dist/`.
 
-The build publishes the home page plus focused buyer pages at `/salesforce-service/`, `/contract-intelligence/`, and `/agent-evaluation/`. Each page routes visitors through the local workflow readiness check, the protected email intake, or the live Google Calendar booking page.
+The build publishes the home page plus focused buyer pages at `/workflow-rescue/`, `/salesforce-service/`, `/contract-intelligence/`, and `/agent-evaluation/`. Each page routes visitors through the local workflow readiness check, the protected email intake, or the live Google Calendar booking page.
 
 ## Photography
 

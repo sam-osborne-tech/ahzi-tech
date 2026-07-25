@@ -19,6 +19,39 @@ const sharedCtas = [
 export const landingPages = [
   {
     buyerQuestions: [
+      'Which event creates or changes the spreadsheet record?',
+      'Which system or source is authoritative when values conflict?',
+      'Where must a person approve, resolve an exception, or stop the workflow?',
+    ],
+    hero: {
+      badge: 'Workflow rescue',
+      body:
+        'Trace one spreadsheet-bound handoff from intake to decision, define the source and approval boundary, and replace only the steps that are safe to automate.',
+      ctas: sharedCtas,
+      reviewOutputs: [
+        'A current-state map with the manual handoff and accountable owner',
+        'The source records, allowed actions, approval gate, and exception path',
+        'Representative cases for a build, prerequisite, or no-build decision',
+      ],
+      reviewTitle: 'What the workflow rescue produces',
+      title: 'Replace one spreadsheet-bound handoff with a governed agent workflow.',
+    },
+    id: 'workflow-rescue',
+    outcome:
+      'One high-friction handoff removed without hiding ownership, exceptions, or the source of truth.',
+    path: '/workflow-rescue/',
+    proof: [
+      'Maps the intake event, spreadsheet fields, source systems, owners, and downstream decisions',
+      'Separates read-only recommendations from consequential writes and customer-facing actions',
+      'Tests normal, incomplete, conflicting, rejected, and exception cases before release',
+      'Ends with a build direction, an operating prerequisite, or a documented reason to stop',
+    ],
+    sectionBody:
+      'Start with the handoff people copy, reconcile, or chase today, then define the smallest automation boundary that preserves accountable control.',
+    sectionTitle: 'Rescue the handoff before replacing the whole process.',
+  },
+  {
+    buyerQuestions: [
       'Which case event should trigger the agent?',
       'Which records and policies are authoritative?',
       'Which field, queue, or customer action requires approval?',
