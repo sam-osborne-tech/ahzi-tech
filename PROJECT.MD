@@ -24,7 +24,7 @@ Vite + React 19 + TypeScript + Tailwind 4 (via `@tailwindcss/vite`), with `motio
 - `src/components/workflow-diagnostic.tsx`: five-question local readiness assessment. Answers remain in browser memory and are never transmitted.
 - `src/index.css`: theme variables, reveal state machine CSS, photo treatment, all custom styling.
 - `src/components/`: `scroll-progress.tsx` provides the top progress bar and section dots; `use-section-reveals.ts` owns the reveal state machine.
-- `public/photos/`: self-hosted webp photography. `public/ahzi-social.png` is the OG card, `public/ahzi-logo.png` + `ahzi_logo_source.svg` the logo.
+- `public/photos/`: self-hosted webp photography. `public/ahzi-social-v2.png` is the OG card, `public/ahzi-logo.png` + `ahzi_logo_source.svg` the logo.
 
 Commands: `npm run test` (Vitest), `npm run build` (tsc + Vite), `npm run lint` (ESLint), `npm run preview -- --port 4173 --strictPort` for local preview of `dist/`. Tests, lint, and build must be green before any commit.
 
@@ -112,4 +112,4 @@ Use the native `user-browser` MCP for local visual verification when it is healt
 
 Recent commit themes, newest first: photography + contact audit (`ab07cf6`), concrete copy rewrite (`9f72b24`), scroll-up pile-up fix (`46d60fb`), scroll-up visibility + spacing + stronger motion (`63d5842`), direction-aware reveals (`243caac`), re-triggerable reveals + customer-outcome hero (`5e7c4ba`), hero overlap fix (`63e1e37`), IntersectionObserver migration (`73932e8`), calm-blue palette (`902cf9e` and `c24fac5`), professional restyle (`4655fba`), initial scroll experience (`2b36e4f`).
 
-If the palette ever changes, regenerate BOTH `public/ahzi-logo.png` (from `ahzi_logo_source.svg`, render at 1024x1024) and `public/ahzi-social.png` (1200x630, same design tokens), or the brand assets drift from the site.
+If the palette ever changes, regenerate BOTH `public/ahzi-logo.png` (from `ahzi_logo_source.svg`, render at 1024x1024) and `public/ahzi-social-v2.png` (1200x630, same design tokens), or the brand assets drift from the site.

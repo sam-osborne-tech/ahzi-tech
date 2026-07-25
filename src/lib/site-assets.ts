@@ -33,7 +33,7 @@ export const insetPhotos = {
 export const metadataImageFiles = [
   'favicon.svg',
   'ahzi-logo.png',
-  'ahzi-social.png',
+  'ahzi-social-v2.png',
 ] as const
 
 export const siteImageFiles = [

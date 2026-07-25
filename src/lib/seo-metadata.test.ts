@@ -44,6 +44,14 @@ describe('SEO metadata', () => {
     expect(new Set(descriptions).size).toBe(sourcePages.length)
     expect(titles).not.toContain(undefined)
     expect(descriptions).not.toContain(undefined)
+    for (const html of sourcePages) {
+      expect(html).toContain(
+        `<meta property="og:image" content="${siteOrigin}/ahzi-social-v2.png"`,
+      )
+      expect(html).toContain(
+        `<meta name="twitter:image" content="${siteOrigin}/ahzi-social-v2.png"`,
+      )
+    }
     for (const { path } of landingPages) {
       const html = htmlFor(`${path.slice(1)}index.html`)
 

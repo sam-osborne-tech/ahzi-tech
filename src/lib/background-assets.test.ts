@@ -266,6 +266,11 @@ describe('stock image backgrounds', () => {
     for (const file of metadataImageFiles) {
       expect(builtIndex).toContain(file)
     }
+
+    const socialImage = readFileSync(join(publicDirectory, 'ahzi-social-v2.png'))
+    expect(socialImage.subarray(1, 4).toString()).toBe('PNG')
+    expect(socialImage.readUInt32BE(16)).toBe(1200)
+    expect(socialImage.readUInt32BE(20)).toBe(630)
   })
 
   it('keeps backdrop pixels visible on desktop and mobile', () => {
