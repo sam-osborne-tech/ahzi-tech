@@ -39,6 +39,7 @@ export type PlatformContent = {
 
 export type OfferingContent = {
   controls: string
+  cta: CallToActionContent
   deliverables: readonly string[]
   forWho: string
   id: string
@@ -187,6 +188,10 @@ const offerings = [
   {
     controls:
       'The workflow owner approves the boundary, names forbidden actions, and signs the build or no-build decision.',
+    cta: {
+      label: 'Explore the workflow selection review',
+      target: '/workflow-rescue/',
+    },
     deliverables: [
       'Candidate workflow map with a named trigger and owner',
       'System, data, permission, and exception boundary',
@@ -211,6 +216,10 @@ const offerings = [
   {
     controls:
       'Action-level approvals, purpose-specific permissions, exception ownership, a release gate, and a documented stop path stay explicit.',
+    cta: {
+      label: 'Explore the Salesforce delivery path',
+      target: '/salesforce-service/',
+    },
     deliverables: [
       'Working agent with scoped tools and system connectors',
       'Tool and permission catalog plus approval interface',
@@ -235,6 +244,10 @@ const offerings = [
   {
     controls:
       'Domain owners define material fields, adjudicate low-confidence records, and approve any publish or downstream update.',
+    cta: {
+      label: 'Explore the document intelligence path',
+      target: '/contract-intelligence/',
+    },
     deliverables: [
       'Target schema and source-linked extraction pipeline',
       'Review queue for missing, conflicting, or low-confidence fields',
@@ -259,6 +272,10 @@ const offerings = [
   {
     controls:
       'The customer owns the approved corpus, business structure, evaluation set, release thresholds, and every exportable artifact defined in scope.',
+    cta: {
+      label: 'Explore the business AI harness',
+      target: '/business-ai-harness/',
+    },
     deliverables: [
       'Versioned agent harness with retrieval, memory, tools, and trace capture',
       'Business ontology, memory schema, and model adaptation recipe',
@@ -273,7 +290,7 @@ const offerings = [
     problem:
       'Business rules, examples, and operating context are scattered across prompts, documents, and individual knowledge, while behavior remains hard to reproduce.',
     summary:
-      'Build a business-specific AI system with an explicit business ontology, controlled memory, and a custom harness your team can evaluate, deploy, and extend.',
+      'Build a personalized business brain with an explicit business ontology, controlled memory, and a custom harness your team can evaluate, deploy, and extend.',
     systems:
       'Approved domain corpus, business ontology, retrieval and memory stores, base model or owned checkpoint runtime, tools, evaluation data, and deployment controls.',
     title: 'Business-Specific AI Harness',
@@ -283,6 +300,10 @@ const offerings = [
   {
     controls:
       'Domain reviewers calibrate scoring, own release thresholds, inspect flagged traces, and authorize rollback or expansion.',
+    cta: {
+      label: 'Explore agentic engineering training',
+      target: '/agentic-engineering-training/',
+    },
     deliverables: [
       'Trace schema and failure taxonomy',
       'Versioned evaluation dataset with deterministic and judged checks',
@@ -566,6 +587,33 @@ const agentLabScenarios = [
     trigger: 'Sample account review requested by the opportunity owner.',
     write:
       'Save the sample internal brief and proposed tasks. Keep source CRM records unchanged.',
+  },
+  {
+    action:
+      'Assemble approved business context, controlled memory, and allowed tools through the versioned harness.',
+    evaluation:
+      'Compare the baseline and candidate across representative tasks, source use, memory behavior, tool constraints, and artifact ownership.',
+    id: 'business-harness',
+    label: 'Business AI harness',
+    plan: [
+      'Map the request to the approved business ontology and retrieve only the permitted context.',
+      'Apply the memory policy, prepare an allowed tool plan, and capture the complete trace for evaluation.',
+    ],
+    reads: [
+      'Sample approved domain corpus',
+      'Sample business ontology',
+      'Versioned controlled-memory schema',
+      'Allowed tool and artifact catalog',
+    ],
+    risk: 'controlled',
+    riskReason:
+      'The run can update controlled memory or call a business tool, so the system owner must approve the proposed action.',
+    summary:
+      'A team needs repeatable business-specific behavior across approved knowledge, memory, and tools.',
+    trigger:
+      'Sample business task submitted to the versioned harness.',
+    write:
+      'Store the approved result, trace, and memory update, then attach the evaluation outcome to the candidate version.',
   },
   {
     action:

@@ -23,8 +23,12 @@ import { siteContent } from './content/site-content'
 import { footerLinkClass, foregroundHoverClass } from './lib/style-classes'
 import type { ReadinessResult } from './lib/workflow-readiness'
 
-function SiteHeader() {
-  const headerLinks = siteContent.nav.filter(({ target }) => target !== '#schedule')
+function SiteHeader({ focused = false }: { focused?: boolean }) {
+  const headerLinks = siteContent.nav.filter(
+    ({ target }) =>
+      target !== '#schedule' &&
+      (!focused || target !== '#use-cases'),
+  )
 
   return (
     <header className="arcade-header fixed inset-x-0 top-0 z-50 bg-[var(--background-glass)] backdrop-blur-xl">
@@ -100,15 +104,23 @@ function App({ pathname }: AppProps = {}) {
   return (
     <main className="arcade-shell min-h-screen overflow-x-clip bg-[var(--background)] text-[var(--foreground)]">
       <a className="skip-link" href="#top">Skip to main content</a>
-      <SiteHeader />
+      <SiteHeader focused={Boolean(landing)} />
       <HeroSection hero={landing?.hero} />
       {landing ? <LandingFocusSection landing={landing} /> : null}
       <ProofSection />
       <AgentLab initialScenarioId={landing?.agentLabScenarioId} />
-      <OfferingsSection initialItemId={landing?.carouselDefaults.offeringId} />
-      <AgentCatalog initialAgentId={landing?.carouselDefaults.agentId} />
-      <UseCasesSection initialItemId={landing?.carouselDefaults.useCaseId} />
-      <EngagementSection />
+      <OfferingsSection
+        activeBookingLabel={landing?.booking.ctaLabel}
+        activeOfferingId={landing?.carouselDefaults.offeringId}
+        initialItemId={landing?.carouselDefaults.offeringId}
+      />
+      {landing ? null : (
+        <>
+          <AgentCatalog />
+          <UseCasesSection />
+          <EngagementSection />
+        </>
+      )}
       <ReadinessSection onResult={setReadinessResult} />
       <BookingSection landing={landing} />
       <ConversionSection

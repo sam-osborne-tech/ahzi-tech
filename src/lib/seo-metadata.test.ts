@@ -14,6 +14,8 @@ const expectedTitles = [
   ['field-service-operations/index.html', 'Field Service Workflow Automation | Ahzi'],
   ['contract-intelligence/index.html', 'Contract Intelligence Systems | Ahzi'],
   ['revenue-operations/index.html', 'Revenue Operations Automation | Ahzi'],
+  ['business-ai-harness/index.html', 'Business AI Harness and Custom Models | Ahzi'],
+  ['agentic-engineering-training/index.html', 'Agentic Engineering Training for Teams | Ahzi'],
   ['agent-evaluation/index.html', 'AI Agent Evaluation and Operations | Ahzi'],
 ] as const
 
@@ -107,6 +109,8 @@ describe('SEO metadata', () => {
     ['field-service-operations/index.html', 'https://ahzi.tech/field-service-operations/'],
     ['contract-intelligence/index.html', 'https://ahzi.tech/contract-intelligence/'],
     ['revenue-operations/index.html', 'https://ahzi.tech/revenue-operations/'],
+    ['business-ai-harness/index.html', 'https://ahzi.tech/business-ai-harness/'],
+    ['agentic-engineering-training/index.html', 'https://ahzi.tech/agentic-engineering-training/'],
     ['agent-evaluation/index.html', 'https://ahzi.tech/agent-evaluation/'],
   ])('publishes a canonical, social URL, and service for %s', (file, canonical) => {
     const html = htmlFor(file)

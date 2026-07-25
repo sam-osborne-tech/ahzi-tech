@@ -36,6 +36,7 @@ function pageHeadings() {
 
 function offeringCopy(offering: OfferingContent) {
   return [
+    offering.cta.label,
     offering.summary,
     offering.forWho,
     offering.problem,
@@ -139,6 +140,8 @@ function assertCompleteOffering(offering: OfferingContent) {
   expect(offering.id).toBeTruthy()
   expect(offering.label).toBeTruthy()
   expect(offering.title).toBeTruthy()
+  expect(offering.cta.label).toBeTruthy()
+  expect(offering.cta.target).toMatch(/^\/[a-z0-9-]+\/$/)
   expect(offering.summary).toBeTruthy()
   expect(offering.forWho).toBeTruthy()
   expect(offering.problem).toBeTruthy()
@@ -270,8 +273,8 @@ describe('site content', () => {
     siteContent.agentCatalog.items.forEach(assertCompleteAgent)
   })
 
-  it('defines five sample Agent Lab scenarios with full run evidence', () => {
-    expect(siteContent.agentLab.scenarios).toHaveLength(5)
+  it('defines six sample Agent Lab scenarios with full run evidence', () => {
+    expect(siteContent.agentLab.scenarios).toHaveLength(6)
     for (const scenario of siteContent.agentLab.scenarios) {
       expect(scenario.trigger).toBeTruthy()
       expect(scenario.reads.length).toBeGreaterThanOrEqual(3)

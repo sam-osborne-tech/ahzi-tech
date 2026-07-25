@@ -16,7 +16,7 @@ Vite + React 19 + TypeScript + Tailwind 4 (via `@tailwindcss/vite`), with `motio
 
 - `src/App.tsx`: page composition for the header, focused narrative, lead funnel, and scroll progress.
 - `src/main.tsx`: hydrates prerendered HTML in the browser and retains a client-render fallback for development.
-- `src/entry-server.tsx`: renders the seven canonical routes to HTML during the production build.
+- `src/entry-server.tsx`: renders the nine canonical routes to HTML during the production build.
 - `scripts/prerender.mjs`: injects each server render into its matching Vite HTML entry and removes the temporary server bundle.
 - `src/content/site-content.ts`: typed offerings, agent patterns, Agent Lab scenarios, deep use cases, proof, controls, readiness, booking, and CTA routes.
 - `src/content/landing-content.ts`: buyer-specific entry content and path mapping for workflow rescue, Salesforce service, field service operations, contract intelligence, revenue operations, and agent evaluation.
@@ -75,7 +75,7 @@ Past defects this design exists to prevent (all shipped and hit by Sam before be
 
 ## Focused buyer pages
 
-Vite builds and prerenders seven HTML entry points so GitHub Pages serves each route directly with crawlable content and no single-page fallback:
+Vite builds and prerenders nine HTML entry points so GitHub Pages serves each route directly with crawlable content and no single-page fallback:
 
 - `/`: full Ahzi funnel
 - `/workflow-rescue/`: one spreadsheet-bound handoff mapped into a governed agent workflow
@@ -83,9 +83,11 @@ Vite builds and prerenders seven HTML entry points so GitHub Pages serves each r
 - `/field-service-operations/`: work-order and dispatch coordination across field service systems
 - `/contract-intelligence/`: source-linked contract data and exception review
 - `/revenue-operations/`: source-linked forecast, renewal, territory, and capacity decisions
+- `/business-ai-harness/`: business ontology, controlled memory, custom harnessing, and evaluated model adaptation
+- `/agentic-engineering-training/`: hands-on agent engineering, evaluation, release, and incident operations
 - `/agent-evaluation/`: trace-based evaluation, release gates, and rollback
 
-Each focused page supplies its own canonical URL, social metadata, Service structured data, hero, buyer brief, and booking language. Every prerendered route includes plain internal links to all focused solutions, and the header wordmark links back to the homepage.
+Each focused page supplies its own canonical URL, social metadata, Service structured data, hero, buyer brief, selected Agent Lab scenario, selected offering, and booking language. Focused pages omit the broad agent catalog, general workflow carousel, and engagement explainer so they keep a shorter buying path. Every prerendered route includes plain internal links to all focused solutions, and the header wordmark links back to the homepage.
 
 ## Photography
 

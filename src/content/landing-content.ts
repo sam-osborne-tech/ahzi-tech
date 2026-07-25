@@ -243,6 +243,114 @@ export const landingPages = [
     sectionTitle: 'Make the revenue decision traceable before automating the update.',
   },
   {
+    agentLabScenarioId: 'business-harness',
+    booking: {
+      ctaLabel: 'Book the business AI harness review',
+      title: 'Put one business-specific AI system on the calendar.',
+    },
+    buyerQuestions: [
+      'Which business decisions, terms, and examples must the system represent?',
+      'Which approved sources and controlled memory should shape its responses and actions?',
+      'Which model artifacts must remain portable, and what evidence should govern release?',
+    ],
+    carouselDefaults: {
+      agentId: 'knowledge-operations-copilot',
+      offeringId: 'offering-embedded-copilot',
+      useCaseId: 'use-case-embedded-copilot',
+    },
+    hero: {
+      badge: 'Business AI harness',
+      body:
+        'Turn approved knowledge, business rules, examples, controlled memory, and tools into a versioned harness. When evidence supports it, Ahzi separately evaluates fine-tuning or model-weight adaptation and exports eligible artifacts under the selected license and runtime.',
+      ctas: [
+        {
+          label: 'Scope a business AI harness',
+          target: '#schedule',
+        },
+        {
+          label: 'Check workflow readiness',
+          target: '#readiness',
+        },
+      ],
+      reviewOutputs: [
+        'A business ontology and approved source boundary',
+        'The retrieval, controlled memory, tool, and trace design',
+        'A base-model, adaptation, and artifact-ownership decision',
+      ],
+      reviewTitle: 'What the business AI harness review produces',
+      title:
+        'Build a personalized business brain your team can evaluate, deploy, and extend.',
+    },
+    id: 'business-ai-harness',
+    outcome:
+      'A scoped harness with explicit business structure, controlled memory, representative evaluations, and portable artifacts where ownership is permitted.',
+    path: '/business-ai-harness/',
+    proof: [
+      'Structures approved rules, examples, and operating context as an explicit business ontology',
+      'Versions retrieval, controlled memory, tools, and trace capture inside one harness',
+      'Evaluates a base-model, fine-tuning, or model-weight adaptation path before release',
+      'Defines exportable checkpoints, adapters, or model weights only where the license and runtime permit ownership',
+    ],
+    sectionBody:
+      'Start with the business context that isolated prompts fail to reproduce, then define the smallest owned system that can be tested and extended.',
+    sectionTitle:
+      'Turn scattered operating context into an owned AI system.',
+  },
+  {
+    agentLabScenarioId: 'release-evaluation',
+    booking: {
+      ctaLabel: 'Book the agentic engineering training review',
+      title: 'Put your team’s next agent build on the calendar.',
+    },
+    buyerQuestions: [
+      'Which agent, harness, or active build should the team learn on?',
+      'Which traces, failure classes, or release decisions are hardest to operate today?',
+      'Who will own evaluation thresholds, incidents, rollback, and the next build cycle?',
+    ],
+    carouselDefaults: {
+      agentId: 'agent-release-watchdog',
+      offeringId: 'offering-agent-operations',
+      useCaseId: 'use-case-agent-release',
+    },
+    hero: {
+      badge: 'Agentic engineering training',
+      body:
+        'Train engineers on the system they must operate: traces, representative cases, retrieval and tool changes, release gates, incident paths, rollback, and the next build cycle.',
+      ctas: [
+        {
+          label: 'Plan agentic engineering training',
+          target: '#schedule',
+        },
+        {
+          label: 'Check workflow readiness',
+          target: '#readiness',
+        },
+      ],
+      reviewOutputs: [
+        'A trace schema and failure taxonomy tied to the team’s system',
+        'A versioned evaluation set with deterministic and reviewed checks',
+        'A hands-on workshop, release runbook, and incident path',
+      ],
+      reviewTitle: 'What the training review produces',
+      title:
+        'Train your team to build, evaluate, and operate agentic systems.',
+    },
+    id: 'agentic-engineering-training',
+    outcome:
+      'A hands-on workshop and owned operating materials built around the team’s agent, evaluation cases, release gate, and next engineering cycle.',
+    path: '/agentic-engineering-training/',
+    proof: [
+      'Uses the team’s current agent or active build instead of generic classroom examples',
+      'Connects failed runs to representative regression cases and explicit remediation work',
+      'Covers retrieval, tools, approvals, release thresholds, incidents, and rollback',
+      'Leaves a versioned evaluation set, release gate, and operating runbook the team can extend',
+    ],
+    sectionBody:
+      'Start with an existing agent or active build, then turn its traces, failures, and release path into hands-on engineering exercises.',
+    sectionTitle:
+      'Teach the team on the system it will own.',
+  },
+  {
     agentLabScenarioId: 'release-evaluation',
     booking: {
       ctaLabel: 'Book the agent evaluation review',

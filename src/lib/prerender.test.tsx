@@ -26,6 +26,14 @@ const canonicalRoutes = [
     pathname: '/revenue-operations/',
   },
   {
+    outputPath: 'business-ai-harness/index.html',
+    pathname: '/business-ai-harness/',
+  },
+  {
+    outputPath: 'agentic-engineering-training/index.html',
+    pathname: '/agentic-engineering-training/',
+  },
+  {
     outputPath: 'agent-evaluation/index.html',
     pathname: '/agent-evaluation/',
   },
@@ -51,7 +59,7 @@ function h1Text(markup: string) {
 }
 
 describe('SSR prerender entry', () => {
-  it('covers exactly the seven canonical output routes', () => {
+  it('covers exactly the nine canonical output routes', () => {
     expect(prerenderRoutes).toEqual(canonicalRoutes)
   })
 

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 
 import '@testing-library/jest-dom/vitest'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { landingPages } from './content/landing-content'
@@ -84,8 +85,10 @@ describe('focused route integration', () => {
 
       const scenario = itemForId(siteContent.agentLab.scenarios, agentLabScenarioId)
       const offering = itemForId(siteContent.offerings.items, carouselDefaults.offeringId)
-      const agent = itemForId(siteContent.agentCatalog.items, carouselDefaults.agentId)
-      const useCase = itemForId(siteContent.useCases.items, carouselDefaults.useCaseId)
+      const offeringCta = {
+        label: booking.ctaLabel.replace(/^Book /, 'Continue to '),
+        target: '#schedule',
+      }
 
       expect(screen.getByRole('heading', { level: 1, name: hero.title })).toBeInTheDocument()
       expect(screen.getByRole('heading', { name: booking.title })).toBeInTheDocument()
@@ -95,49 +98,106 @@ describe('focused route integration', () => {
       )
       expect(selectedTabText('Agent scenarios')).toContain(scenario.label)
       expect(selectedTabText('Choose a ahzi offerings slide')).toContain(offering.title)
-      expect(selectedTabText('Choose a agent catalog slide')).toContain(agent.title)
-      expect(selectedTabText('Choose a workflow walkthroughs slide')).toContain(useCase.title)
+      expect(screen.getByRole('link', { name: offeringCta.label })).toHaveAttribute(
+        'href',
+        offeringCta.target,
+      )
+      expect(
+        screen.queryByRole('heading', { name: siteContent.agentCatalog.heading.title }),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('heading', { name: siteContent.useCases.heading.title }),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('heading', { name: siteContent.engagement.heading.title }),
+      ).not.toBeInTheDocument()
     },
   )
 
+  it('advances the focused offering to scheduling and preserves other offering routes', async () => {
+    const user = userEvent.setup()
+    const focusedPage = itemForId(landingPages, 'field-service-operations')
+    const alternateOffering = itemForId(
+      siteContent.offerings.items,
+      'offering-embedded-copilot',
+    )
+
+    render(<App pathname={focusedPage.path} />)
+
+    expect(
+      screen.getByRole('link', {
+        name: focusedPage.booking.ctaLabel.replace(/^Book /, 'Continue to '),
+      }),
+    ).toHaveAttribute('href', '#schedule')
+
+    await user.click(
+      screen.getByRole('tab', { name: `Show ${alternateOffering.title}` }),
+    )
+
+    expect(
+      screen.getByRole('link', { name: alternateOffering.cta.label }),
+    ).toHaveAttribute('href', alternateOffering.cta.target)
+  })
+
+  it('keeps focused navigation aligned with the streamlined funnel', () => {
+    render(<App pathname="/business-ai-harness/" />)
+
+    const navigation = screen.getByRole('navigation', { name: 'Primary' })
+    expect(
+      within(navigation).queryByRole('link', { name: 'Workflow paths' }),
+    ).not.toBeInTheDocument()
+    expect(
+      within(navigation).getByRole('link', { name: 'Offerings' }),
+    ).toHaveAttribute('href', '#offerings')
+  })
+
   it('carries a completed readiness result into the prepared lead draft and clears it on reset', async () => {
     let currentTime = 0
+    const user = userEvent.setup()
 
     vi.spyOn(Date, 'now').mockImplementation(() => currentTime)
     render(<App />)
+    const readinessSection = document.getElementById('readiness')
+    const contactSection = document.getElementById('contact')
+
+    expect(readinessSection).not.toBeNull()
+    expect(contactSection).not.toBeNull()
+
+    const readinessView = within(readinessSection as HTMLElement)
+    const contactView = within(contactSection as HTMLElement)
 
     for (const question of readinessQuestions) {
-      fireEvent.click(
-        screen.getByRole('radio', { name: question.options[2].label }),
+      await user.click(
+        readinessView.getByRole('radio', { name: question.options[2].label }),
       )
     }
 
     expect(
-      await screen.findByText('Readiness result: 10/10.'),
+      await contactView.findByText('Readiness result: 10/10.'),
     ).toBeInTheDocument()
-    expect(screen.getByText('Readiness score 10/10')).toBeInTheDocument()
+    expect(readinessView.getByText('Readiness score 10/10')).toBeInTheDocument()
 
-    fireEvent.change(screen.getByLabelText(/^Name/), {
-      target: { value: 'Jordan Lee' },
-    })
-    fireEvent.change(screen.getByLabelText(/^Work email/), {
-      target: { value: 'jordan@example.com' },
-    })
-    fireEvent.change(screen.getByLabelText(/^Current system/), {
-      target: { value: systemOptions[0] },
-    })
-    fireEvent.change(screen.getByLabelText(/^Workflow to review/), {
-      target: {
-        value: 'Review incoming service requests and route approved work.',
-      },
-    })
-    fireEvent.change(screen.getByLabelText(/^Timing/), {
-      target: { value: timingOptions[0] },
-    })
+    await user.type(contactView.getByLabelText(/^Name/), 'Jordan Lee')
+    await user.type(
+      contactView.getByLabelText(/^Work email/),
+      'jordan@example.com',
+    )
+    await user.selectOptions(
+      contactView.getByLabelText(/^Current system/),
+      systemOptions[0],
+    )
+    await user.type(
+      contactView.getByLabelText(/^Workflow to review/),
+      'Review incoming service requests and route approved work.',
+    )
+    await user.selectOptions(
+      contactView.getByLabelText(/^Timing/),
+      timingOptions[0],
+    )
 
     currentTime = 2_000
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Prepare my review request' }),
+    await user.click(
+      contactView.getByRole('button', { name: 'Prepare my review request' }),
     )
 
     await waitFor(() => expect(prepareLeadDraftMock).toHaveBeenCalledTimes(1))
@@ -150,17 +210,19 @@ describe('focused route integration', () => {
     expect(preparedBody).toContain('Result: Ready for a workflow review')
     expect(preparedBody).toContain('Focus items: None from the assessment')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    await user.click(readinessView.getByRole('button', { name: 'Reset' }))
 
     await waitFor(() => {
       expect(
-        screen.queryByText('Readiness result: 10/10.'),
+        contactView.queryByText('Readiness result: 10/10.'),
       ).not.toBeInTheDocument()
-      expect(screen.queryByText('Readiness score 10/10')).not.toBeInTheDocument()
+      expect(
+        readinessView.queryByText('Readiness score 10/10'),
+      ).not.toBeInTheDocument()
     })
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Prepare my review request' }),
+    await user.click(
+      contactView.getByRole('button', { name: 'Prepare my review request' }),
     )
 
     await waitFor(() => expect(prepareLeadDraftMock).toHaveBeenCalledTimes(2))
@@ -170,5 +232,5 @@ describe('focused route integration', () => {
 
     expect(resetBody).not.toContain('Workflow readiness:')
     expect(resetBody).not.toContain('Score: 10/10')
-  }, 15_000)
+  }, 10_000)
 })

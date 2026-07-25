@@ -177,7 +177,26 @@ function OfferingSummary({ label, summary, title }: OfferingContent) {
   )
 }
 
-function OfferingPanel({ offering }: { offering: OfferingContent }) {
+function OfferingPanel({
+  activeBookingLabel,
+  activeOfferingId,
+  offering,
+}: {
+  activeBookingLabel?: string
+  activeOfferingId?: string
+  offering: OfferingContent
+}) {
+  const cta =
+    activeOfferingId && offering.id === activeOfferingId
+      ? {
+          label: activeBookingLabel?.replace(/^Book /, 'Continue to ') ?? 'Continue to scheduling',
+          target: '#schedule',
+        }
+      : offering.cta
+  const actions: CtaAction[] = [
+    { ...cta, variant: 'outline' },
+  ]
+
   return (
     <div className="p-5 sm:p-6">
       <dl className="grid gap-4 lg:grid-cols-2">
@@ -196,6 +215,7 @@ function OfferingPanel({ offering }: { offering: OfferingContent }) {
         <OfferingDetail body={offering.controls} label="Controls" />
         <OfferingDetail body={offering.nextDecision} label="Next decision" />
       </dl>
+      <CtaBlock actions={actions} className="mt-5" />
     </div>
   )
 }
@@ -204,7 +224,15 @@ function useCaseId(useCase: (typeof siteContent.useCases.items)[number]) {
   return useCase.id
 }
 
-export function OfferingsSection({ initialItemId }: { initialItemId?: string }) {
+export function OfferingsSection({
+  activeBookingLabel,
+  activeOfferingId,
+  initialItemId,
+}: {
+  activeBookingLabel?: string
+  activeOfferingId?: string
+  initialItemId?: string
+}) {
   return (
     <SectionShell id="offerings" photo={sectionPhotos.audiences} spacing="compact">
       <div className="mx-auto max-w-7xl">
@@ -217,7 +245,13 @@ export function OfferingsSection({ initialItemId }: { initialItemId?: string }) 
           groupId="offerings"
           initialItemId={initialItemId}
           items={siteContent.offerings.items}
-          renderPanel={(offering) => <OfferingPanel offering={offering} />}
+          renderPanel={(offering) => (
+            <OfferingPanel
+              activeBookingLabel={activeBookingLabel}
+              activeOfferingId={activeOfferingId}
+              offering={offering}
+            />
+          )}
           renderSummary={(offering) => <OfferingSummary {...offering} />}
         />
         <PlatformChips />
