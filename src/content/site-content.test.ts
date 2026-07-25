@@ -250,11 +250,7 @@ describe('site content', () => {
     siteContent.platforms.items.forEach(({ name }) =>
       expect(markup).toContain(`data-platform-chip="${name}"`),
     )
-    const heroIndex = markup.indexOf('id="top"')
-    const platformIndex = markup.indexOf('class="platform-cluster')
-    const offeringsIndex = markup.indexOf('id="offerings"')
-    expect(platformIndex).toBeGreaterThan(heroIndex)
-    expect(platformIndex).toBeLessThan(offeringsIndex)
+    expect(markup).toContain('data-platform-rail="true"')
     expect(markup.match(/class="platform-cluster/g)).toHaveLength(1)
     expect(markup).toMatch(
       new RegExp(`<h2[^>]*>${siteContent.platforms.heading}</h2>`),

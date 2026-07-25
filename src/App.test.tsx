@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
 
 import '@testing-library/jest-dom/vitest'
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -78,6 +85,70 @@ describe('focused route integration', () => {
     )
   })
 
+  it('places the homepage platform set in a scrollable final hero rail', () => {
+    const { container } = render(<App pathname="/" />)
+    const hero = container.querySelector<HTMLElement>('#top')
+
+    expect(hero).not.toBeNull()
+    const heading = within(hero as HTMLElement).getByRole('heading', {
+      level: 2,
+      name: siteContent.platforms.heading,
+    })
+    const rail = heading.closest<HTMLElement>('[data-platform-rail="true"]')
+
+    expect(rail).not.toBeNull()
+    expect(rail?.parentElement).toHaveClass('arcade-hero__layout')
+    expect(rail?.previousElementSibling).toHaveClass('arcade-hero__copy')
+    expect(rail?.nextElementSibling).toHaveClass('arcade-hero__review')
+
+    const platformList = within(rail as HTMLElement).getByRole('list', {
+      name: siteContent.platforms.heading,
+    })
+    const renderedNames = within(platformList)
+      .getAllByRole('listitem')
+      .map((chip) => chip.getAttribute('data-platform-chip'))
+
+    expect(platformList).toHaveClass('platform-chip-list--rail')
+    expect(platformList).toHaveAttribute('tabindex', '0')
+    expect(renderedNames).toEqual(
+      siteContent.platforms.items.map(({ name }) => name),
+    )
+    expect(renderedNames).toHaveLength(10)
+    expect(new Set(renderedNames).size).toBe(renderedNames.length)
+  })
+
+  it('scrolls the homepage platform rail with Arrow, Home, and End keys', () => {
+    render(<App pathname="/" />)
+    const platformList = screen.getByRole('list', {
+      name: siteContent.platforms.heading,
+    })
+    const scrollTo = vi.fn()
+
+    Object.defineProperties(platformList, {
+      clientWidth: { configurable: true, value: 320 },
+      scrollLeft: { configurable: true, value: 0, writable: true },
+      scrollTo: { configurable: true, value: scrollTo },
+      scrollWidth: { configurable: true, value: 1200 },
+    })
+
+    fireEvent.keyDown(platformList, { key: 'ArrowRight' })
+    expect(scrollTo).toHaveBeenLastCalledWith({ behavior: 'auto', left: 256 })
+
+    Object.defineProperty(platformList, 'scrollLeft', {
+      configurable: true,
+      value: 500,
+      writable: true,
+    })
+    fireEvent.keyDown(platformList, { key: 'ArrowLeft' })
+    expect(scrollTo).toHaveBeenLastCalledWith({ behavior: 'auto', left: 244 })
+
+    fireEvent.keyDown(platformList, { key: 'End' })
+    expect(scrollTo).toHaveBeenLastCalledWith({ behavior: 'auto', left: 880 })
+
+    fireEvent.keyDown(platformList, { key: 'Home' })
+    expect(scrollTo).toHaveBeenLastCalledWith({ behavior: 'auto', left: 0 })
+  })
+
   it.each(landingPages)(
     'forwards every configured default on $path',
     ({ booking, hero, offeringId, path }) => {
@@ -113,6 +184,13 @@ describe('focused route integration', () => {
       expect(
         screen.queryByRole('heading', { name: siteContent.engagement.heading.title }),
       ).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('heading', {
+          level: 2,
+          name: siteContent.platforms.heading,
+        }),
+      ).not.toBeInTheDocument()
+      expect(document.querySelector('[data-platform-chip]')).not.toBeInTheDocument()
     },
   )
 

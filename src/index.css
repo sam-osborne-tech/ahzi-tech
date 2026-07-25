@@ -580,10 +580,38 @@ section[id] {
   padding: 1.25rem;
 }
 
+.arcade-hero__layout {
+  min-height: calc(100svh - 6rem);
+  grid-template-areas:
+    "copy"
+    "platform"
+    "review";
+  align-content: start;
+  gap: 2.5rem;
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+.arcade-hero__copy {
+  grid-area: copy;
+  min-width: 0;
+}
+
+.arcade-hero__review {
+  grid-area: review;
+  min-width: 0;
+}
+
 .arcade-hero .platform-cluster {
-  max-width: 56rem;
-  margin-top: 1.75rem;
-  padding: 1rem;
+  position: relative;
+  z-index: 10;
+  grid-area: platform;
+  width: 100vw;
+  max-width: none;
+  min-width: 0;
+  margin-inline: calc(50% - 50vw);
+  border-radius: 0;
+  padding: 0.875rem 1.25rem 1rem;
 }
 
 .arcade-hero .platform-cluster > .grid {
@@ -592,17 +620,82 @@ section[id] {
 }
 
 .arcade-hero .platform-chip-list {
-  gap: 0.4rem;
-  margin-top: 1rem;
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: nowrap;
+  gap: 0.55rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin-top: 0.75rem;
+  padding: 0.125rem 0.125rem 0.65rem;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: 0.125rem;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  scrollbar-color: var(--proof-muted) rgb(255 255 255 / 6%);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.arcade-hero .platform-chip-list:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.arcade-hero .platform-chip-list::-webkit-scrollbar {
+  height: 0.55rem;
+}
+
+.arcade-hero .platform-chip-list::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: rgb(255 255 255 / 6%);
+}
+
+.arcade-hero .platform-chip-list::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--proof-muted);
+  background-clip: padding-box;
 }
 
 .arcade-hero .platform-chip {
+  flex: 0 0 auto;
   min-height: 2.35rem;
   padding: 0.4rem 0.75rem 0.4rem 0.45rem;
+  scroll-snap-align: start;
 }
 
 .arcade-hero .platform-cluster > p:last-child {
-  margin-top: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .arcade-hero .platform-cluster {
+    padding-inline: max(2rem, calc((100vw - 80rem) / 2 + 2rem));
+  }
+
+  .arcade-hero .platform-cluster > .grid {
+    grid-template-columns: minmax(12rem, 0.55fr) minmax(0, 1.45fr);
+    align-items: end;
+    gap: 2rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .arcade-hero__layout {
+    grid-template-areas:
+      "copy review"
+      "platform platform";
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1.28fr) minmax(20rem, 0.72fr);
+    align-items: center;
+    column-gap: 2.5rem;
+    row-gap: 2.5rem;
+    padding-bottom: 0;
+  }
 }
 
 .platform-chip-list {
@@ -1138,6 +1231,14 @@ section[id] {
 
   .hero-headline-carousel__headline-layer {
     animation: none !important;
+    transform: none !important;
+  }
+
+  .arcade-hero .platform-chip-list {
+    scroll-snap-type: none;
+  }
+
+  .arcade-hero .platform-chip {
     transform: none !important;
   }
 }

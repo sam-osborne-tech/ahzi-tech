@@ -87,20 +87,25 @@ export function HeroSection({
   ]
 
   return (
-    <section className="arcade-hero relative flex min-h-[78svh] items-center px-5 pt-24 sm:px-8" id="top">
+    <section
+      className="arcade-hero relative min-h-[100svh] pt-24"
+      id="top"
+    >
       <SectionPhoto {...sectionPhotos.hero} priority />
       <SignalField />
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-10 py-16 xl:grid-cols-[minmax(0,1.28fr)_minmax(20rem,0.72fr)] xl:items-center">
-        <div className="max-w-4xl">
+      <div className="arcade-hero__layout relative z-10 mx-auto grid w-full max-w-7xl px-5 sm:px-8">
+        <div className="arcade-hero__copy max-w-4xl">
           <Badge><BadgeCheck aria-hidden="true" className="h-4 w-4" />{hero.badge}</Badge>
           <div>
             <HeroHeadlineCarousel headlines={headlines} />
           </div>
-          {showPlatforms ? <PlatformChips /> : null}
           <p className="mt-8 max-w-2xl text-lg leading-8 text-[var(--foreground-muted)] sm:text-xl">{hero.body}</p>
           <CtaBlock actions={actions} className="mt-10" />
         </div>
-        <HeroReviewCard hero={hero} />
+        {showPlatforms ? <PlatformChips /> : null}
+        <div className="arcade-hero__review">
+          <HeroReviewCard hero={hero} />
+        </div>
       </div>
     </section>
   )

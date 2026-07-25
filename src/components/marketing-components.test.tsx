@@ -139,6 +139,31 @@ describe('marketing components', () => {
     expect(styles).toContain('.arcade-shell article:is(:hover, :focus-within)')
   })
 
+  it('keeps the hero platform set in one horizontally scrollable rail', () => {
+    const styles = readFileSync('src/index.css', 'utf8')
+    const heroCluster = styles.match(
+      /\.arcade-hero \.platform-cluster\s*\{([^}]+)\}/,
+    )?.[1]
+    const chipList = styles.match(
+      /\.arcade-hero \.platform-chip-list\s*\{([^}]+)\}/,
+    )?.[1]
+    const chip = styles.match(
+      /\.arcade-hero \.platform-chip\s*\{([^}]+)\}/,
+    )?.[1]
+
+    expect(heroCluster).toContain('width: 100vw')
+    expect(heroCluster).toContain('margin-inline: calc(50% - 50vw)')
+    expect(heroCluster).toContain('grid-area: platform')
+    expect(heroCluster).not.toContain('max-width: 56rem')
+    expect(chipList).toContain('flex-wrap: nowrap')
+    expect(chipList).toContain('overflow-x: auto')
+    expect(chipList).toContain('scroll-snap-type: x proximity')
+    expect(chipList).toContain('scroll-behavior: smooth')
+    expect(chip).toContain('flex: 0 0 auto')
+    expect(chip).toContain('scroll-snap-align: start')
+    expect(styles).toContain('.arcade-hero .platform-chip-list:focus-visible')
+  })
+
   it('uses tonal hierarchy with accessible functional boundaries', () => {
     const styles = readFileSync('src/index.css', 'utf8')
     const leadForm = readFileSync('src/components/lead-intake-form.tsx', 'utf8')
