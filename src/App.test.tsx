@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import '@testing-library/jest-dom/vitest'
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -33,15 +33,6 @@ vi.mock('./components/use-stable-hash-navigation', () => ({
   useStableHashNavigation: () => undefined,
 }))
 
-function selectedTabText(tablistName: string) {
-  const selected = within(screen.getByRole('tablist', { name: tablistName }))
-    .getAllByRole('tab')
-    .find((tab) => tab.getAttribute('aria-selected') === 'true')
-
-  expect(selected).toBeDefined()
-  return selected?.textContent ?? ''
-}
-
 function itemForId<T extends { id: string }>(
   items: readonly T[],
   id: string | undefined,
@@ -51,6 +42,7 @@ function itemForId<T extends { id: string }>(
 
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   window.history.replaceState(null, '', '/')
   window.sessionStorage.clear()
   vi.restoreAllMocks()
@@ -96,7 +88,10 @@ describe('focused route integration', () => {
         'href',
         siteContent.booking.bookingUrl,
       )
-      expect(selectedTabText('Choose a ahzi offerings slide')).toContain(offering.title)
+      expect(document.getElementById(offering.id)).toHaveAttribute(
+        'data-active',
+        'true',
+      )
       expect(screen.getByRole('link', { name: offeringCta.label })).toHaveAttribute(
         'href',
         offeringCta.target,
@@ -116,8 +111,8 @@ describe('focused route integration', () => {
     },
   )
 
-  it('advances the focused offering to scheduling and preserves other offering routes', async () => {
-    const user = userEvent.setup()
+  it('advances the focused offering to scheduling and preserves other offering routes', () => {
+    vi.useFakeTimers()
     const focusedPage = itemForId(landingPages, 'field-service-operations')
     const alternateOffering = itemForId(
       siteContent.offerings.items,
@@ -132,10 +127,27 @@ describe('focused route integration', () => {
       }),
     ).toHaveAttribute('href', '#schedule')
 
-    await user.click(
-      screen.getByRole('tab', { name: `Show ${alternateOffering.title}` }),
+    const initialIndex = siteContent.offerings.items.findIndex(
+      ({ id }) => id === focusedPage.offeringId,
     )
+    const alternateIndex = siteContent.offerings.items.findIndex(
+      ({ id }) => id === alternateOffering.id,
+    )
+    const stepCount =
+      (alternateIndex - initialIndex + siteContent.offerings.items.length) %
+      siteContent.offerings.items.length
+    const next = screen.getByRole('button', { name: 'Next ahzi offerings slide' })
+    for (let step = 0; step < stepCount; step += 1) {
+      fireEvent.click(next)
+      act(() => {
+        vi.advanceTimersByTime(420)
+      })
+    }
 
+    expect(document.getElementById(alternateOffering.id)).toHaveAttribute(
+      'data-active',
+      'true',
+    )
     expect(
       screen.getByRole('link', { name: alternateOffering.cta.label }),
     ).toHaveAttribute('href', alternateOffering.cta.target)

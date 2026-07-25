@@ -306,9 +306,11 @@ describe('site content', () => {
     carouselIds.forEach((id) => {
       expect(markup).toContain(`id="${id}"`)
       expect(markup).toContain(`id="${id}-slide"`)
-      expect(markup).toContain(`id="${id}-picker"`)
-      expect(markup).toContain(`aria-controls="${id}"`)
+      expect(markup).toContain('aria-roledescription="slide"')
     })
+    expect(markup).not.toContain('-picker"')
+    expect(markup).not.toContain('content-carousel__tab')
+    expect(markup).not.toContain('content-carousel__status')
     expect(markup).not.toContain(`id="${siteContent.useCases.items[0].id}"`)
     expect(markup).not.toContain(siteContent.engagement.heading.title)
   })

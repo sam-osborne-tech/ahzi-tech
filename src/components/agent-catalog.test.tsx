@@ -18,14 +18,14 @@ describe('AgentCatalog', () => {
   it('renders every buildable pattern in an accessible carousel', () => {
     const markup = renderToStaticMarkup(<AgentCatalog />)
 
-    expect(markup.match(/role="tab"/g)).toHaveLength(
+    expect(markup.match(/aria-roledescription="slide"/g)).toHaveLength(
       siteContent.agentCatalog.items.length,
     )
-    expect(markup.match(/aria-controls="agent-[^"]+"/g)).toHaveLength(
-      siteContent.agentCatalog.items.length,
-    )
-    expect(markup.match(/aria-selected="true"/g)).toHaveLength(1)
+    expect(markup.match(/data-active="true"/g)).toHaveLength(1)
     expect(markup).toContain('aria-roledescription="carousel"')
+    expect(markup).not.toContain('role="tab"')
+    expect(markup).not.toContain('role="tablist"')
+    expect(markup).not.toContain('aria-controls="agent-')
     expect(markup).toContain('aria-pressed="true"')
     expect(markup).toContain('role="group"')
     expect(markup).toContain('aria-live="polite"')
@@ -49,9 +49,10 @@ describe('AgentCatalog', () => {
   it('opens the route-relevant agent when supplied', () => {
     render(<AgentCatalog initialAgentId="revenue-account-prep" />)
 
-    expect(
-      screen.getByRole('tab', { name: 'Show Revenue and account preparation agent' }),
-    ).toHaveAttribute('aria-selected', 'true')
+    expect(document.getElementById('agent-revenue-account-prep')).toHaveAttribute(
+      'data-active',
+      'true',
+    )
   })
 
   it('keeps filter and wrapping carousel state in sync', async () => {
@@ -59,8 +60,10 @@ describe('AgentCatalog', () => {
     render(<AgentCatalog />)
     const serviceAgent = siteContent.agentCatalog.items[0]
 
-    expect(screen.getByRole('tab', { name: `Show ${serviceAgent.title}` }))
-      .toHaveAttribute('aria-selected', 'true')
+    expect(document.getElementById(`agent-${serviceAgent.id}`)).toHaveAttribute(
+      'data-active',
+      'true',
+    )
 
     await user.click(screen.getByRole('button', { name: 'Product' }))
     await waitFor(() =>
@@ -71,19 +74,21 @@ describe('AgentCatalog', () => {
     const productAgents = siteContent.agentCatalog.items.filter(
       ({ businessFunction }) => businessFunction === 'Product',
     )
-    const first = screen.getByRole('tab', { name: `Show ${productAgents[0].title}` })
-    const second = screen.getByRole('tab', { name: `Show ${productAgents[1].title}` })
+    const first = document.getElementById(`agent-${productAgents[0].id}`)
+    const second = document.getElementById(`agent-${productAgents[1].id}`)
     const previous = screen.getByRole('button', { name: 'Previous agent catalog slide' })
     const next = screen.getByRole('button', { name: 'Next agent catalog slide' })
 
-    expect(screen.getAllByRole('tab')).toHaveLength(productAgents.length)
-    expect(first).toHaveAttribute('aria-selected', 'true')
+    expect(document.querySelectorAll('#agent-catalog [aria-roledescription="slide"]'))
+      .toHaveLength(productAgents.length)
+    expect(first).toHaveAttribute('data-active', 'true')
     expect(previous).toBeEnabled()
     await user.click(next)
-    expect(first).toHaveAttribute('aria-selected', 'false')
-    expect(second).toHaveAttribute('aria-selected', 'true')
+    expect(first).toHaveAttribute('data-active', 'false')
+    expect(second).toHaveAttribute('data-active', 'true')
     expect(next).toBeEnabled()
+    await waitFor(() => expect(next).not.toHaveAttribute('aria-disabled'))
     await user.click(next)
-    expect(first).toHaveAttribute('aria-selected', 'true')
+    expect(first).toHaveAttribute('data-active', 'true')
   })
 })

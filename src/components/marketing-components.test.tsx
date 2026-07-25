@@ -142,8 +142,8 @@ describe('marketing components', () => {
   it('uses tonal hierarchy with accessible functional boundaries', () => {
     const styles = readFileSync('src/index.css', 'utf8')
     const leadForm = readFileSync('src/components/lead-intake-form.tsx', 'utf8')
-    const selectedCarouselTab = styles.match(
-      /\.content-carousel__tab\[aria-selected="true"\]\s*\{([^}]+)\}/,
+    const carouselArrow = styles.match(
+      /\.content-carousel__arrow\s*\{([^}]+)\}/,
     )?.[1]
     const fieldBorder = cssHexVariable(styles, '--field-border')
     const fieldSurface = cssHexVariable(styles, '--surface-raised')
@@ -156,9 +156,9 @@ describe('marketing components', () => {
     expect(leadForm).toContain('border-[var(--field-border)]')
     expect(contrastRatio(fieldBorder, fieldSurface)).toBeGreaterThanOrEqual(3)
     expect(contrastRatio(selectedBorder, selectedSurface)).toBeGreaterThanOrEqual(3)
-    expect(selectedCarouselTab).toContain('background: var(--surface-selected)')
-    expect(selectedCarouselTab).toContain('box-shadow: var(--control-shadow-selected)')
-    expect(selectedCarouselTab).not.toContain('border-color')
+    expect(carouselArrow).toContain('border: 1px solid var(--line)')
+    expect(carouselArrow).toContain('background: color-mix')
+    expect(carouselArrow).toContain('box-shadow: var(--control-shadow)')
     expect(styles).not.toContain('.signal-grid')
     expect(styles).not.toContain('.signal-lines')
     expect(styles).not.toContain('.arcade-hero::before')
