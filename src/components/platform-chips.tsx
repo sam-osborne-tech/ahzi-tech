@@ -59,9 +59,9 @@ export function PlatformChips() {
   return (
     <div className="platform-cluster mt-10">
       <div className="grid gap-2 sm:grid-cols-[minmax(0,0.55fr)_minmax(0,1.45fr)] sm:items-end sm:gap-8">
-        <h3 className="text-lg font-semibold text-[var(--foreground)]">
+        <h2 className="text-lg font-semibold text-[var(--foreground)]">
           {siteContent.platforms.heading}
-        </h3>
+        </h2>
         <p className="text-sm leading-6 text-[var(--foreground-muted)]">
           {siteContent.platforms.body}
         </p>

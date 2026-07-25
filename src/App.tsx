@@ -105,7 +105,7 @@ function App({ pathname }: AppProps = {}) {
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <SiteHeader focused={Boolean(landing)} />
       <main className="focus:outline-none" id="main-content" tabIndex={-1}>
-        <HeroSection hero={landing?.hero} />
+        <HeroSection hero={landing?.hero} showPlatforms={!landing} />
         {landing ? <LandingFocusSection landing={landing} /> : null}
         <OfferingsSection
           activeBookingLabel={landing?.booking.ctaLabel}

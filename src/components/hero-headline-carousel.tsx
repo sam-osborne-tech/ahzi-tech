@@ -1,11 +1,16 @@
-import { Pause, Play } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
 import type { FocusEvent } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useHydratedReducedMotion } from '../lib/use-hydrated-reduced-motion'
 import { cn } from '../lib/utils'
 
 const rotationIntervalMs = 3000
+const transitionDurationMs = 420
 const autoplayIntersectionRatio = 0.5
+const headlineLayerClassName = 'hero-headline-carousel__headline-layer'
+const arrowClassName = 'hero-headline-carousel__arrow'
+
+type Direction = 'backward' | 'forward'
 
 export function HeroHeadlineCarousel({
   headlines,
@@ -14,7 +19,9 @@ export function HeroHeadlineCarousel({
 }) {
   const reducedMotion = useHydratedReducedMotion()
   const [activeIndex, setActiveIndex] = useState(0)
-  const [hasChanged, setHasChanged] = useState(false)
+  const [exitingIndex, setExitingIndex] = useState<number | null>(null)
+  const [direction, setDirection] = useState<Direction>('forward')
+  const [transitionLocked, setTransitionLocked] = useState(false)
   const [playing, setPlaying] = useState(true)
   const [pointerInside, setPointerInside] = useState(false)
   const [focusInside, setFocusInside] = useState(false)
@@ -28,8 +35,52 @@ export function HeroHeadlineCarousel({
   )
   const [announcement, setAnnouncement] = useState('')
   const carouselRef = useRef<HTMLDivElement>(null)
+  const activeIndexRef = useRef(0)
+  const transitionLockedRef = useRef(false)
   const activeHeadline = headlines[activeIndex] ?? headlines[0] ?? ''
+  const exitingHeadline =
+    exitingIndex === null ? null : headlines[exitingIndex] ?? null
   const canRotate = headlines.length > 1
+
+  const finishTransition = useCallback(() => {
+    transitionLockedRef.current = false
+    setTransitionLocked(false)
+    setExitingIndex(null)
+  }, [])
+
+  const changeHeadline = useCallback(
+    (
+      requestedIndex: number,
+      nextDirection: Direction,
+      manual: boolean,
+    ) => {
+      if (!canRotate || transitionLockedRef.current) return
+
+      const wrappedIndex =
+        (requestedIndex + headlines.length) % headlines.length
+      const currentIndex = activeIndexRef.current
+      const nextHeadline = headlines[wrappedIndex]
+      if (!nextHeadline || wrappedIndex === currentIndex) return
+
+      setDirection(nextDirection)
+      if (reducedMotion) {
+        finishTransition()
+      } else {
+        transitionLockedRef.current = true
+        setTransitionLocked(true)
+        setExitingIndex(currentIndex)
+      }
+
+      activeIndexRef.current = wrappedIndex
+      setActiveIndex(wrappedIndex)
+
+      if (manual) {
+        setPlaying(false)
+        setAnnouncement(nextHeadline)
+      }
+    },
+    [canRotate, finishTransition, headlines, reducedMotion],
+  )
 
   useEffect(() => {
     const updatePageVisibility = () => {
@@ -74,15 +125,14 @@ export function HeroHeadlineCarousel({
     }
 
     const intervalId = window.setInterval(() => {
-      setHasChanged(true)
-      setActiveIndex((currentIndex) => (currentIndex + 1) % headlines.length)
+      changeHeadline(activeIndexRef.current + 1, 'forward', false)
     }, rotationIntervalMs)
 
     return () => window.clearInterval(intervalId)
   }, [
     canRotate,
+    changeHeadline,
     focusInside,
-    headlines.length,
     inViewport,
     pageVisible,
     playing,
@@ -90,17 +140,17 @@ export function HeroHeadlineCarousel({
     reducedMotion,
   ])
 
+  useEffect(() => {
+    if (exitingIndex === null) return
+
+    const timeoutId = window.setTimeout(
+      finishTransition,
+      reducedMotion ? 0 : transitionDurationMs,
+    )
+    return () => window.clearTimeout(timeoutId)
+  }, [exitingIndex, finishTransition, reducedMotion])
+
   if (!activeHeadline) return null
-
-  const selectHeadline = (index: number) => {
-    const headline = headlines[index]
-    if (!headline) return
-
-    setActiveIndex(index)
-    setHasChanged(true)
-    setPlaying(false)
-    setAnnouncement(`Headline ${index + 1} of ${headlines.length}: ${headline}`)
-  }
 
   const leaveFocus = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -112,76 +162,100 @@ export function HeroHeadlineCarousel({
     <div
       className="hero-headline-carousel mt-8"
       onBlurCapture={leaveFocus}
-      onFocusCapture={() => setFocusInside(true)}
+      onFocusCapture={() => {
+        setFocusInside(true)
+        setPlaying(false)
+      }}
       onMouseEnter={() => setPointerInside(true)}
       onMouseLeave={() => setPointerInside(false)}
       ref={carouselRef}
     >
-      <div
-        className={cn(
-          'hero-headline-carousel__stage max-w-5xl',
-          canRotate && 'hero-headline-carousel__stage--rotating',
-          canRotate && hasChanged && 'hero-headline-carousel__stage--changed',
-        )}
-      >
-        <h1
-          aria-live="off"
-          className="arcade-title hero-headline-carousel__headline text-balance text-5xl font-semibold leading-[0.98] text-[var(--foreground)] sm:text-7xl"
-          key={activeHeadline}
-        >
-          {activeHeadline}
-        </h1>
-      </div>
-
-      {canRotate ? (
+      <div className="hero-headline-carousel__frame">
         <div
-          aria-label="Choose the hero headline"
-          className="hero-headline-carousel__controls"
-          role="group"
+          className={cn(
+            'hero-headline-carousel__stage max-w-5xl',
+            canRotate && 'hero-headline-carousel__stage--rotating',
+          )}
         >
-          <span aria-hidden="true" className="hero-headline-carousel__status">
-            {String(activeIndex + 1).padStart(2, '0')} /{' '}
-            {String(headlines.length).padStart(2, '0')}
-          </span>
-          <div className="hero-headline-carousel__selectors">
-            {headlines.map((headline, index) => (
+          <h1
+            aria-live="off"
+            className="arcade-title hero-headline-carousel__headline text-balance text-5xl font-semibold leading-[0.98] text-[var(--foreground)] sm:text-7xl"
+          >
+            {exitingHeadline ? (
+              <span
+                aria-hidden="true"
+                className={headlineLayerClassName}
+                data-direction={direction}
+                data-exiting="true"
+              >
+                {exitingHeadline}
+              </span>
+            ) : null}
+            <span
+              className={headlineLayerClassName}
+              data-active="true"
+              data-animated={Boolean(exitingHeadline)}
+              data-direction={direction}
+              key={activeHeadline}
+            >
+              {activeHeadline}
+            </span>
+          </h1>
+        </div>
+
+        {canRotate ? (
+          <>
+            <div
+              aria-label="Change the hero headline"
+              className="hero-headline-carousel__controls"
+              role="group"
+            >
               <button
-                aria-label={`Show headline ${index + 1}: ${headline}`}
-                aria-pressed={index === activeIndex}
-                className="hero-headline-carousel__selector"
-                key={headline}
-                onClick={() => selectHeadline(index)}
+                aria-disabled={transitionLocked}
+                aria-label="Previous headline"
+                className={arrowClassName}
+                onClick={() =>
+                  changeHeadline(activeIndexRef.current - 1, 'backward', true)
+                }
                 type="button"
               >
-                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <ArrowLeft aria-hidden="true" className="h-5 w-5" />
               </button>
-            ))}
-          </div>
-          <button
-            aria-label={
-              reducedMotion
-                ? 'Automatic headline rotation is off because reduced motion is enabled'
-                : playing
-                  ? 'Pause headline rotation'
-                  : 'Play headline rotation'
-            }
-            className={cn(
-              'hero-headline-carousel__toggle',
-              reducedMotion && 'hero-headline-carousel__toggle--disabled',
-            )}
-            disabled={reducedMotion}
-            onClick={() => setPlaying((current) => !current)}
-            type="button"
-          >
-            {playing && !reducedMotion ? (
-              <Pause aria-hidden="true" className="h-3.5 w-3.5" />
-            ) : (
-              <Play aria-hidden="true" className="h-3.5 w-3.5" />
-            )}
-            <span>{reducedMotion ? 'Manual' : playing ? 'Pause' : 'Play'}</span>
-          </button>
-        </div>
-      ) : null}
+              <button
+                aria-disabled={transitionLocked}
+                aria-label="Next headline"
+                className={arrowClassName}
+                onClick={() =>
+                  changeHeadline(activeIndexRef.current + 1, 'forward', true)
+                }
+                type="button"
+              >
+                <ArrowRight aria-hidden="true" className="h-5 w-5" />
+              </button>
+            </div>
+            <button
+              aria-label={
+                reducedMotion
+                  ? 'Automatic headline rotation is off because reduced motion is enabled'
+                  : playing
+                    ? 'Pause automatic headline rotation'
+                    : 'Resume automatic headline rotation'
+              }
+              className="hero-headline-carousel__autoplay-control"
+              disabled={reducedMotion}
+              onClick={() => setPlaying((current) => !current)}
+              type="button"
+            >
+              {playing && !reducedMotion ? (
+                <Pause aria-hidden="true" className="h-3.5 w-3.5" />
+              ) : (
+                <Play aria-hidden="true" className="h-3.5 w-3.5" />
+              )}
+              <span>{playing && !reducedMotion ? 'Pause rotation' : 'Resume rotation'}</span>
+            </button>
+          </>
+        ) : null}
+      </div>
       <span aria-atomic="true" aria-live="polite" className="sr-only">
         {announcement}
       </span>

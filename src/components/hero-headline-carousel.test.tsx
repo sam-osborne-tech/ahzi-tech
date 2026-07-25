@@ -8,7 +8,6 @@ import {
   render,
   screen,
 } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HeroHeadlineCarousel } from './hero-headline-carousel'
@@ -29,6 +28,19 @@ const headlines = [
   'Fifth decision-maker headline.',
   'Sixth decision-maker headline.',
 ] as const
+const arrowGroupLabel = 'Change the hero headline'
+const previousLabel = 'Previous headline'
+const nextLabel = 'Next headline'
+const pauseLabel = 'Pause automatic headline rotation'
+const resumeLabel = 'Resume automatic headline rotation'
+const reducedMotionLabel =
+  'Automatic headline rotation is off because reduced motion is enabled'
+
+function advance(milliseconds: number) {
+  act(() => {
+    vi.advanceTimersByTime(milliseconds)
+  })
+}
 
 afterEach(() => {
   cleanup()
@@ -42,23 +54,28 @@ afterEach(() => {
 })
 
 describe('HeroHeadlineCarousel', () => {
-  it('renders only the active text inside one H1 and six direct selectors', () => {
+  it('renders one semantic H1 with only previous and next arrow controls', () => {
     const { container } = render(<HeroHeadlineCarousel headlines={headlines} />)
     const heading = screen.getByRole('heading', {
       level: 1,
       name: headlines[0],
     })
+    const arrowGroup = screen.getByRole('group', { name: arrowGroupLabel })
 
     expect(heading).toHaveClass('hero-headline-carousel__headline')
     expect(heading).toHaveTextContent(headlines[0])
     expect(heading).not.toHaveTextContent(headlines[1])
-    expect(container.querySelector('.hero-headline-carousel__stage--rotating'))
-      .toContainElement(heading)
-    expect(container.querySelector('.hero-headline-carousel__stage--changed'))
+    expect(container.querySelectorAll('h1')).toHaveLength(1)
+    expect(arrowGroup).toContainElement(
+      screen.getByRole('button', { name: previousLabel }),
+    )
+    expect(arrowGroup).toContainElement(
+      screen.getByRole('button', { name: nextLabel }),
+    )
+    expect(arrowGroup.querySelectorAll('button')).toHaveLength(2)
+    expect(screen.queryByRole('button', { name: /Show headline/ }))
       .not.toBeInTheDocument()
-    expect(screen.getByRole('group', { name: 'Choose the hero headline' }))
-      .toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /Show headline/ })).toHaveLength(6)
+    expect(screen.queryByText(/\d+\s*\/\s*\d+/)).not.toBeInTheDocument()
   })
 
   it('does not reserve carousel height or render controls for one headline', () => {
@@ -70,123 +87,165 @@ describe('HeroHeadlineCarousel', () => {
       .toBeInTheDocument()
     expect(container.querySelector('.hero-headline-carousel__stage--rotating'))
       .not.toBeInTheDocument()
-    expect(
-      screen.queryByRole('group', { name: 'Choose the hero headline' }),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: arrowGroupLabel }))
+      .not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: pauseLabel }))
+      .not.toBeInTheDocument()
   })
 
-  it('rotates every three seconds and pauses after direct selection', async () => {
+  it('rotates every three seconds with a forward fade and slide transition', () => {
     vi.useFakeTimers()
-    render(<HeroHeadlineCarousel headlines={headlines} />)
+    const { container } = render(
+      <HeroHeadlineCarousel headlines={headlines} />,
+    )
 
-    act(() => {
-      vi.advanceTimersByTime(3000)
-    })
+    advance(3000)
+
     expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
       .toBeInTheDocument()
-    expect(document.querySelector('.hero-headline-carousel__stage--changed'))
+    const activeLayer = container.querySelector<HTMLElement>(
+      '.hero-headline-carousel__headline-layer[data-active="true"]',
+    )
+    const exitingLayer = container.querySelector<HTMLElement>(
+      '.hero-headline-carousel__headline-layer[data-exiting="true"]',
+    )
+    expect(
+      activeLayer,
+    ).toHaveAttribute('data-direction', 'forward')
+    expect(exitingLayer).toHaveTextContent(headlines[0])
+    expect(exitingLayer).toHaveAttribute('aria-hidden', 'true')
+    expect(exitingLayer).toHaveAttribute('data-direction', 'forward')
+    expect(screen.getByRole('button', { name: nextLabel }))
+      .toHaveAttribute('aria-disabled', 'true')
+
+    advance(420)
+
+    expect(
+      container.querySelector(
+        '.hero-headline-carousel__headline-layer[data-exiting="true"]',
+      ),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: nextLabel }))
+      .toHaveAttribute('aria-disabled', 'false')
+  })
+
+  it('uses bidirectional arrows, wraps, and stops autoplay after manual use', () => {
+    vi.useFakeTimers()
+    const { container } = render(
+      <HeroHeadlineCarousel headlines={headlines} />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: previousLabel }))
+
+    expect(screen.getByRole('heading', { level: 1, name: headlines[5] }))
+      .toBeInTheDocument()
+    expect(
+      container.querySelector(
+        '.hero-headline-carousel__headline-layer[data-active="true"]',
+      ),
+    ).toHaveAttribute('data-direction', 'backward')
+    expect(container.querySelector('.sr-only')).toHaveTextContent(headlines[5])
+    expect(screen.getByRole('button', { name: resumeLabel }))
       .toBeInTheDocument()
 
-    const fourthSelector = screen.getByRole('button', {
-      name: `Show headline 4: ${headlines[3]}`,
-    })
-    act(() => {
-      fourthSelector.click()
-    })
-    expect(screen.getByRole('heading', { level: 1, name: headlines[3] }))
-      .toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Play headline rotation' }))
-      .toBeInTheDocument()
+    advance(420)
+    fireEvent.click(screen.getByRole('button', { name: nextLabel }))
 
-    act(() => {
-      vi.advanceTimersByTime(6000)
-    })
-    expect(screen.getByRole('heading', { level: 1, name: headlines[3] }))
+    expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
+      .toBeInTheDocument()
+    advance(6420)
+    expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
   })
 
-  it('supports explicit pause and resume controls', async () => {
-    const user = userEvent.setup()
+  it('supports explicit pause and resume controls', () => {
     render(<HeroHeadlineCarousel headlines={headlines} />)
 
-    await user.click(screen.getByRole('button', { name: 'Pause headline rotation' }))
-    expect(screen.getByRole('button', { name: 'Play headline rotation' }))
+    fireEvent.click(screen.getByRole('button', { name: pauseLabel }))
+    expect(screen.getByRole('button', { name: resumeLabel }))
       .toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Play headline rotation' }))
-    expect(screen.getByRole('button', { name: 'Pause headline rotation' }))
+    fireEvent.click(screen.getByRole('button', { name: resumeLabel }))
+    expect(screen.getByRole('button', { name: pauseLabel }))
       .toBeInTheDocument()
   })
 
   it('pauses while hovered and resumes after the pointer leaves', () => {
     vi.useFakeTimers()
-    const { container } = render(<HeroHeadlineCarousel headlines={headlines} />)
+    const { container } = render(
+      <HeroHeadlineCarousel headlines={headlines} />,
+    )
     const carousel = container.querySelector('.hero-headline-carousel')
 
     expect(carousel).not.toBeNull()
     fireEvent.mouseEnter(carousel!)
-    act(() => {
-      vi.advanceTimersByTime(6000)
-    })
+    advance(6000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
     fireEvent.mouseLeave(carousel!)
-    act(() => {
-      vi.advanceTimersByTime(3000)
-    })
+    advance(3000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
       .toBeInTheDocument()
   })
 
-  it('pauses while focus is inside and resumes after focus leaves', () => {
+  it('stops autoplay after keyboard focus until it is explicitly resumed', () => {
     vi.useFakeTimers()
-    const { container } = render(<HeroHeadlineCarousel headlines={headlines} />)
-    const pauseButton = screen.getByRole('button', {
-      name: 'Pause headline rotation',
-    })
+    render(<HeroHeadlineCarousel headlines={headlines} />)
+    const nextButton = screen.getByRole('button', { name: nextLabel })
 
-    fireEvent.focus(pauseButton)
-    act(() => {
-      vi.advanceTimersByTime(6000)
-    })
+    fireEvent.focus(nextButton)
+    advance(6000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
-    fireEvent.blur(pauseButton, { relatedTarget: document.body })
-    act(() => {
-      vi.advanceTimersByTime(3000)
-    })
+    fireEvent.blur(nextButton, { relatedTarget: document.body })
+    advance(3000)
+    expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
+      .toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: resumeLabel }))
+    advance(3000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
       .toBeInTheDocument()
-    expect(container.querySelector('.hero-headline-carousel')).toBeInTheDocument()
   })
 
-  it('disables automatic rotation when reduced motion is enabled', () => {
+  it('disables autoplay but retains instant arrow navigation for reduced motion', () => {
     vi.useFakeTimers()
     reducedMotionMock.mockReturnValue(true)
-    render(<HeroHeadlineCarousel headlines={headlines} />)
+    const { container } = render(
+      <HeroHeadlineCarousel headlines={headlines} />,
+    )
 
-    act(() => {
-      vi.advanceTimersByTime(6000)
-    })
+    advance(6000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
+    expect(screen.getByRole('button', { name: reducedMotionLabel }))
+      .toBeDisabled()
+
+    fireEvent.click(screen.getByRole('button', { name: nextLabel }))
+    expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
+      .toBeInTheDocument()
     expect(
-      screen.getByRole('button', {
-        name: 'Automatic headline rotation is off because reduced motion is enabled',
-      }),
-    ).toBeDisabled()
+      container.querySelector(
+        '.hero-headline-carousel__headline-layer[data-exiting="true"]',
+      ),
+    ).not.toBeInTheDocument()
   })
 
-  it('wraps from the final headline back to the first', () => {
+  it('wraps through all six headlines during autoplay', () => {
     vi.useFakeTimers()
     render(<HeroHeadlineCarousel headlines={headlines} />)
 
-    act(() => {
-      vi.advanceTimersByTime(18000)
-    })
-    expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
-      .toBeInTheDocument()
+    for (let index = 1; index <= headlines.length; index += 1) {
+      advance(3000)
+      expect(
+        screen.getByRole('heading', {
+          level: 1,
+          name: headlines[index % headlines.length],
+        }),
+      ).toBeInTheDocument()
+      advance(420)
+    }
   })
 
   it('leaves one active interval in StrictMode and clears it on unmount', () => {
@@ -213,9 +272,7 @@ describe('HeroHeadlineCarousel', () => {
     act(() => {
       document.dispatchEvent(new Event('visibilitychange'))
     })
-    act(() => {
-      vi.advanceTimersByTime(6000)
-    })
+    advance(6000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
@@ -226,14 +283,12 @@ describe('HeroHeadlineCarousel', () => {
     act(() => {
       document.dispatchEvent(new Event('visibilitychange'))
     })
-    act(() => {
-      vi.advanceTimersByTime(3000)
-    })
+    advance(3000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
       .toBeInTheDocument()
   })
 
-  it('preserves the visible headline while the hero is offscreen', () => {
+  it('preserves the headline until at least half of the hero is visible', () => {
     vi.useFakeTimers()
     let observerCallback: IntersectionObserverCallback | undefined
     const disconnect = vi.fn()
@@ -250,11 +305,11 @@ describe('HeroHeadlineCarousel', () => {
         }
       },
     )
-    render(<HeroHeadlineCarousel headlines={headlines} />)
+    const { unmount } = render(
+      <HeroHeadlineCarousel headlines={headlines} />,
+    )
 
-    act(() => {
-      vi.advanceTimersByTime(6000)
-    })
+    advance(6000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
@@ -269,9 +324,7 @@ describe('HeroHeadlineCarousel', () => {
         {} as IntersectionObserver,
       )
     })
-    act(() => {
-      vi.advanceTimersByTime(3000)
-    })
+    advance(3000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
@@ -286,12 +339,12 @@ describe('HeroHeadlineCarousel', () => {
         {} as IntersectionObserver,
       )
     })
-    act(() => {
-      vi.advanceTimersByTime(3000)
-    })
+    advance(3000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
       .toBeInTheDocument()
-    expect(observe).toHaveBeenCalled()
-    expect(disconnect).not.toHaveBeenCalled()
+    expect(observe).toHaveBeenCalledOnce()
+
+    unmount()
+    expect(disconnect).toHaveBeenCalledOnce()
   })
 })

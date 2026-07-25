@@ -250,6 +250,15 @@ describe('site content', () => {
     siteContent.platforms.items.forEach(({ name }) =>
       expect(markup).toContain(`data-platform-chip="${name}"`),
     )
+    const heroIndex = markup.indexOf('id="top"')
+    const platformIndex = markup.indexOf('class="platform-cluster')
+    const offeringsIndex = markup.indexOf('id="offerings"')
+    expect(platformIndex).toBeGreaterThan(heroIndex)
+    expect(platformIndex).toBeLessThan(offeringsIndex)
+    expect(markup.match(/class="platform-cluster/g)).toHaveLength(1)
+    expect(markup).toMatch(
+      new RegExp(`<h2[^>]*>${siteContent.platforms.heading}</h2>`),
+    )
     expect(siteContent.platforms.items.map(({ accent }) => accent)).toEqual([
       '#74aa9c',
       '#d4b896',
@@ -306,11 +315,9 @@ describe('site content', () => {
     carouselIds.forEach((id) => {
       expect(markup).toContain(`id="${id}"`)
       expect(markup).toContain(`id="${id}-slide"`)
-      expect(markup).toContain('aria-roledescription="slide"')
+      expect(markup).toContain(`id="${id}-picker"`)
+      expect(markup).toContain(`aria-controls="${id}"`)
     })
-    expect(markup).not.toContain('-picker"')
-    expect(markup).not.toContain('content-carousel__tab')
-    expect(markup).not.toContain('content-carousel__status')
     expect(markup).not.toContain(`id="${siteContent.useCases.items[0].id}"`)
     expect(markup).not.toContain(siteContent.engagement.heading.title)
   })
@@ -347,7 +354,6 @@ describe('site content', () => {
     const markup = renderToStaticMarkup(createElement(App))
     const renderedInventory = [
       siteContent.hero.title,
-      ...(siteContent.hero.alternateTitles ?? []),
       siteContent.offerings.heading.title,
       siteContent.platforms.heading,
       siteContent.agentCatalog.heading.title,

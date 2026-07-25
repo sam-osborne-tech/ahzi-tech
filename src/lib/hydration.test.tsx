@@ -140,7 +140,7 @@ describe('SSR hydration', () => {
 
       await waitFor(() => {
         expect(
-          container.querySelector(`[aria-roledescription="slide"]#${expectedId}`),
+          container.querySelector(`[role="tabpanel"]#${expectedId}`),
         ).not.toHaveAttribute('hidden')
       })
       expect(recoverableErrors).toEqual([])

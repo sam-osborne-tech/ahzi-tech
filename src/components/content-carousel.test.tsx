@@ -2,7 +2,8 @@
 
 import { readFileSync } from 'node:fs'
 import '@testing-library/jest-dom/vitest'
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ContentCarousel } from './content-carousel'
 
@@ -35,17 +36,6 @@ function renderCarousel(initialItemId?: string) {
   )
 }
 
-function slide(id: string) {
-  const element = document.getElementById(id)
-  expect(element).not.toBeNull()
-  return element as HTMLElement
-}
-
-function expectActive(id: string) {
-  expect(slide(id)).toHaveAttribute('data-active', 'true')
-  expect(slide(id)).not.toHaveAttribute('aria-hidden')
-}
-
 afterEach(() => {
   cleanup()
   window.history.replaceState(null, '', '/')
@@ -54,133 +44,89 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
+  Reflect.deleteProperty(HTMLElement.prototype, 'scrollTo')
+  Reflect.deleteProperty(HTMLElement.prototype, 'offsetLeft')
+  Reflect.deleteProperty(HTMLElement.prototype, 'offsetWidth')
+  Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth')
 })
 
 describe('ContentCarousel', () => {
-  it('renders labeled slides with exactly two arrow controls and no index UI', () => {
-    const { container } = renderCarousel()
-    const carousel = screen.getByRole('region', { name: 'Sample content' })
-    const navigation = within(carousel).getByRole('group', {
-      name: 'Sample content navigation',
-    })
+  it('renders one visible slide with a complete accessible picker', () => {
+    renderCarousel()
 
-    expect(carousel).toHaveAttribute('aria-roledescription', 'carousel')
-    expect(within(navigation).getAllByRole('button')).toHaveLength(2)
-    expect(
-      within(navigation).getByRole('button', {
-        name: 'Previous sample content slide',
-      }),
-    ).toBeEnabled()
-    expect(
-      within(navigation).getByRole('button', {
-        name: 'Next sample content slide',
-      }),
-    ).toBeEnabled()
-    expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
-    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
-    expect(container.querySelector('.content-carousel__index')).not.toBeInTheDocument()
-    expect(container.querySelector('.content-carousel__status')).not.toBeInTheDocument()
-    expect(container.querySelector('.content-carousel__toggle')).not.toBeInTheDocument()
-    expect(
-      screen.getByRole('button', {
-        name: 'Pause automatic sample content rotation',
-      }),
-    ).toHaveClass('content-carousel__autoplay-control')
-
-    expectActive('sample-alpha')
-    expect(slide('sample-alpha')).toHaveAttribute('role', 'group')
-    expect(slide('sample-alpha')).toHaveAttribute('aria-roledescription', 'slide')
-    expect(slide('sample-alpha')).toHaveAccessibleName('Alpha')
-    expect(slide('sample-beta')).toHaveAttribute('aria-hidden', 'true')
-    expect(slide('sample-beta')).toHaveAttribute('inert')
+    expect(screen.getByRole('region', { name: 'Sample content' }))
+      .toHaveAttribute('aria-roledescription', 'carousel')
+    expect(screen.getByRole('tablist', { name: 'Choose a sample content slide' }))
+      .toBeInTheDocument()
+    expect(screen.getAllByRole('tab')).toHaveLength(items.length)
+    expect(screen.getByRole('tab', { name: 'Show Alpha' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('id', 'sample-alpha')
+    expect(screen.getAllByRole('tabpanel', { hidden: true })).toHaveLength(items.length)
+    expect(document.getElementById('sample-beta')).toHaveAttribute('aria-hidden', 'true')
+    expect(document.getElementById('sample-beta')).toHaveAttribute('inert')
+    expect(document.getElementById('sample-alpha')).toHaveAttribute('data-active', 'true')
+    expect(screen.getByRole('button', { name: 'Previous sample content slide' }))
+      .toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Next sample content slide' }))
+      .toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Pause sample content rotation' }))
+      .toBeEnabled()
   })
 
   it('uses a relevant default before applying a direct deep link after mount', async () => {
     const { unmount } = renderCarousel('sample-beta')
 
-    expectActive('sample-beta')
+    expect(screen.getByRole('tab', { name: 'Show Beta' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
     unmount()
 
     window.history.replaceState(null, '', '#sample-gamma')
     renderCarousel('sample-beta')
-    await waitFor(() => expectActive('sample-gamma'))
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Show Gamma' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      ),
+    )
   })
 
-  it('wraps arrow navigation and keeps the URL and announcement in sync', () => {
-    vi.useFakeTimers()
-    const { container } = renderCarousel()
-    const previous = screen.getByRole('button', {
-      name: 'Previous sample content slide',
-    })
-    const next = screen.getByRole('button', { name: 'Next sample content slide' })
-
-    fireEvent.click(next)
-    expectActive('sample-beta')
-    expect(window.location.hash).toBe('#sample-beta')
-    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('Beta')
-
-    act(() => {
-      vi.advanceTimersByTime(420)
-    })
-    fireEvent.click(next)
-    expectActive('sample-gamma')
-    act(() => {
-      vi.advanceTimersByTime(420)
-    })
-    fireEvent.click(next)
-    expectActive('sample-alpha')
-    act(() => {
-      vi.advanceTimersByTime(420)
-    })
-    fireEvent.click(previous)
-    expectActive('sample-gamma')
-  })
-
-  it('fades and slides both outgoing and incoming cards in the selected direction', () => {
-    vi.useFakeTimers()
+  it('wraps manual navigation and keeps the URL in sync', async () => {
+    const user = userEvent.setup()
     renderCarousel()
-    const previous = screen.getByRole('button', {
-      name: 'Previous sample content slide',
-    })
+    const previous = screen.getByRole('button', { name: 'Previous sample content slide' })
     const next = screen.getByRole('button', { name: 'Next sample content slide' })
 
-    fireEvent.click(next)
-    expect(slide('sample-beta')).toHaveAttribute('data-direction', 'forward')
-    expect(slide('sample-alpha')).toHaveAttribute('data-exiting', 'true')
-    expect(slide('sample-alpha')).toHaveAttribute('data-direction', 'forward')
+    await user.click(next)
+    expect(screen.getByRole('tab', { name: 'Show Beta' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(window.location.hash).toBe('#sample-beta')
+    expect(screen.getByText('Beta, slide 2 of 3')).toBeInTheDocument()
 
-    act(() => {
-      vi.advanceTimersByTime(420)
-    })
-    expect(slide('sample-alpha')).not.toHaveAttribute('data-exiting')
+    await user.click(next)
+    expect(screen.getByRole('tab', { name: 'Show Gamma' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(next).toBeEnabled()
 
-    fireEvent.click(previous)
-    expect(slide('sample-alpha')).toHaveAttribute('data-direction', 'backward')
-    expect(slide('sample-beta')).toHaveAttribute('data-exiting', 'true')
-    expect(slide('sample-beta')).toHaveAttribute('data-direction', 'backward')
-  })
+    await user.click(next)
+    expect(screen.getByRole('tab', { name: 'Show Alpha' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
 
-  it('holds rapid navigation until the current transition finishes', () => {
-    vi.useFakeTimers()
-    const { container } = renderCarousel()
-    const next = screen.getByRole('button', { name: 'Next sample content slide' })
-
-    fireEvent.click(next)
-    expect(next).toHaveAttribute('aria-disabled', 'true')
-    fireEvent.click(next)
-
-    expectActive('sample-beta')
-    expect(
-      container.querySelectorAll('.content-carousel__slide[data-exiting="true"]'),
-    ).toHaveLength(1)
-    expect(slide('sample-alpha')).toHaveAttribute('data-exiting', 'true')
-
-    act(() => {
-      vi.advanceTimersByTime(420)
-    })
-    expect(next).not.toHaveAttribute('aria-disabled')
-    fireEvent.click(next)
-    expectActive('sample-gamma')
+    await user.click(previous)
+    expect(screen.getByRole('tab', { name: 'Show Gamma' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
   })
 
   it('advances every three seconds without writing automatic history entries', () => {
@@ -191,7 +137,10 @@ describe('ContentCarousel', () => {
     act(() => {
       vi.advanceTimersByTime(3000)
     })
-    expectActive('sample-beta')
+    expect(screen.getByRole('tab', { name: 'Show Beta' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
     expect(pushState).not.toHaveBeenCalled()
 
     act(() => {
@@ -200,91 +149,79 @@ describe('ContentCarousel', () => {
     act(() => {
       vi.advanceTimersByTime(3000)
     })
-    expectActive('sample-alpha')
+    expect(screen.getByRole('tab', { name: 'Show Alpha' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
   })
 
-  it('pauses on pointer hover and stops rotation after keyboard focus', () => {
+  it('pauses automatic rotation for pointer and keyboard interaction', () => {
     vi.useFakeTimers()
     const { container } = renderCarousel()
     const carousel = container.querySelector('.content-carousel')
-    const next = screen.getByRole('button', { name: 'Next sample content slide' })
+    const pause = screen.getByRole('button', { name: 'Pause sample content rotation' })
 
     fireEvent.mouseEnter(carousel!)
     act(() => {
       vi.advanceTimersByTime(6000)
     })
-    expectActive('sample-alpha')
+    expect(screen.getByRole('tab', { name: 'Show Alpha' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
 
     fireEvent.mouseLeave(carousel!)
     act(() => {
       vi.advanceTimersByTime(3000)
     })
-    expectActive('sample-beta')
+    expect(screen.getByRole('tab', { name: 'Show Beta' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
 
-    fireEvent.focus(next)
-    fireEvent.blur(next)
+    fireEvent.focus(pause)
     act(() => {
       vi.advanceTimersByTime(6000)
     })
-    expectActive('sample-beta')
+    expect(screen.getByRole('tab', { name: 'Show Beta' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
   })
 
-  it('provides a keyboard-visible pause and resume control without adding an index', () => {
-    vi.useFakeTimers()
-    renderCarousel()
-    const pause = screen.getByRole('button', {
-      name: 'Pause automatic sample content rotation',
+  it('brings a route-selected tab into its horizontal tab viewport', async () => {
+    const scrollTo = vi.fn()
+    Object.defineProperty(HTMLElement.prototype, 'scrollTo', {
+      configurable: true,
+      value: scrollTo,
+    })
+    Object.defineProperty(HTMLElement.prototype, 'offsetLeft', {
+      configurable: true,
+      get() {
+        return this.id === 'sample-gamma-picker' ? 500 : 0
+      },
+    })
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true,
+      get() {
+        return 80
+      },
+    })
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+      configurable: true,
+      get() {
+        return 300
+      },
     })
 
-    pause.focus()
-    fireEvent.click(pause)
-    expect(
-      screen.getByRole('button', {
-        name: 'Resume automatic sample content rotation',
+    renderCarousel('sample-gamma')
+
+    await waitFor(() =>
+      expect(scrollTo).toHaveBeenCalledWith({
+        behavior: 'smooth',
+        left: 390,
       }),
-    ).toHaveFocus()
-    fireEvent.blur(pause)
-
-    act(() => {
-      vi.advanceTimersByTime(6000)
-    })
-    expectActive('sample-alpha')
-
-    fireEvent.click(pause)
-    fireEvent.blur(pause)
-    act(() => {
-      vi.advanceTimersByTime(3000)
-    })
-    expectActive('sample-beta')
-  })
-
-  it('supports Arrow, Home, and End keys while preserving arrow focus', () => {
-    vi.useFakeTimers()
-    renderCarousel()
-    const next = screen.getByRole('button', { name: 'Next sample content slide' })
-
-    next.focus()
-    fireEvent.keyDown(next, { key: 'ArrowRight' })
-    expectActive('sample-beta')
-    expect(next).toHaveFocus()
-
-    act(() => {
-      vi.advanceTimersByTime(420)
-    })
-    fireEvent.keyDown(next, { key: 'ArrowLeft' })
-    expectActive('sample-alpha')
-    expect(next).toHaveFocus()
-
-    act(() => {
-      vi.advanceTimersByTime(420)
-    })
-    fireEvent.keyDown(next, { key: 'End' })
-    expectActive('sample-gamma')
-    act(() => {
-      vi.advanceTimersByTime(420)
-    })
-    fireEvent.keyDown(next, { key: 'Home' })
-    expectActive('sample-alpha')
+    )
   })
 
   it('never changes vertical page position on mount or automatic rotation', () => {
@@ -329,7 +266,10 @@ describe('ContentCarousel', () => {
     act(() => {
       vi.advanceTimersByTime(6000)
     })
-    expectActive('sample-gamma')
+    expect(screen.getByRole('tab', { name: 'Show Gamma' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
 
     act(() => {
       observerCallback?.(
@@ -345,7 +285,10 @@ describe('ContentCarousel', () => {
     act(() => {
       vi.advanceTimersByTime(3000)
     })
-    expectActive('sample-gamma')
+    expect(screen.getByRole('tab', { name: 'Show Gamma' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
 
     act(() => {
       observerCallback?.(
@@ -361,9 +304,44 @@ describe('ContentCarousel', () => {
     act(() => {
       vi.advanceTimersByTime(3000)
     })
-    expectActive('sample-alpha')
+    expect(screen.getByRole('tab', { name: 'Show Alpha' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
     expect(observe).toHaveBeenCalled()
     expect(disconnect).not.toHaveBeenCalled()
+  })
+
+  it('supports tab picker clicks and arrow, Home, and End keys', async () => {
+    const user = userEvent.setup()
+    renderCarousel()
+    const alpha = screen.getByRole('tab', { name: 'Show Alpha' })
+    const beta = screen.getByRole('tab', { name: 'Show Beta' })
+    const gamma = screen.getByRole('tab', { name: 'Show Gamma' })
+
+    await user.click(beta)
+    expect(beta).toHaveFocus()
+    expect(beta).toHaveAttribute('aria-selected', 'true')
+
+    await user.keyboard('{ArrowRight}')
+    expect(gamma).toHaveFocus()
+    expect(gamma).toHaveAttribute('aria-selected', 'true')
+
+    await user.keyboard('{Home}')
+    expect(alpha).toHaveFocus()
+    expect(alpha).toHaveAttribute('aria-selected', 'true')
+
+    await user.keyboard('{End}')
+    expect(gamma).toHaveFocus()
+    expect(gamma).toHaveAttribute('aria-selected', 'true')
+
+    await user.keyboard('{ArrowRight}')
+    expect(alpha).toHaveFocus()
+    expect(alpha).toHaveAttribute('aria-selected', 'true')
+
+    await user.keyboard('{ArrowLeft}')
+    expect(gamma).toHaveFocus()
+    expect(gamma).toHaveAttribute('aria-selected', 'true')
   })
 
   it('reveals and focuses current and legacy deep links', async () => {
@@ -372,9 +350,14 @@ describe('ContentCarousel', () => {
 
     renderCarousel()
 
-    await waitFor(() => expectActive('sample-beta'))
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Show Beta' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      ),
+    )
     await waitFor(() => expect(focus).toHaveBeenCalled())
-    expect(slide('sample-beta')).toHaveFocus()
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('id', 'sample-beta')
   })
 
   it('restores linked state on browser navigation', async () => {
@@ -382,24 +365,40 @@ describe('ContentCarousel', () => {
 
     window.history.pushState(null, '', '#sample-gamma-slide')
     window.dispatchEvent(new PopStateEvent('popstate'))
-    await waitFor(() => expectActive('sample-gamma'))
+
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Show Gamma' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      ),
+    )
 
     window.history.pushState(null, '', '#sample')
     window.dispatchEvent(new PopStateEvent('popstate'))
-    await waitFor(() => expectActive('sample-alpha'))
+
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Show Alpha' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      ),
+    )
   })
 
   it('supports horizontal swipes without hijacking vertical gestures', () => {
     const { container } = renderCarousel()
     const viewport = container.querySelector('.content-carousel__viewport')
 
+    expect(viewport).not.toBeNull()
     fireEvent.touchStart(viewport as Element, {
       touches: [{ clientX: 220, clientY: 90, identifier: 1 }],
     })
     fireEvent.touchEnd(viewport as Element, {
       changedTouches: [{ clientX: 110, clientY: 94, identifier: 1 }],
     })
-    expectActive('sample-beta')
+    expect(screen.getByRole('tab', { name: 'Show Beta' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
 
     fireEvent.touchStart(viewport as Element, {
       touches: [{ clientX: 110, clientY: 90, identifier: 1 }],
@@ -407,7 +406,10 @@ describe('ContentCarousel', () => {
     fireEvent.touchEnd(viewport as Element, {
       changedTouches: [{ clientX: 100, clientY: 180, identifier: 1 }],
     })
-    expectActive('sample-beta')
+    expect(screen.getByRole('tab', { name: 'Show Beta' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
 
     fireEvent.touchStart(viewport as Element, {
       touches: [
@@ -418,7 +420,10 @@ describe('ContentCarousel', () => {
     fireEvent.touchEnd(viewport as Element, {
       changedTouches: [{ clientX: 230, clientY: 92, identifier: 1 }],
     })
-    expectActive('sample-beta')
+    expect(screen.getByRole('tab', { name: 'Show Beta' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
 
     fireEvent.touchStart(viewport as Element, {
       touches: [{ clientX: 110, clientY: 90, identifier: 1 }],
@@ -427,67 +432,18 @@ describe('ContentCarousel', () => {
     fireEvent.touchEnd(viewport as Element, {
       changedTouches: [{ clientX: 230, clientY: 92, identifier: 1 }],
     })
-    expectActive('sample-beta')
+    expect(screen.getByRole('tab', { name: 'Show Beta' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
   })
 
-  it('disables autoplay and outgoing motion when reduced motion is requested', async () => {
-    vi.useFakeTimers()
-    reducedMotionMock.mockReturnValue(true)
-    renderCarousel()
-
-    act(() => {
-      vi.advanceTimersByTime(6000)
-    })
-    expectActive('sample-alpha')
-
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Next sample content slide' }),
-    )
-    expectActive('sample-beta')
-    expect(slide('sample-alpha')).not.toHaveAttribute('data-exiting')
-  })
-
-  it('clears an outgoing card if reduced motion is enabled mid-transition', () => {
-    const { rerender } = renderCarousel()
-
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Next sample content slide' }),
-    )
-    expect(slide('sample-alpha')).toHaveAttribute('data-exiting', 'true')
-
-    reducedMotionMock.mockReturnValue(true)
-    rerender(
-      <ContentCarousel
-        ariaLabel="Sample content"
-        getItemId={({ id }) => id}
-        getItemLabel={({ title }) => title}
-        groupId="sample"
-        items={items}
-        renderPanel={({ detail }) => <p>{detail}</p>}
-        renderSummary={({ title }) => <span>{title}</span>}
-      />,
-    )
-
-    expect(slide('sample-alpha')).not.toHaveAttribute('data-exiting')
-  })
-
-  it('defines mirrored fade and slide motion with a reduced-motion override', () => {
+  it('disables carousel motion when reduced motion is requested', () => {
     const styles = readFileSync('src/index.css', 'utf8')
     const reducedMotion = styles.slice(styles.indexOf('@media (prefers-reduced-motion: reduce)'))
 
-    expect(styles).toContain('@keyframes carousel-enter-forward')
-    expect(styles).toContain('@keyframes carousel-exit-forward')
-    expect(styles).toContain('@keyframes carousel-enter-backward')
-    expect(styles).toContain('@keyframes carousel-exit-backward')
-    expect(styles).toContain('transform: translateX(28px)')
-    expect(styles).toContain('transform: translateX(-28px)')
-    expect(styles).not.toContain('rotateY')
-    expect(styles).toContain('overflow: clip')
-    expect(styles).toContain('backwards')
-    expect(styles).toContain('forwards')
-    expect(reducedMotion).toContain('.content-carousel__slide[data-exiting="true"]')
+    expect(reducedMotion).toContain('.content-carousel__slide')
     expect(reducedMotion).toContain('animation: none')
-    expect(reducedMotion).toContain('transform: none')
   })
 
   it('overlays every slide so rotation preserves downstream layout', () => {
@@ -496,6 +452,24 @@ describe('ContentCarousel', () => {
     expect(styles).toContain('.content-carousel__viewport {\n  display: grid;')
     expect(styles).toContain('grid-area: 1 / 1;')
     expect(styles).toContain('.content-carousel__slide[data-active="true"]')
-    expect(styles).toContain('.content-carousel__slide[data-exiting="true"]')
+  })
+
+  it('disables automatic rotation when reduced motion is requested', () => {
+    vi.useFakeTimers()
+    reducedMotionMock.mockReturnValue(true)
+    renderCarousel()
+
+    act(() => {
+      vi.advanceTimersByTime(6000)
+    })
+    expect(screen.getByRole('tab', { name: 'Show Alpha' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(
+      screen.getByRole('button', {
+        name: 'Automatic sample content rotation is off because reduced motion is enabled',
+      }),
+    ).toBeDisabled()
   })
 })

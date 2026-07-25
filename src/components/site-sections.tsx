@@ -73,7 +73,13 @@ function HeroReviewCard({ hero }: { hero: HeroContent }) {
   )
 }
 
-export function HeroSection({ hero = siteContent.hero }: { hero?: HeroContent }) {
+export function HeroSection({
+  hero = siteContent.hero,
+  showPlatforms = hero === siteContent.hero,
+}: {
+  hero?: HeroContent
+  showPlatforms?: boolean
+}) {
   const headlines = [hero.title, ...(hero.alternateTitles ?? [])]
   const actions: CtaAction[] = [
     { ...hero.ctas[0], icon: Route },
@@ -90,6 +96,7 @@ export function HeroSection({ hero = siteContent.hero }: { hero?: HeroContent })
           <div>
             <HeroHeadlineCarousel headlines={headlines} />
           </div>
+          {showPlatforms ? <PlatformChips /> : null}
           <p className="mt-8 max-w-2xl text-lg leading-8 text-[var(--foreground-muted)] sm:text-xl">{hero.body}</p>
           <CtaBlock actions={actions} className="mt-10" />
         </div>
@@ -243,7 +250,6 @@ export function OfferingsSection({
           )}
           renderSummary={(offering) => <OfferingSummary {...offering} />}
         />
-        <PlatformChips />
       </div>
     </SectionShell>
   )
