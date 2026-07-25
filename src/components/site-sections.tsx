@@ -200,10 +200,10 @@ function OfferingPanel({
   return (
     <div className="p-5 sm:p-6">
       <dl className="grid gap-4 lg:grid-cols-2">
-        <OfferingDetail body={offering.forWho} label="For" />
-        <OfferingDetail body={offering.problem} label="Problem" />
-        <OfferingDetail body={offering.work} label="Work" />
-        <OfferingDetail body={offering.systems} label="Boundary" />
+        <OfferingDetail body={offering.forWho} label="Best fit" />
+        <OfferingDetail body={offering.work} label="What Ahzi builds" />
+        <OfferingDetail body={offering.systems} label="Systems and data" />
+        <OfferingDetail body={offering.controls} label="Ownership and controls" />
       </dl>
       <div className="mt-5">
         <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--proof)]">
@@ -211,10 +211,6 @@ function OfferingPanel({
         </div>
         <ProofList className="mt-3" items={offering.deliverables} />
       </div>
-      <dl className="mt-5 grid gap-4 lg:grid-cols-2">
-        <OfferingDetail body={offering.controls} label="Controls" />
-        <OfferingDetail body={offering.nextDecision} label="Next decision" />
-      </dl>
       <CtaBlock actions={actions} className="mt-5" />
     </div>
   )

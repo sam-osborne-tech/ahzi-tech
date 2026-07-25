@@ -207,6 +207,7 @@ describe('site content', () => {
 
   it('keeps every requested core capability explicit in the offering system', () => {
     const copy = [
+      siteContent.offerings.heading.title,
       siteContent.offerings.heading.body,
       ...siteContent.offerings.items.flatMap((offering) => [
         offering.title,
@@ -218,8 +219,11 @@ describe('site content', () => {
     ].join('\n')
 
     expect(copy).toMatch(/senior AI engineering/i)
+    expect(copy).toMatch(/AI transformation/i)
     expect(copy).toMatch(/Salesforce/i)
+    expect(copy).toMatch(/two decades of Salesforce/i)
     expect(copy).toMatch(/cross-stack/i)
+    expect(copy).toMatch(/custom (?:development|software)/i)
     expect(copy).toMatch(/custom harness/i)
     expect(copy).toMatch(/agentic engineering/i)
     expect(copy).toMatch(/business ontology/i)

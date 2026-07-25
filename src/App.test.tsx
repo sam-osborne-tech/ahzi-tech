@@ -52,6 +52,7 @@ function itemForId<T extends { id: string }>(
 afterEach(() => {
   cleanup()
   window.history.replaceState(null, '', '/')
+  window.sessionStorage.clear()
   vi.restoreAllMocks()
   prepareLeadDraftMock.mockReset()
   prepareLeadDraftMock.mockReturnValue(true)
@@ -137,6 +138,21 @@ describe('focused route integration', () => {
     expect(
       screen.getByRole('link', { name: alternateOffering.cta.label }),
     ).toHaveAttribute('href', alternateOffering.cta.target)
+  })
+
+  it('keeps the offering detail focused on delivery instead of repeating the setup', () => {
+    render(<App />)
+
+    const panel = document.getElementById('offering-workflow-selection')
+    expect(panel).not.toBeNull()
+    const panelView = within(panel as HTMLElement)
+
+    expect(panelView.getByText('Best fit')).toBeInTheDocument()
+    expect(panelView.getByText('What Ahzi builds')).toBeInTheDocument()
+    expect(panelView.getByText('Systems and data')).toBeInTheDocument()
+    expect(panelView.getByText('Ownership and controls')).toBeInTheDocument()
+    expect(panelView.queryByText('Problem')).not.toBeInTheDocument()
+    expect(panelView.queryByText('Next decision')).not.toBeInTheDocument()
   })
 
   it('keeps focused navigation aligned with the streamlined funnel', () => {
@@ -232,5 +248,76 @@ describe('focused route integration', () => {
 
     expect(resetBody).not.toContain('Workflow readiness:')
     expect(resetBody).not.toContain('Score: 10/10')
+  }, 10_000)
+
+  it('keeps sanitized first-touch campaign context after internal navigation', async () => {
+    let currentTime = 0
+    const user = userEvent.setup()
+
+    vi.spyOn(Date, 'now').mockImplementation(() => currentTime)
+    window.history.replaceState(
+      null,
+      '',
+      '/?utm_source=linkedin&utm_medium=organic&utm_campaign=decision-makers&utm_content=private',
+    )
+    render(<App />)
+
+    const rawFirstTouch = window.sessionStorage.getItem(
+      'ahzi.first-touch-attribution.v1',
+    )
+    expect(rawFirstTouch).not.toBeNull()
+    expect(rawFirstTouch).not.toContain('utm_content')
+    expect(rawFirstTouch).not.toContain('private')
+    expect(JSON.parse(rawFirstTouch ?? '{}')).toEqual({
+      campaign: {
+        utm_campaign: 'decision-makers',
+        utm_medium: 'organic',
+        utm_source: 'linkedin',
+      },
+      landingPage: '/',
+    })
+
+    cleanup()
+
+    window.history.replaceState(null, '', '/business-ai-harness/#contact')
+    render(<App />)
+
+    const contactSection = document.getElementById('contact')
+    expect(contactSection).not.toBeNull()
+    const contactView = within(contactSection as HTMLElement)
+
+    await user.type(contactView.getByLabelText(/^Name/), 'Jordan Lee')
+    await user.type(
+      contactView.getByLabelText(/^Work email/),
+      'jordan@example.com',
+    )
+    await user.selectOptions(
+      contactView.getByLabelText(/^Current system/),
+      systemOptions[0],
+    )
+    await user.type(
+      contactView.getByLabelText(/^Workflow to review/),
+      'Build a controlled business AI harness for our service operations.',
+    )
+    await user.selectOptions(
+      contactView.getByLabelText(/^Timing/),
+      timingOptions[0],
+    )
+
+    currentTime = 2_000
+    await user.click(
+      contactView.getByRole('button', { name: 'Prepare my review request' }),
+    )
+    await waitFor(() => expect(prepareLeadDraftMock).toHaveBeenCalledTimes(1))
+
+    const mailTo = prepareLeadDraftMock.mock.calls[0][0]
+    const body = new URL(mailTo).searchParams.get('body')
+
+    expect(body).toContain('utm_source: linkedin')
+    expect(body).toContain('utm_medium: organic')
+    expect(body).toContain('utm_campaign: decision-makers')
+    expect(body).toContain('Landing page: /')
+    expect(body).not.toContain('utm_content')
+    expect(body).not.toContain('private')
   }, 10_000)
 })

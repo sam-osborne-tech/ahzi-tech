@@ -279,7 +279,7 @@ export const landingPages = [
       ],
       reviewTitle: 'What the business AI harness review produces',
       title:
-        'Build a personalized business brain your team can evaluate, deploy, and extend.',
+        'Build a business-specific AI system your team can evaluate, deploy, and extend.',
     },
     id: 'business-ai-harness',
     outcome:
@@ -315,7 +315,7 @@ export const landingPages = [
     hero: {
       badge: 'Agentic engineering training',
       body:
-        'Train engineers on the system they must operate: traces, representative cases, retrieval and tool changes, release gates, incident paths, rollback, and the next build cycle.',
+        'Engineers practice trace inspection, representative-case design, retrieval and tool changes, release gating, incident response, rollback, and the next build cycle on the system they must operate.',
       ctas: [
         {
           label: 'Plan agentic engineering training',
@@ -348,7 +348,7 @@ export const landingPages = [
     sectionBody:
       'Start with an existing agent or active build, then turn its traces, failures, and release path into hands-on engineering exercises.',
     sectionTitle:
-      'Teach the team on the system it will own.',
+      'Practice release decisions on the system the team will own.',
   },
   {
     agentLabScenarioId: 'release-evaluation',

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildLeadMailTo,
+  collectFirstTouchLeadAttribution,
   collectLeadAttribution,
   validateLeadIntake,
   type LeadIntakeValues,
@@ -167,6 +168,118 @@ describe('collectLeadAttribution', () => {
     expect(collectLeadAttribution('not a URL', 'also not a URL')).toEqual({
       campaign: {},
       landingPage: 'Unknown',
+      referrer: undefined,
+    })
+  })
+})
+
+describe('collectFirstTouchLeadAttribution', () => {
+  function createStorage(initialValue: string | null = null) {
+    let storedValue = initialValue
+
+    return {
+      getItem: () => storedValue,
+      setItem: (_key: string, value: string) => {
+        storedValue = value
+      },
+    }
+  }
+
+  it('preserves a tagged first touch across later internal routes', () => {
+    const storage = createStorage()
+
+    const firstTouch = collectFirstTouchLeadAttribution(
+      'https://ahzi.tech/?utm_source=linkedin&utm_medium=organic&utm_campaign=decision-maker',
+      'https://www.linkedin.com/feed/',
+      storage,
+    )
+    const laterRoute = collectFirstTouchLeadAttribution(
+      'https://ahzi.tech/business-ai-harness/',
+      'https://ahzi.tech/',
+      storage,
+    )
+
+    expect(laterRoute).toEqual(firstTouch)
+    expect(laterRoute).toEqual({
+      campaign: {
+        utm_campaign: 'decision-maker',
+        utm_medium: 'organic',
+        utm_source: 'linkedin',
+      },
+      landingPage: '/',
+      referrer: 'https://www.linkedin.com',
+    })
+  })
+
+  it('keeps the original direct entry as the first touch', () => {
+    const storage = createStorage()
+
+    collectFirstTouchLeadAttribution(
+      'https://ahzi.tech/contract-intelligence/',
+      '',
+      storage,
+    )
+
+    expect(
+      collectFirstTouchLeadAttribution(
+        'https://ahzi.tech/?utm_source=linkedin',
+        'https://www.linkedin.com/',
+        storage,
+      ),
+    ).toEqual({
+      campaign: {},
+      landingPage: '/contract-intelligence/',
+      referrer: undefined,
+    })
+  })
+
+  it('replaces malformed stored data with sanitized current attribution', () => {
+    const storage = createStorage('{"campaign":"invalid","landingPage":"//attacker.example"}')
+
+    expect(
+      collectFirstTouchLeadAttribution(
+        'https://ahzi.tech/agentic-engineering-training/?utm_source=linkedin',
+        '',
+        storage,
+      ),
+    ).toEqual({
+      campaign: { utm_source: 'linkedin' },
+      landingPage: '/agentic-engineering-training/',
+      referrer: undefined,
+    })
+
+    expect(
+      collectFirstTouchLeadAttribution(
+        'https://ahzi.tech/revenue-operations/',
+        '',
+        storage,
+      ),
+    ).toEqual({
+      campaign: { utm_source: 'linkedin' },
+      landingPage: '/agentic-engineering-training/',
+      referrer: undefined,
+    })
+  })
+
+  it('falls back to current attribution when browser storage is unavailable', () => {
+    const unavailableStorage = {
+      getItem: () => {
+        throw new Error('Storage unavailable')
+      },
+      setItem: () => {
+        throw new Error('Storage unavailable')
+      },
+    }
+
+    expect(
+      collectFirstTouchLeadAttribution(
+        'https://ahzi.tech/salesforce-service/?utm_source=linkedin',
+        '',
+        unavailableStorage,
+      ),
+    ).toEqual({
+      campaign: { utm_source: 'linkedin' },
+      landingPage: '/salesforce-service/',
       referrer: undefined,
     })
   })

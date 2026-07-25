@@ -68,7 +68,7 @@ Past defects this design exists to prevent (all shipped and hit by Sam before be
 ## Contact wiring
 
 - Email: built at submit time from protected parts in `src/lib/contact.ts`. `src/components/use-protected-contact.ts` requires a trusted user event plus a 900ms page-settle before `mailto:` fires; synthetic submissions show a retry notice instead. That guard blocking automation is correct behavior, not a bug.
-- The lead form validates and prepares a local email draft. It sends no network request and loads no analytics or third-party form script.
+- The lead form validates and prepares a local email draft. Sanitized first-touch campaign source stays in the current browser tab across internal navigation and is added to the local email draft only when the visitor prepares it. The form sends no network request and loads no analytics or third-party form script.
 - The readiness diagnostic scores five explicit workflow dimensions in local React state. It can add the derived score, result, and focus items to the local email draft, but it does not include individual answers or send a network request.
 - Live scheduling opens the Ahzi Google Calendar appointment schedule from the single booking URL in `src/content/site-content.ts`.
 - Marketing CTAs route to section anchors, the lead form, or the booking page. Marketing routes are single-sourced in `src/content/site-content.ts`.

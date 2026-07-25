@@ -8,6 +8,8 @@ const maximumCompanyLength = 120
 const minimumWorkflowLength = 20
 const maximumWorkflowLength = 1_500
 const maximumAttributionLength = 160
+const attributionStorageKey = 'ahzi.first-touch-attribution.v1'
+const attributionStorageOrigin = 'https://ahzi.tech'
 
 export const systemOptions = [
   'Salesforce or another CRM',
@@ -58,6 +60,11 @@ export type LeadReadinessContext = Pick<
 export type LeadValidationResult = {
   errors: Partial<Record<LeadIntakeField, string>>
   isSpam: boolean
+}
+
+type LeadAttributionStorage = {
+  getItem: (key: string) => string | null
+  setItem: (key: string, value: string) => void
 }
 
 function cleanText(value: string, maximumLength: number) {
@@ -180,6 +187,58 @@ export function collectLeadAttribution(locationHref: string, referrer: string): 
         ? referrerOrigin
         : undefined,
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function parseStoredAttribution(value: string | null) {
+  if (!value) return undefined
+
+  try {
+    const stored = JSON.parse(value) as unknown
+    if (!isRecord(stored) || !isRecord(stored.campaign)) return undefined
+    if (typeof stored.landingPage !== 'string') return undefined
+
+    const landingPath = cleanSingleLine(stored.landingPage, maximumAttributionLength)
+    if (!landingPath.startsWith('/') || landingPath.startsWith('//')) return undefined
+
+    const landingUrl = new URL(landingPath, attributionStorageOrigin)
+    if (landingUrl.origin !== attributionStorageOrigin) return undefined
+
+    for (const key of campaignKeys) {
+      const value = stored.campaign[key]
+      if (typeof value === 'string') landingUrl.searchParams.set(key, value)
+    }
+
+    const referrer = typeof stored.referrer === 'string' ? stored.referrer : ''
+    return collectLeadAttribution(landingUrl.toString(), referrer)
+  } catch {
+    return undefined
+  }
+}
+
+export function collectFirstTouchLeadAttribution(
+  locationHref: string,
+  referrer: string,
+  storage?: LeadAttributionStorage,
+) {
+  const currentAttribution = collectLeadAttribution(locationHref, referrer)
+  if (!storage) return currentAttribution
+
+  try {
+    const storedAttribution = parseStoredAttribution(
+      storage.getItem(attributionStorageKey),
+    )
+    if (storedAttribution) return storedAttribution
+
+    storage.setItem(attributionStorageKey, JSON.stringify(currentAttribution))
+  } catch {
+    return currentAttribution
+  }
+
+  return currentAttribution
 }
 
 function attributionLines(attribution: LeadAttribution) {

@@ -3,7 +3,7 @@ import type { ChangeEvent, FormEvent } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import {
   buildLeadMailTo,
-  collectLeadAttribution,
+  collectFirstTouchLeadAttribution,
   systemOptions,
   timingOptions,
   validateLeadIntake,
@@ -246,10 +246,21 @@ function Honeypot({ updateValue, value }: { updateValue: UpdateValue; value: str
 
 function initialAttribution() {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
-    return collectLeadAttribution('https://ahzi.tech/', '')
+    return collectFirstTouchLeadAttribution('https://ahzi.tech/', '')
   }
 
-  return collectLeadAttribution(window.location.href, document.referrer)
+  let storage: Storage | undefined
+  try {
+    storage = window.sessionStorage
+  } catch {
+    storage = undefined
+  }
+
+  return collectFirstTouchLeadAttribution(
+    window.location.href,
+    document.referrer,
+    storage,
+  )
 }
 
 function useLeadIntakeController(
@@ -373,8 +384,9 @@ function PrivacyNote() {
   return (
     <p className="mt-5 flex items-start gap-2 text-xs leading-5 text-[var(--foreground-subtle)]">
       <ShieldCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-      Your details stay in an email draft on your device until you send it. This site loads no
-      third-party form or analytics scripts.
+      Your details stay in an email draft on your device until you send it. Sanitized campaign
+      source stays in this browser tab and is added to that draft, with no third-party form or
+      analytics scripts.
     </p>
   )
 }

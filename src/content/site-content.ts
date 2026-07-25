@@ -226,7 +226,7 @@ const offerings = [
       'Evaluation cases, deployment checks, operating runbook, and rollback path',
     ],
     forWho:
-      'Leaders implementing a production agent across Salesforce or another cross-stack system boundary.',
+      'Leaders implementing a production AI transformation or custom system across Salesforce and the surrounding stack.',
     id: 'offering-production-agent',
     label: 'Build',
     nextDecision:
@@ -234,12 +234,12 @@ const offerings = [
     problem:
       'The AI initiative spans product code, records, APIs, data, and cloud infrastructure, but no one owns the complete operating path.',
     summary:
-      'Connect one owned workflow across Salesforce, applications, data, APIs, and cloud systems.',
+      'Implement one production agent or custom system with the controls and evidence required for release.',
     systems:
       'Salesforce or another CRM, product code, APIs, data services, cloud infrastructure, approved knowledge, and workflow queues.',
     title: 'Production AI Engineering',
     work:
-      'Ahzi engineers the trigger, context assembly, tools, permissions, human gate, write path, trace, evaluation, deployment, and rollback as one inspectable system.',
+      'Ahzi owns the end-to-end implementation across custom software, context assembly, tools, permissions, action paths, evaluation, deployment, and rollback.',
   },
   {
     controls:
@@ -290,7 +290,7 @@ const offerings = [
     problem:
       'Business rules, examples, and operating context are scattered across prompts, documents, and individual knowledge, while behavior remains hard to reproduce.',
     summary:
-      'Build a personalized business brain with an explicit business ontology, controlled memory, and a custom harness your team can evaluate, deploy, and extend.',
+      'Turn business knowledge and operating rules into a versioned AI system with controlled memory that your team can evaluate, deploy, and extend.',
     systems:
       'Approved domain corpus, business ontology, retrieval and memory stores, base model or owned checkpoint runtime, tools, evaluation data, and deployment controls.',
     title: 'Business-Specific AI Harness',
@@ -710,19 +710,19 @@ export const siteContent = {
   },
   offerings: {
     heading: {
-      badge: 'What Ahzi delivers',
+      badge: 'Core offerings',
       body:
-        'Ahzi brings senior AI engineering across production agents, Salesforce and cross-stack integrations, custom harnesses, business-specific model systems, and the training and release controls needed to own them.',
-      title: 'Choose the engagement that matches the operating gap.',
+        'Senior AI engineering for production agents and custom development, grounded in two decades of Salesforce and cross-stack delivery. Ahzi builds custom harnesses and business-specific model systems, then trains your team to evaluate, release, and extend them.',
+      title: 'AI transformation from system design through team ownership.',
     },
     items: offerings,
   },
   platforms: {
     body:
-      'Model, cloud, CRM, and open-model choices connect through versioned interfaces inside the same owned harness.',
+      'Examples of model, CRM, cloud, and open-model systems that connect through versioned interfaces inside a customer-owned harness.',
     disclaimer:
-      'Platform names show integration targets and architecture options, not formal partnerships or equal delivery depth.',
-    heading: 'AI platform ecosystem',
+      'Names and logos identify integration targets, not sponsorship, certification, reseller status, or formal partnerships. Scope and implementation depth depend on project requirements.',
+    heading: 'Platform integration options',
     items: platforms,
   },
   agentCatalog: {
