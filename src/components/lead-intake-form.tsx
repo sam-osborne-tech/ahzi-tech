@@ -14,6 +14,7 @@ import {
 import { foregroundHoverClass } from '../lib/style-classes'
 
 type LeadIntakeFormProps = {
+  blockedNotice?: string
   formTitle: string
   onPrepareDraft: (mailTo: string) => boolean
   readinessResult?: LeadReadinessContext | null
@@ -230,7 +231,7 @@ function WorkflowFields({
 
 function Honeypot({ updateValue, value }: { updateValue: UpdateValue; value: string }) {
   return (
-    <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+    <div aria-hidden="true" hidden>
       <label htmlFor="lead-website">Website</label>
       <input
         autoComplete="off"
@@ -339,12 +340,15 @@ function ReadinessContextNote({
   )
 }
 
-function statusMessage(submissionState: SubmissionState) {
+function statusMessage(
+  submissionState: SubmissionState,
+  blockedNotice?: string,
+) {
   if (submissionState === 'invalid') {
     return 'Review the highlighted fields, then prepare the request again.'
   }
   if (submissionState === 'blocked') {
-    return 'The email draft did not open. Use the form controls, then try again.'
+    return blockedNotice || 'The email draft did not open. Use the form controls, then try again.'
   }
   if (submissionState === 'prepared') {
     return 'Your email draft is ready. Send it to complete the workflow review request.'
@@ -353,13 +357,15 @@ function statusMessage(submissionState: SubmissionState) {
 }
 
 function SubmissionFeedback({
+  blockedNotice,
   preparedMailTo,
   submissionState,
 }: {
+  blockedNotice?: string
   preparedMailTo: string
   submissionState: SubmissionState
 }) {
-  const message = statusMessage(submissionState)
+  const message = statusMessage(submissionState, blockedNotice)
   if (!message) return null
 
   return (
@@ -392,6 +398,7 @@ function PrivacyNote() {
 }
 
 export function LeadIntakeForm({
+  blockedNotice,
   formTitle,
   onPrepareDraft,
   readinessResult,
@@ -442,6 +449,7 @@ export function LeadIntakeForm({
       </button>
 
       <SubmissionFeedback
+        blockedNotice={blockedNotice}
         preparedMailTo={preparedMailTo}
         submissionState={submissionState}
       />

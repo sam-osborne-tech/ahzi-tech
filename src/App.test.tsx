@@ -80,12 +80,11 @@ describe('focused route integration', () => {
 
   it.each(landingPages)(
     'forwards every configured default on $path',
-    ({ agentLabScenarioId, booking, carouselDefaults, hero, path }) => {
+    ({ booking, hero, offeringId, path }) => {
       window.history.replaceState(null, '', path)
       render(<App />)
 
-      const scenario = itemForId(siteContent.agentLab.scenarios, agentLabScenarioId)
-      const offering = itemForId(siteContent.offerings.items, carouselDefaults.offeringId)
+      const offering = itemForId(siteContent.offerings.items, offeringId)
       const offeringCta = {
         label: booking.ctaLabel.replace(/^Book /, 'Continue to '),
         target: '#schedule',
@@ -97,7 +96,6 @@ describe('focused route integration', () => {
         'href',
         siteContent.booking.bookingUrl,
       )
-      expect(selectedTabText('Agent scenarios')).toContain(scenario.label)
       expect(selectedTabText('Choose a ahzi offerings slide')).toContain(offering.title)
       expect(screen.getByRole('link', { name: offeringCta.label })).toHaveAttribute(
         'href',
@@ -105,6 +103,9 @@ describe('focused route integration', () => {
       )
       expect(
         screen.queryByRole('heading', { name: siteContent.agentCatalog.heading.title }),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('heading', { name: siteContent.agentLab.heading.title }),
       ).not.toBeInTheDocument()
       expect(
         screen.queryByRole('heading', { name: siteContent.useCases.heading.title }),
@@ -160,12 +161,28 @@ describe('focused route integration', () => {
 
     const navigation = screen.getByRole('navigation', { name: 'Primary' })
     expect(
-      within(navigation).queryByRole('link', { name: 'Workflow paths' }),
+      within(navigation).queryByRole('link', { name: 'Agents' }),
+    ).not.toBeInTheDocument()
+    expect(
+      within(navigation).queryByRole('link', { name: 'Agent Lab' }),
     ).not.toBeInTheDocument()
     expect(
       within(navigation).getByRole('link', { name: 'Offerings' }),
     ).toHaveAttribute('href', '#offerings')
   })
+
+  it.each(['/', '/business-ai-harness/'])(
+    'exposes complete page landmarks and a working skip link on %s',
+    (pathname) => {
+      render(<App pathname={pathname} />)
+
+      expect(screen.getByRole('banner')).toBeInTheDocument()
+      expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content')
+      expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Skip to main content' }))
+        .toHaveAttribute('href', '#main-content')
+    },
+  )
 
   it('carries a completed readiness result into the prepared lead draft and clears it on reset', async () => {
     let currentTime = 0

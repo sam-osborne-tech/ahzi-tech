@@ -17,10 +17,12 @@ export function useProtectedContact() {
 
     window.addEventListener('pointerdown', markHumanInteraction, { passive: true })
     window.addEventListener('keydown', markHumanInteraction)
+    window.addEventListener('click', markHumanInteraction)
 
     return () => {
       window.removeEventListener('pointerdown', markHumanInteraction)
       window.removeEventListener('keydown', markHumanInteraction)
+      window.removeEventListener('click', markHumanInteraction)
     }
   }, [])
 

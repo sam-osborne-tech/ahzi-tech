@@ -44,10 +44,33 @@ type SectionShellProps = {
   surface?: keyof typeof sectionSurfaceClasses
 }
 
-export function SectionPhoto({ height, src, width }: SitePhoto) {
+export function SectionPhoto({
+  height,
+  priority = false,
+  sizes,
+  src,
+  variants,
+  width,
+}: SitePhoto & { priority?: boolean }) {
+  const srcSet = variants
+    ? [...variants, { src, width }]
+      .map((source) => `${source.src} ${source.width}w`)
+      .join(', ')
+    : undefined
+
   return (
     <figure aria-hidden="true" className="section-photo">
-      <img alt="" decoding="async" height={height} loading="lazy" src={src} width={width} />
+      <img
+        alt=""
+        decoding="async"
+        fetchPriority={priority ? 'high' : undefined}
+        height={height}
+        loading={priority ? 'eager' : 'lazy'}
+        sizes={srcSet ? sizes : undefined}
+        src={src}
+        srcSet={srcSet}
+        width={width}
+      />
     </figure>
   )
 }
@@ -98,7 +121,13 @@ export function SectionHeading({
   const bodyColor = tone === 'ink' ? 'text-[var(--ink-muted)]' : 'text-[var(--foreground-muted)]'
 
   return (
-    <div className={cn(centered && 'mx-auto max-w-4xl text-center', className)}>
+    <div
+      className={cn(
+        'section-heading',
+        centered && 'mx-auto max-w-4xl text-center',
+        className,
+      )}
+    >
       <Badge className={tone === 'ink' ? 'bg-[var(--proof-wash)] text-[var(--proof-strong)]' : undefined}>
         <Icon aria-hidden="true" className="h-4 w-4" />
         {badge}
@@ -202,7 +231,7 @@ export function CtaBlock({ actions, align = 'left', className }: CtaBlockProps) 
   return (
     <div
       className={cn(
-        'flex flex-col gap-3 sm:flex-row',
+        'content-actions flex flex-col gap-3 sm:flex-row',
         align === 'center' && 'justify-center',
         className,
       )}

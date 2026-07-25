@@ -1,19 +1,14 @@
 import type { HeroContent } from './site-content'
 
 export type LandingContent = {
-  agentLabScenarioId?: string
   booking: {
     ctaLabel: string
     title: string
   }
   buyerQuestions: readonly string[]
-  carouselDefaults: {
-    agentId?: string
-    offeringId?: string
-    useCaseId?: string
-  }
   hero: HeroContent
   id: string
+  offeringId: string
   outcome: string
   path: string
   proof: readonly string[]
@@ -28,7 +23,6 @@ const sharedCtas = [
 
 export const landingPages = [
   {
-    agentLabScenarioId: 'service-triage',
     booking: {
       ctaLabel: 'Book the workflow rescue review',
       title: 'Put the spreadsheet-bound handoff on the calendar.',
@@ -38,11 +32,6 @@ export const landingPages = [
       'Which system or source is authoritative when values conflict?',
       'Where must a person approve, resolve an exception, or stop the workflow?',
     ],
-    carouselDefaults: {
-      agentId: undefined,
-      offeringId: 'offering-workflow-selection',
-      useCaseId: undefined,
-    },
     hero: {
       badge: 'Workflow rescue',
       body:
@@ -57,6 +46,7 @@ export const landingPages = [
       title: 'Replace one spreadsheet-bound handoff with a governed agent workflow.',
     },
     id: 'workflow-rescue',
+    offeringId: 'offering-workflow-selection',
     outcome:
       'One high-friction handoff removed without hiding ownership, exceptions, or the source of truth.',
     path: '/workflow-rescue/',
@@ -71,7 +61,6 @@ export const landingPages = [
     sectionTitle: 'Rescue the handoff before replacing the whole process.',
   },
   {
-    agentLabScenarioId: 'service-triage',
     booking: {
       ctaLabel: 'Book the Salesforce service review',
       title: 'Put one Salesforce service workflow on the calendar.',
@@ -81,11 +70,6 @@ export const landingPages = [
       'Which records and policies are authoritative?',
       'Which field, queue, or customer action requires approval?',
     ],
-    carouselDefaults: {
-      agentId: 'crm-service-triage',
-      offeringId: 'offering-production-agent',
-      useCaseId: 'use-case-service-triage',
-    },
     hero: {
       badge: 'Salesforce service operations',
       body:
@@ -100,6 +84,7 @@ export const landingPages = [
       title: 'Turn Salesforce case triage into an owned, auditable agent workflow.',
     },
     id: 'salesforce-service',
+    offeringId: 'offering-production-agent',
     outcome:
       'Complete service context, an owned route, and governed record changes with before and after evidence.',
     path: '/salesforce-service/',
@@ -114,7 +99,6 @@ export const landingPages = [
     sectionTitle: 'Define the case boundary before adding autonomy.',
   },
   {
-    agentLabScenarioId: 'field-service-dispatch',
     booking: {
       ctaLabel: 'Book the field service review',
       title: 'Put one field service handoff on the calendar.',
@@ -124,11 +108,6 @@ export const landingPages = [
       'Which system is authoritative for the customer, site, asset, schedule, and required part?',
       'Who approves dispatch changes, customer commitments, and exception handling?',
     ],
-    carouselDefaults: {
-      agentId: 'field-service-dispatch',
-      offeringId: 'offering-production-agent',
-      useCaseId: 'use-case-field-service',
-    },
     hero: {
       badge: 'Field service operations',
       body:
@@ -143,6 +122,7 @@ export const landingPages = [
       title: 'Turn field service coordination into an owned, auditable workflow.',
     },
     id: 'field-service-operations',
+    offeringId: 'offering-production-agent',
     outcome:
       'Dispatch-ready work orders, explicit exceptions, and approved updates across service systems.',
     path: '/field-service-operations/',
@@ -157,7 +137,6 @@ export const landingPages = [
     sectionTitle: 'Connect the service systems without hiding the dispatch decision.',
   },
   {
-    agentLabScenarioId: 'contract-extraction',
     booking: {
       ctaLabel: 'Book the contract intelligence review',
       title: 'Put one contract data workflow on the calendar.',
@@ -167,11 +146,6 @@ export const landingPages = [
       'What source evidence must accompany every value?',
       'Who adjudicates missing, conflicting, or low-confidence records?',
     ],
-    carouselDefaults: {
-      agentId: 'contract-intelligence',
-      offeringId: 'offering-document-intelligence',
-      useCaseId: 'use-case-contract-data',
-    },
     hero: {
       badge: 'Contract intelligence',
       body:
@@ -186,6 +160,7 @@ export const landingPages = [
       title: 'Extract contract data your operators can trace back to the page.',
     },
     id: 'contract-intelligence',
+    offeringId: 'offering-document-intelligence',
     outcome:
       'Source-linked contract records with every material conflict routed to a named reviewer.',
     path: '/contract-intelligence/',
@@ -200,7 +175,6 @@ export const landingPages = [
     sectionTitle: 'Build the review queue into the data pipeline.',
   },
   {
-    agentLabScenarioId: 'account-preparation',
     booking: {
       ctaLabel: 'Book the revenue operations review',
       title: 'Put one revenue operations handoff on the calendar.',
@@ -210,11 +184,6 @@ export const landingPages = [
       'Which CRM, contract, billing, support, or planning record is authoritative when values conflict?',
       'Who approves ownership, forecast, pricing, and customer-facing changes?',
     ],
-    carouselDefaults: {
-      agentId: 'revenue-account-prep',
-      offeringId: 'offering-production-agent',
-      useCaseId: 'use-case-revenue-operations',
-    },
     hero: {
       badge: 'Revenue operations',
       body:
@@ -229,6 +198,7 @@ export const landingPages = [
       title: 'Turn revenue operations handoffs into a governed decision workflow.',
     },
     id: 'revenue-operations',
+    offeringId: 'offering-production-agent',
     outcome:
       'A source-linked revenue decision with an explicit owner, accepted updates, and unresolved conflicts held for review.',
     path: '/revenue-operations/',
@@ -243,7 +213,6 @@ export const landingPages = [
     sectionTitle: 'Make the revenue decision traceable before automating the update.',
   },
   {
-    agentLabScenarioId: 'business-harness',
     booking: {
       ctaLabel: 'Book the business AI harness review',
       title: 'Put one business-specific AI system on the calendar.',
@@ -253,11 +222,6 @@ export const landingPages = [
       'Which approved sources and controlled memory should shape its responses and actions?',
       'Which model artifacts must remain portable, and what evidence should govern release?',
     ],
-    carouselDefaults: {
-      agentId: 'knowledge-operations-copilot',
-      offeringId: 'offering-embedded-copilot',
-      useCaseId: 'use-case-embedded-copilot',
-    },
     hero: {
       badge: 'Business AI harness',
       body:
@@ -282,6 +246,7 @@ export const landingPages = [
         'Build a business-specific AI system your team can evaluate, deploy, and extend.',
     },
     id: 'business-ai-harness',
+    offeringId: 'offering-embedded-copilot',
     outcome:
       'A scoped harness with explicit business structure, controlled memory, representative evaluations, and portable artifacts where ownership is permitted.',
     path: '/business-ai-harness/',
@@ -297,7 +262,6 @@ export const landingPages = [
       'Turn scattered operating context into an owned AI system.',
   },
   {
-    agentLabScenarioId: 'release-evaluation',
     booking: {
       ctaLabel: 'Book the agentic engineering training review',
       title: 'Put your team’s next agent build on the calendar.',
@@ -307,11 +271,6 @@ export const landingPages = [
       'Which traces, failure classes, or release decisions are hardest to operate today?',
       'Who will own evaluation thresholds, incidents, rollback, and the next build cycle?',
     ],
-    carouselDefaults: {
-      agentId: 'agent-release-watchdog',
-      offeringId: 'offering-agent-operations',
-      useCaseId: 'use-case-agent-release',
-    },
     hero: {
       badge: 'Agentic engineering training',
       body:
@@ -336,6 +295,7 @@ export const landingPages = [
         'Train your team to build, evaluate, and operate agentic systems.',
     },
     id: 'agentic-engineering-training',
+    offeringId: 'offering-agent-operations',
     outcome:
       'A hands-on workshop and owned operating materials built around the team’s agent, evaluation cases, release gate, and next engineering cycle.',
     path: '/agentic-engineering-training/',
@@ -351,7 +311,6 @@ export const landingPages = [
       'Practice release decisions on the system the team will own.',
   },
   {
-    agentLabScenarioId: 'release-evaluation',
     booking: {
       ctaLabel: 'Book the agent evaluation review',
       title: 'Put one agent release decision on the calendar.',
@@ -361,11 +320,6 @@ export const landingPages = [
       'Which intermediate decisions and tool calls need scoring?',
       'Who owns thresholds, exceptions, rollback, and the next release?',
     ],
-    carouselDefaults: {
-      agentId: 'agent-release-watchdog',
-      offeringId: 'offering-agent-operations',
-      useCaseId: 'use-case-agent-release',
-    },
     hero: {
       badge: 'Agent evaluation and operations',
       body:
@@ -380,6 +334,7 @@ export const landingPages = [
       title: 'Know why an agent release is safer, not just whether the demo passed.',
     },
     id: 'agent-evaluation',
+    offeringId: 'offering-agent-operations',
     outcome:
       'A release decision backed by versioned cases, step-level traces, regression evidence, and rollback triggers.',
     path: '/agent-evaluation/',

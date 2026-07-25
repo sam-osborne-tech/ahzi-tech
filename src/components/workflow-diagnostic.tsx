@@ -1,5 +1,4 @@
 import { ArrowUpRight, RotateCcw } from 'lucide-react'
-import { motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import {
   assessWorkflowReadiness,
@@ -9,7 +8,6 @@ import {
   type ReadinessResult,
 } from '../lib/workflow-readiness'
 import { cn } from '../lib/utils'
-import { useHydratedReducedMotion } from '../lib/use-hydrated-reduced-motion'
 import { ProofList } from './marketing-components'
 import { Button } from './ui/button'
 
@@ -70,7 +68,6 @@ export function WorkflowDiagnostic({
   onResult?: (result: ReadinessResult | null) => void
 }) {
   const [answers, setAnswers] = useState<ReadinessAnswers>({})
-  const reducedMotion = useHydratedReducedMotion()
   const result = useMemo(() => assessWorkflowReadiness(answers), [answers])
   const answeredCount = readinessQuestions.filter(
     ({ id }) => answers[id] !== undefined,
@@ -122,11 +119,9 @@ export function WorkflowDiagnostic({
         aria-live="polite"
         className="photo-card surface-frame p-6 lg:sticky lg:top-24"
       >
-        <motion.div
-          animate={{ opacity: 1, y: 0 }}
-          initial={reducedMotion ? false : { opacity: 0.62, y: 6 }}
+        <div
+          className="status-enter"
           key={result ? `result-${result.score}` : `pending-${answeredCount}`}
-          transition={{ duration: reducedMotion ? 0 : 0.2, ease: 'easeOut' }}
         >
           {result ? (
             <>
@@ -176,7 +171,7 @@ export function WorkflowDiagnostic({
               />
             </>
           )}
-        </motion.div>
+        </div>
       </aside>
     </div>
   )

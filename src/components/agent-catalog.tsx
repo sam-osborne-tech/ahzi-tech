@@ -1,5 +1,4 @@
 import { Bot } from 'lucide-react'
-import { motion } from 'motion/react'
 import { useState } from 'react'
 import {
   siteContent,
@@ -7,7 +6,6 @@ import {
 } from '../content/site-content'
 import { sectionPhotos } from '../lib/site-assets'
 import { cn } from '../lib/utils'
-import { useHydratedReducedMotion } from '../lib/use-hydrated-reduced-motion'
 import {
   filterAgentPatterns,
   type AgentFilter,
@@ -60,7 +58,6 @@ function AgentPanel({ agent }: { agent: AgentPatternContent }) {
 
 export function AgentCatalog({ initialAgentId }: { initialAgentId?: string }) {
   const [filter, setFilter] = useState<AgentFilter>('All')
-  const reducedMotion = useHydratedReducedMotion()
   const visiblePatterns = filterAgentPatterns(siteContent.agentCatalog.items, filter)
   const selectFilter = (option: AgentFilter) => {
     setFilter(option)
@@ -98,12 +95,9 @@ export function AgentCatalog({ initialAgentId }: { initialAgentId?: string }) {
         <p aria-live="polite" className="sr-only">
           Showing {filter === 'All' ? 'all business functions' : filter} agents.
         </p>
-        <motion.div
-          animate={{ opacity: 1, y: 0 }}
-          className="catalog-results"
-          initial={reducedMotion ? false : { opacity: 0.68, y: 6 }}
+        <div
+          className="catalog-results status-enter"
           key={filter}
-          transition={{ duration: reducedMotion ? 0 : 0.2, ease: 'easeOut' }}
         >
           <ContentCarousel
             ariaLabel="Agent catalog"
@@ -116,7 +110,7 @@ export function AgentCatalog({ initialAgentId }: { initialAgentId?: string }) {
             renderPanel={(agent) => <AgentPanel agent={agent} />}
             renderSummary={(agent) => <AgentSummary {...agent} />}
           />
-        </motion.div>
+        </div>
       </div>
     </SectionShell>
   )

@@ -35,8 +35,12 @@ class IntersectionObserverMock {
   takeRecords = vi.fn(() => [])
   unobserve = vi.fn()
 
-  constructor(callback: ObserverCallback) {
+  constructor(callback: ObserverCallback, options: IntersectionObserverInit = {}) {
     this.callback = callback
+    this.rootMargin = options.rootMargin ?? '0px'
+    this.thresholds = Array.isArray(options.threshold)
+      ? options.threshold
+      : [options.threshold ?? 0]
     IntersectionObserverMock.instances.push(this)
   }
 
@@ -50,8 +54,19 @@ function RevealFixture() {
 
   return (
     <div className="arcade-shell">
-      <section className="arcade-hero">Hero</section>
-      <section data-testid="revealed-section">Content</section>
+      <main>
+        <section className="arcade-hero">Hero</section>
+        <section>
+          <div className="photo-card" data-testid="revealed-surface">
+            <div className="section-heading" data-testid="revealed-card">
+              Content
+              <button className="control-surface" type="button">
+                Focus card control
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
   )
 }
@@ -99,38 +114,30 @@ describe('navigation effects', () => {
     expect(IntersectionObserverMock.instances).toHaveLength(0)
   })
 
-  it('applies direction-aware reveal states and removes them on cleanup', () => {
+  it('reveals each card once and keeps it visible through reverse scrolling', () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
-      bottom: 400,
+      bottom: 1500,
       height: 300,
       left: 0,
       right: 100,
       toJSON: () => ({}),
-      top: 100,
+      top: 1200,
       width: 100,
       x: 0,
-      y: 100,
+      y: 1200,
     })
 
     const { unmount } = render(<RevealFixture />)
-    const section = screen.getByTestId('revealed-section')
+    const card = screen.getByTestId('revealed-card')
 
-    expect(IntersectionObserverMock.instances).toHaveLength(2)
-    expect(section).toHaveClass('reveal-pending', 'reveal-in')
-    expect(section).toHaveAttribute('data-reveal-from', 'bottom')
-
-    act(() => {
-      IntersectionObserverMock.instances[1].emit([
-        {
-          boundingClientRect: makeRect(-400),
-          isIntersecting: false,
-          rootBounds: makeRect(0),
-          target: section,
-        },
-      ])
-    })
-    expect(section).not.toHaveClass('reveal-in')
-    expect(section).toHaveAttribute('data-reveal-from', 'top')
+    expect(IntersectionObserverMock.instances).toHaveLength(1)
+    expect(IntersectionObserverMock.instances[0].rootMargin).toBe(
+      '18% 0px 18% 0px',
+    )
+    expect(IntersectionObserverMock.instances[0].thresholds).toEqual([0])
+    expect(card).toHaveClass('reveal-pending')
+    expect(card).not.toHaveClass('reveal-in')
+    expect(card).toHaveAttribute('data-reveal-from', 'bottom')
 
     act(() => {
       IntersectionObserverMock.instances[0].emit([
@@ -138,16 +145,79 @@ describe('navigation effects', () => {
           boundingClientRect: makeRect(120),
           isIntersecting: true,
           rootBounds: makeRect(0),
-          target: section,
+          target: card,
         },
       ])
     })
-    expect(section).toHaveClass('reveal-in')
-    expect(section).toHaveAttribute('data-reveal-from', 'bottom')
+    expect(card).toHaveClass('reveal-in')
+    expect(IntersectionObserverMock.instances[0].unobserve).toHaveBeenCalledWith(card)
+
+    act(() => {
+      IntersectionObserverMock.instances[0].emit([
+        {
+          boundingClientRect: makeRect(-400),
+          isIntersecting: false,
+          rootBounds: makeRect(0),
+          target: card,
+        },
+      ])
+    })
+    expect(card).toHaveClass('reveal-in')
 
     unmount()
-    expect(section).not.toHaveClass('reveal-pending', 'reveal-in')
-    expect(section).not.toHaveAttribute('data-reveal-from')
+    expect(card).not.toHaveClass('reveal-pending', 'reveal-in')
+    expect(card).not.toHaveAttribute('data-reveal-from')
+    expect(card.style.getPropertyValue('--reveal-delay')).toBe('')
+  })
+
+  it('leaves every card fully visible when reduced motion is requested', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: true })),
+    )
+
+    render(<RevealFixture />)
+    const card = screen.getByTestId('revealed-card')
+
+    expect(IntersectionObserverMock.instances).toHaveLength(0)
+    expect(card).not.toHaveClass('reveal-pending', 'reveal-in')
+  })
+
+  it('reveals a pending card before keyboard focus can become invisible', () => {
+    const releaseFrames: FrameRequestCallback[] = []
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      releaseFrames.push(callback)
+      return releaseFrames.length
+    })
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+      makeRect(1200, 300),
+    )
+    render(<RevealFixture />)
+    const card = screen.getByTestId('revealed-card')
+    const surface = screen.getByTestId('revealed-surface')
+    const control = screen.getByRole('button', { name: 'Focus card control' })
+
+    control.focus()
+
+    expect(card).toHaveClass('reveal-in')
+    expect(card).not.toHaveClass('reveal-pending')
+    expect(surface).toHaveClass('reveal-in')
+    expect(surface).not.toHaveClass('reveal-pending')
+    expect(control).toHaveClass('reveal-in')
+    expect(control).not.toHaveClass('reveal-pending')
+    for (const target of [card, surface, control]) {
+      expect(target).toHaveClass('reveal-focus-visible')
+      expect(IntersectionObserverMock.instances[0].unobserve)
+        .toHaveBeenCalledWith(target)
+    }
+
+    act(() => {
+      for (const callback of releaseFrames) callback(0)
+    })
+    for (const target of [card, surface, control]) {
+      expect(target).not.toHaveClass('reveal-focus-visible')
+    }
   })
 
   it('keeps deep links clear of the fixed header after layout settles', async () => {

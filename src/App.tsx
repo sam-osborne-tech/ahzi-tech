@@ -6,13 +6,11 @@ import {
   AhziWordmark,
   BookingSection,
   ConversionSection,
-  EngagementSection,
   HeroSection,
   LandingFocusSection,
   OfferingsSection,
   ProofSection,
   ReadinessSection,
-  UseCasesSection,
 } from './components/site-sections'
 import { useProtectedContact } from './components/use-protected-contact'
 import { useSectionReveals } from './components/use-section-reveals'
@@ -24,10 +22,11 @@ import { footerLinkClass, foregroundHoverClass } from './lib/style-classes'
 import type { ReadinessResult } from './lib/workflow-readiness'
 
 function SiteHeader({ focused = false }: { focused?: boolean }) {
+  const focusedHiddenTargets = new Set(['#agent-catalog', '#agent-lab'])
   const headerLinks = siteContent.nav.filter(
     ({ target }) =>
       target !== '#schedule' &&
-      (!focused || target !== '#use-cases'),
+      (!focused || !focusedHiddenTargets.has(target)),
   )
 
   return (
@@ -102,35 +101,35 @@ function App({ pathname }: AppProps = {}) {
   useStableHashNavigation()
 
   return (
-    <main className="arcade-shell min-h-screen overflow-x-clip bg-[var(--background)] text-[var(--foreground)]">
-      <a className="skip-link" href="#top">Skip to main content</a>
+    <div className="arcade-shell min-h-screen overflow-x-clip bg-[var(--background)] text-[var(--foreground)]">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <SiteHeader focused={Boolean(landing)} />
-      <HeroSection hero={landing?.hero} />
-      {landing ? <LandingFocusSection landing={landing} /> : null}
-      <ProofSection />
-      <AgentLab initialScenarioId={landing?.agentLabScenarioId} />
-      <OfferingsSection
-        activeBookingLabel={landing?.booking.ctaLabel}
-        activeOfferingId={landing?.carouselDefaults.offeringId}
-        initialItemId={landing?.carouselDefaults.offeringId}
-      />
-      {landing ? null : (
-        <>
-          <AgentCatalog />
-          <UseCasesSection />
-          <EngagementSection />
-        </>
-      )}
-      <ReadinessSection onResult={setReadinessResult} />
-      <BookingSection landing={landing} />
-      <ConversionSection
-        contactNotice={contactNotice}
-        onPrepareDraft={prepareLeadDraft}
-        readinessResult={readinessResult}
-      />
+      <main className="focus:outline-none" id="main-content" tabIndex={-1}>
+        <HeroSection hero={landing?.hero} />
+        {landing ? <LandingFocusSection landing={landing} /> : null}
+        <OfferingsSection
+          activeBookingLabel={landing?.booking.ctaLabel}
+          activeOfferingId={landing?.offeringId}
+          initialItemId={landing?.offeringId}
+        />
+        {landing ? null : (
+          <>
+            <AgentCatalog />
+            <AgentLab />
+          </>
+        )}
+        <ProofSection />
+        <ReadinessSection onResult={setReadinessResult} />
+        <BookingSection landing={landing} />
+        <ConversionSection
+          contactNotice={contactNotice}
+          onPrepareDraft={prepareLeadDraft}
+          readinessResult={readinessResult}
+        />
+      </main>
       <SiteFooter />
       <ScrollProgress />
-    </main>
+    </div>
   )
 }
 

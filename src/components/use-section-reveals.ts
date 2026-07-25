@@ -1,83 +1,161 @@
 import { useEffect } from 'react'
 
-const revealSectionSelector = '.arcade-shell > section:not(.arcade-hero)'
+const revealTargetSelector = [
+  '.arcade-shell > main > section:not(.arcade-hero) .section-heading',
+  '.arcade-shell > main > section:not(.arcade-hero) .photo-card:not(.content-carousel__slide)',
+  '.arcade-shell > main > section:not(.arcade-hero) .detail-surface',
+  '.arcade-shell > main > section:not(.arcade-hero) .quiet-panel',
+  '.arcade-shell > main > section:not(.arcade-hero) .platform-chip',
+  '.arcade-shell > main > section:not(.arcade-hero) .control-surface',
+  '.arcade-shell > main > section:not(.arcade-hero) .content-carousel__controls',
+  '.arcade-shell > main > section:not(.arcade-hero) .content-actions',
+  '.arcade-shell > main > section:not(.arcade-hero) .inset-photo',
+  '.arcade-shell > main > section:not(.arcade-hero) .evidence-chain > li',
+].join(', ')
+
 const revealPendingClass = 'reveal-pending'
 const revealInClass = 'reveal-in'
+const revealFocusVisibleClass = 'reveal-focus-visible'
 const revealFromAttr = 'revealFrom'
+const revealRootMargin = '18% 0px 18% 0px'
+const revealThreshold = 0
 
-// The reveal boundary is pulled 15% in from both viewport edges so a section
-// re-entering from EITHER direction only animates once it is meaningfully
-// visible. The un-reveal boundary is the viewport EXPANDED by 15% on both
-// sides, so a section is only reset once it is fully offscreen plus margin;
-// a reset can never happen while any part of a section is visible, which is
-// what previously piled mid-transition content into neighboring sections.
-const enterRootMargin = '-15% 0px -15% 0px'
-const exitRootMargin = '15% 0px 15% 0px'
-
-function crossedEdge(entry: IntersectionObserverEntry) {
-  return entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0) ? 'top' : 'bottom'
+function revealDirection(rect: DOMRect | DOMRectReadOnly) {
+  return rect.top < 0 ? 'top' : 'bottom'
 }
 
-// Content is visible by default; the pending (hidden) state is only applied
-// here, right before observing, so no browser or no-JS visitor can ever be
-// stuck with hidden or blurred sections. Direction-aware: entering from
-// below animates up, re-entering from above animates down.
+function matchingTargets(node: Node) {
+  if (!(node instanceof Element)) return []
+
+  const targets: HTMLElement[] = []
+  if (node.matches(revealTargetSelector)) {
+    targets.push(node as HTMLElement)
+  }
+  targets.push(
+    ...node.querySelectorAll<HTMLElement>(revealTargetSelector),
+  )
+  return targets
+}
+
+// Content remains visible when JavaScript or IntersectionObserver is
+// unavailable. With motion enabled, each meaningful content surface receives
+// one complete reveal as it enters from either scroll direction, then stays
+// visible for Page Up, Page Down, keyboard focus, and reverse scrolling.
 export function useSectionReveals() {
   useEffect(() => {
-    if (!('IntersectionObserver' in window)) return
-
-    const sections = document.querySelectorAll<HTMLElement>(revealSectionSelector)
-
-    const enterObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const target = entry.target as HTMLElement
-
-            target.dataset[revealFromAttr] = crossedEdge(entry)
-            target.classList.add(revealInClass)
-          }
-        }
-      },
-      { rootMargin: enterRootMargin, threshold: 0 },
-    )
-
-    const exitObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) {
-            const target = entry.target as HTMLElement
-
-            target.dataset[revealFromAttr] = crossedEdge(entry)
-            target.classList.remove(revealInClass)
-          }
-        }
-      },
-      { rootMargin: exitRootMargin, threshold: 0 },
-    )
-
-    for (const section of sections) {
-      const rect = section.getBoundingClientRect()
-      const alreadyVisible = rect.top < window.innerHeight * 0.85 && rect.bottom > 0
-
-      section.dataset[revealFromAttr] = rect.top < 0 ? 'top' : 'bottom'
-      section.classList.add(revealPendingClass)
-
-      if (alreadyVisible) {
-        section.classList.add(revealInClass)
-      }
-
-      enterObserver.observe(section)
-      exitObserver.observe(section)
+    if (
+      !('IntersectionObserver' in window) ||
+      (
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      )
+    ) {
+      return
     }
 
-    return () => {
-      enterObserver.disconnect()
-      exitObserver.disconnect()
+    const tracked = new Set<HTMLElement>()
+    const focusReleaseFrames = new Map<HTMLElement, number>()
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
 
-      for (const section of sections) {
-        section.classList.remove(revealPendingClass, revealInClass)
-        delete section.dataset[revealFromAttr]
+          const target = entry.target as HTMLElement
+          target.dataset[revealFromAttr] = revealDirection(entry.boundingClientRect)
+          target.classList.add(revealInClass)
+          observer.unobserve(target)
+        }
+      },
+      { rootMargin: revealRootMargin, threshold: revealThreshold },
+    )
+
+    const register = (target: HTMLElement) => {
+      if (tracked.has(target)) return
+
+      const rect = target.getBoundingClientRect()
+      const visible = rect.top < window.innerHeight && rect.bottom > 0
+      const section = target.closest('section')
+      const siblingIndex = section
+        ? matchingTargets(section).indexOf(target)
+        : 0
+
+      target.dataset[revealFromAttr] = revealDirection(rect)
+      target.style.setProperty(
+        '--reveal-delay',
+        `${Math.min(Math.max(siblingIndex, 0) % 4, 3) * 55}ms`,
+      )
+      target.classList.add(revealPendingClass)
+      tracked.add(target)
+
+      if (visible) {
+        target.classList.add(revealInClass)
+        return
+      }
+
+      observer.observe(target)
+    }
+
+    matchingTargets(document.documentElement).forEach(register)
+
+    const mutationObserver = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          matchingTargets(node).forEach(register)
+        }
+      }
+    })
+    const main = document.querySelector('.arcade-shell > main')
+    if (main) {
+      mutationObserver.observe(main, { childList: true, subtree: true })
+    }
+    const revealFocusedTarget = (event: Event) => {
+      if (!(event.target instanceof Element)) return
+
+      let ancestor: Element | null = event.target
+      while (ancestor && main?.contains(ancestor)) {
+        if (ancestor.matches(revealTargetSelector)) {
+          const target = ancestor as HTMLElement
+          register(target)
+          target.dataset[revealFromAttr] = revealDirection(
+            target.getBoundingClientRect(),
+          )
+          target.classList.add(revealFocusVisibleClass)
+          target.classList.remove(revealPendingClass)
+          target.classList.add(revealInClass)
+          observer.unobserve(target)
+          void target.offsetWidth
+
+          const existingFrame = focusReleaseFrames.get(target)
+          if (existingFrame !== undefined) {
+            window.cancelAnimationFrame(existingFrame)
+          }
+          const releaseFrame = window.requestAnimationFrame(() => {
+            target.classList.remove(revealFocusVisibleClass)
+            focusReleaseFrames.delete(target)
+          })
+          focusReleaseFrames.set(target, releaseFrame)
+        }
+        ancestor = ancestor.parentElement
+      }
+    }
+    main?.addEventListener('focusin', revealFocusedTarget)
+
+    return () => {
+      main?.removeEventListener('focusin', revealFocusedTarget)
+      mutationObserver.disconnect()
+      observer.disconnect()
+
+      for (const frameId of focusReleaseFrames.values()) {
+        window.cancelAnimationFrame(frameId)
+      }
+      for (const target of tracked) {
+        target.classList.remove(
+          revealPendingClass,
+          revealInClass,
+          revealFocusVisibleClass,
+        )
+        target.style.removeProperty('--reveal-delay')
+        delete target.dataset[revealFromAttr]
       }
     }
   }, [])

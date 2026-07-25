@@ -10,6 +10,7 @@ import {
   GradientCard,
   ProofList,
   SectionHeading,
+  SectionPhoto,
   SectionShell,
   UseCaseFlow,
 } from './marketing-components'
@@ -69,6 +70,20 @@ describe('marketing components', () => {
     expect(markup.match(/class="photo-card/g)).toHaveLength(2)
   })
 
+  it('prioritizes the above-the-fold photo without eager-loading section imagery', () => {
+    const heroMarkup = renderToStaticMarkup(
+      <SectionPhoto {...sectionPhotos.hero} priority />,
+    )
+    const sectionMarkup = renderToStaticMarkup(
+      <SectionPhoto {...sectionPhotos.audiences} />,
+    )
+
+    expect(heroMarkup).toContain('fetchPriority="high"')
+    expect(heroMarkup).toContain('loading="eager"')
+    expect(sectionMarkup).toContain('loading="lazy"')
+    expect(sectionMarkup).not.toContain('fetchPriority')
+  })
+
   it('renders every deep use-case field and its accessible workflow sequence', () => {
     const useCase = siteContent.useCases.items[0]
     const markup = renderToStaticMarkup(<UseCaseFlow useCase={useCase} />)
@@ -113,12 +128,14 @@ describe('marketing components', () => {
     expect(markup).toContain('rel="noreferrer"')
   })
 
-  it('keeps reveal motion separate from persistent card interactions', () => {
+  it('uses one-time card flips without overriding persistent interactions', () => {
     const styles = readFileSync('src/index.css', 'utf8')
 
-    expect(styles).toContain('animation: arcade-card-reveal')
-    expect(styles).toContain('@keyframes arcade-card-reveal')
-    expect(styles).not.toContain('.reveal-in article {\n  opacity: 1;\n  transform')
+    expect(styles).toContain('animation: content-card-reveal')
+    expect(styles).toContain('@keyframes content-card-reveal')
+    expect(styles).toContain('@keyframes content-card-reveal-from-top')
+    expect(styles).toContain('rotateX(-8deg)')
+    expect(styles).not.toContain('filter: blur')
     expect(styles).toContain('.arcade-shell article:is(:hover, :focus-within)')
   })
 

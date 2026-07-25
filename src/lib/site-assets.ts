@@ -1,7 +1,13 @@
 export type SitePhoto = {
   file: string
   height: number
+  sizes?: string
   src: string
+  variants?: readonly {
+    file: string
+    src: string
+    width: number
+  }[]
   width: number
 }
 
@@ -15,7 +21,22 @@ function photo(file: string, width: number, height: number): SitePhoto {
 }
 
 export const sectionPhotos = {
-  hero: photo('photos/hero-san-francisco.webp', 936, 1024),
+  hero: {
+    ...photo('photos/hero-san-francisco.webp', 936, 1024),
+    sizes: '100vw',
+    variants: [
+      {
+        file: 'photos/hero-san-francisco-480.webp',
+        src: `${import.meta.env.BASE_URL}photos/hero-san-francisco-480.webp`,
+        width: 480,
+      },
+      {
+        file: 'photos/hero-san-francisco-720.webp',
+        src: `${import.meta.env.BASE_URL}photos/hero-san-francisco-720.webp`,
+        width: 720,
+      },
+    ],
+  },
   audiences: photo('photos/operations-containers.webp', 1600, 1067),
   benefits: photo('photos/document-archive.webp', 1600, 1034),
   approach: photo('photos/pipeline-circuit.webp', 1024, 684),
@@ -37,6 +58,12 @@ export const metadataImageFiles = [
 
 export const siteImageFiles = [
   ...metadataImageFiles,
-  ...Object.values(sectionPhotos).map(({ file }) => file),
-  ...Object.values(insetPhotos).map(({ file }) => file),
+  ...Object.values(sectionPhotos).flatMap(({ file, variants }) => [
+    file,
+    ...(variants?.map((variant) => variant.file) ?? []),
+  ]),
+  ...Object.values(insetPhotos).flatMap(({ file, variants }) => [
+    file,
+    ...(variants?.map((variant) => variant.file) ?? []),
+  ]),
 ]

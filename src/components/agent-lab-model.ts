@@ -211,7 +211,3 @@ export function nextScenarioTabIndex(current: number, key: string, count: number
   if (key === 'End') return count - 1
   return current
 }
-
-export function traceTransition(reducedMotion: boolean) {
-  return { duration: reducedMotion ? 0 : 0.22 }
-}

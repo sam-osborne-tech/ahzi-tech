@@ -54,7 +54,7 @@ describe('AgentCatalog', () => {
     ).toHaveAttribute('aria-selected', 'true')
   })
 
-  it('keeps filter and finite carousel state in sync', async () => {
+  it('keeps filter and wrapping carousel state in sync', async () => {
     const user = userEvent.setup()
     render(<AgentCatalog />)
     const serviceAgent = siteContent.agentCatalog.items[0]
@@ -78,10 +78,12 @@ describe('AgentCatalog', () => {
 
     expect(screen.getAllByRole('tab')).toHaveLength(productAgents.length)
     expect(first).toHaveAttribute('aria-selected', 'true')
-    expect(previous).toBeDisabled()
+    expect(previous).toBeEnabled()
     await user.click(next)
     expect(first).toHaveAttribute('aria-selected', 'false')
     expect(second).toHaveAttribute('aria-selected', 'true')
-    expect(next).toBeDisabled()
+    expect(next).toBeEnabled()
+    await user.click(next)
+    expect(first).toHaveAttribute('aria-selected', 'true')
   })
 })

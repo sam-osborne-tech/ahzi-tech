@@ -27,34 +27,21 @@ describe('landing content routing', () => {
     }
   })
 
-  it('points focused pages at existing relevant interactive content', () => {
-    const scenarioIds = new Set(siteContent.agentLab.scenarios.map(({ id }) => id))
+  it('points focused pages at existing relevant offerings', () => {
     const offeringIds = new Set(siteContent.offerings.items.map(({ id }) => id))
-    const agentIds = new Set(siteContent.agentCatalog.items.map(({ id }) => id))
-    const useCaseIds = new Set(siteContent.useCases.items.map(({ id }) => id))
 
-    for (const { agentLabScenarioId, carouselDefaults } of landingPages) {
-      expect(scenarioIds).toContain(agentLabScenarioId)
-      if (carouselDefaults.offeringId) {
-        expect(offeringIds).toContain(carouselDefaults.offeringId)
-      }
-      if (carouselDefaults.agentId) {
-        expect(agentIds).toContain(carouselDefaults.agentId)
-      }
-      if (carouselDefaults.useCaseId) {
-        expect(useCaseIds).toContain(carouselDefaults.useCaseId)
-      }
+    for (const { offeringId } of landingPages) {
+      expect(offeringIds).toContain(offeringId)
     }
   })
 
-  it('keeps service landing pages aligned with their dedicated walkthroughs', () => {
-    expect(landingForPath('/salesforce-service/')?.carouselDefaults.useCaseId).toBe(
-      'use-case-service-triage',
+  it('keeps service landing pages aligned with their production build offering', () => {
+    expect(landingForPath('/salesforce-service/')?.offeringId).toBe(
+      'offering-production-agent',
     )
-    const fieldService = landingForPath('/field-service-operations/')
-    expect(fieldService?.agentLabScenarioId).toBe('field-service-dispatch')
-    expect(fieldService?.carouselDefaults.agentId).toBe('field-service-dispatch')
-    expect(fieldService?.carouselDefaults.useCaseId).toBe('use-case-field-service')
+    expect(landingForPath('/field-service-operations/')?.offeringId).toBe(
+      'offering-production-agent',
+    )
   })
 
   it('links each productized offering to a focused buyer page', () => {
@@ -77,27 +64,13 @@ describe('landing content routing', () => {
 
   it('maps the new core-offering pages to their focused interactive paths', () => {
     const harness = landingForPath('/business-ai-harness/')
-    expect(harness?.agentLabScenarioId).toBe('business-harness')
-    expect(harness?.carouselDefaults.offeringId).toBe(
+    expect(harness?.offeringId).toBe(
       'offering-embedded-copilot',
-    )
-    expect(harness?.carouselDefaults.agentId).toBe(
-      'knowledge-operations-copilot',
-    )
-    expect(harness?.carouselDefaults.useCaseId).toBe(
-      'use-case-embedded-copilot',
     )
 
     const training = landingForPath('/agentic-engineering-training/')
-    expect(training?.agentLabScenarioId).toBe('release-evaluation')
-    expect(training?.carouselDefaults.offeringId).toBe(
+    expect(training?.offeringId).toBe(
       'offering-agent-operations',
-    )
-    expect(training?.carouselDefaults.agentId).toBe(
-      'agent-release-watchdog',
-    )
-    expect(training?.carouselDefaults.useCaseId).toBe(
-      'use-case-agent-release',
     )
   })
 

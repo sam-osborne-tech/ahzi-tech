@@ -1,10 +1,11 @@
 import { Pause, Play } from 'lucide-react'
 import type { FocusEvent } from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useHydratedReducedMotion } from '../lib/use-hydrated-reduced-motion'
 import { cn } from '../lib/utils'
 
-const rotationIntervalMs = 6000
+const rotationIntervalMs = 3000
+const autoplayIntersectionRatio = 0.5
 
 export function HeroHeadlineCarousel({
   headlines,
@@ -13,13 +14,20 @@ export function HeroHeadlineCarousel({
 }) {
   const reducedMotion = useHydratedReducedMotion()
   const [activeIndex, setActiveIndex] = useState(0)
+  const [hasChanged, setHasChanged] = useState(false)
   const [playing, setPlaying] = useState(true)
   const [pointerInside, setPointerInside] = useState(false)
   const [focusInside, setFocusInside] = useState(false)
   const [pageVisible, setPageVisible] = useState(
     () => typeof document === 'undefined' || document.visibilityState !== 'hidden',
   )
+  const [inViewport, setInViewport] = useState(
+    () =>
+      typeof window === 'undefined' ||
+      !('IntersectionObserver' in window),
+  )
   const [announcement, setAnnouncement] = useState('')
+  const carouselRef = useRef<HTMLDivElement>(null)
   const activeHeadline = headlines[activeIndex] ?? headlines[0] ?? ''
   const canRotate = headlines.length > 1
 
@@ -33,11 +41,32 @@ export function HeroHeadlineCarousel({
   }, [])
 
   useEffect(() => {
+    const carousel = carouselRef.current
+    if (!carousel) return
+    if (!('IntersectionObserver' in window)) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setInViewport(
+          Boolean(
+            entry?.isIntersecting &&
+            entry.intersectionRatio >= autoplayIntersectionRatio,
+          ),
+        )
+      },
+      { threshold: [autoplayIntersectionRatio] },
+    )
+    observer.observe(carousel)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
     if (
       !canRotate ||
       reducedMotion ||
       !playing ||
       !pageVisible ||
+      !inViewport ||
       pointerInside ||
       focusInside
     ) {
@@ -45,6 +74,7 @@ export function HeroHeadlineCarousel({
     }
 
     const intervalId = window.setInterval(() => {
+      setHasChanged(true)
       setActiveIndex((currentIndex) => (currentIndex + 1) % headlines.length)
     }, rotationIntervalMs)
 
@@ -53,6 +83,7 @@ export function HeroHeadlineCarousel({
     canRotate,
     focusInside,
     headlines.length,
+    inViewport,
     pageVisible,
     playing,
     pointerInside,
@@ -66,6 +97,7 @@ export function HeroHeadlineCarousel({
     if (!headline) return
 
     setActiveIndex(index)
+    setHasChanged(true)
     setPlaying(false)
     setAnnouncement(`Headline ${index + 1} of ${headlines.length}: ${headline}`)
   }
@@ -83,11 +115,13 @@ export function HeroHeadlineCarousel({
       onFocusCapture={() => setFocusInside(true)}
       onMouseEnter={() => setPointerInside(true)}
       onMouseLeave={() => setPointerInside(false)}
+      ref={carouselRef}
     >
       <div
         className={cn(
           'hero-headline-carousel__stage max-w-5xl',
           canRotate && 'hero-headline-carousel__stage--rotating',
+          canRotate && hasChanged && 'hero-headline-carousel__stage--changed',
         )}
       >
         <h1

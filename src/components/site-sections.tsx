@@ -10,7 +10,6 @@ import {
   Video,
   Workflow,
 } from 'lucide-react'
-import { motion } from 'motion/react'
 import type { LandingContent } from '../content/landing-content'
 import {
   siteContent,
@@ -18,7 +17,6 @@ import {
   type OfferingContent,
 } from '../content/site-content'
 import { insetPhotos, sectionPhotos } from '../lib/site-assets'
-import { useHydratedReducedMotion } from '../lib/use-hydrated-reduced-motion'
 import type { ReadinessResult } from '../lib/workflow-readiness'
 import { ContentCarousel } from './content-carousel'
 import { HeroHeadlineCarousel } from './hero-headline-carousel'
@@ -76,7 +74,6 @@ function HeroReviewCard({ hero }: { hero: HeroContent }) {
 }
 
 export function HeroSection({ hero = siteContent.hero }: { hero?: HeroContent }) {
-  const reducedMotion = useHydratedReducedMotion()
   const headlines = [hero.title, ...(hero.alternateTitles ?? [])]
   const actions: CtaAction[] = [
     { ...hero.ctas[0], icon: Route },
@@ -85,18 +82,14 @@ export function HeroSection({ hero = siteContent.hero }: { hero?: HeroContent })
 
   return (
     <section className="arcade-hero relative flex min-h-[78svh] items-center px-5 pt-24 sm:px-8" id="top">
-      <SectionPhoto {...sectionPhotos.hero} />
+      <SectionPhoto {...sectionPhotos.hero} priority />
       <SignalField />
       <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-10 py-16 xl:grid-cols-[minmax(0,1.28fr)_minmax(20rem,0.72fr)] xl:items-center">
         <div className="max-w-4xl">
           <Badge><BadgeCheck aria-hidden="true" className="h-4 w-4" />{hero.badge}</Badge>
-          <motion.div
-            animate={{ opacity: 1, y: 0 }}
-            initial={reducedMotion ? false : { opacity: 0.62, y: 10 }}
-            transition={{ duration: reducedMotion ? 0 : 0.45, ease: 'easeOut' }}
-          >
+          <div>
             <HeroHeadlineCarousel headlines={headlines} />
-          </motion.div>
+          </div>
           <p className="mt-8 max-w-2xl text-lg leading-8 text-[var(--foreground-muted)] sm:text-xl">{hero.body}</p>
           <CtaBlock actions={actions} className="mt-10" />
         </div>
@@ -467,15 +460,8 @@ export function ConversionSection({
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:items-start">
         <SectionHeading icon={Route} {...siteContent.conversion.heading} />
         <div>
-          {contactNotice ? (
-            <div
-              className="quiet-panel mb-4 rounded-md p-4 text-sm text-[var(--foreground)]"
-              role="alert"
-            >
-              {contactNotice}
-            </div>
-          ) : null}
           <LeadIntakeForm
+            blockedNotice={contactNotice}
             formTitle={siteContent.conversion.formTitle}
             onPrepareDraft={onPrepareDraft}
             readinessResult={readinessResult}

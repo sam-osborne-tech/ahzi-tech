@@ -207,6 +207,7 @@ section[id] {
 
 .hero-headline-carousel__stage {
   width: 100%;
+  perspective: 1200px;
 }
 
 .hero-headline-carousel__stage--rotating {
@@ -217,17 +218,20 @@ section[id] {
   margin: 0;
 }
 
-.hero-headline-carousel__stage--rotating .hero-headline-carousel__headline {
-  animation: hero-headline-enter 320ms cubic-bezier(0.22, 1, 0.36, 1);
+.hero-headline-carousel__stage--changed .hero-headline-carousel__headline {
+  animation: hero-headline-enter 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: 50% 20%;
 }
 
 @keyframes hero-headline-enter {
   from {
-    opacity: 0.35;
+    opacity: 0;
+    transform: translateY(14px) rotateX(-5deg);
   }
 
   to {
     opacity: 1;
+    transform: translateY(0) rotateX(0);
   }
 }
 
@@ -385,11 +389,11 @@ section[id] {
    is only applied by JS (useSectionReveals) right before an
    IntersectionObserver marks the section reveal-in, so nothing can ever be
    stuck hidden or blurred in any engine or without JS. */
-.arcade-shell > section:not(.arcade-hero) {
+.arcade-shell > main > section:not(.arcade-hero) {
   position: relative;
 }
 
-.arcade-shell > section:not(.arcade-hero) > div {
+.arcade-shell > main > section:not(.arcade-hero) > div {
   position: relative;
   z-index: 1;
 }
@@ -538,21 +542,34 @@ section[id] {
 }
 
 .content-carousel__viewport {
+  display: grid;
+  perspective: 1400px;
   touch-action: pan-y;
 }
 
 .content-carousel__slide {
+  grid-area: 1 / 1;
   overflow: hidden;
   border-radius: 1rem;
   box-shadow: var(--panel-shadow);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
 }
 
-.content-carousel__slide:not([hidden])[data-direction="forward"] {
-  animation: carousel-forward 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.content-carousel__slide[data-active="true"] {
+  z-index: 1;
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
 }
 
-.content-carousel__slide:not([hidden])[data-direction="backward"] {
-  animation: carousel-backward 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.content-carousel__slide[data-active="true"][data-direction="forward"] {
+  animation: carousel-forward 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.content-carousel__slide[data-active="true"][data-direction="backward"] {
+  animation: carousel-backward 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .content-carousel__summary {
@@ -619,7 +636,8 @@ section[id] {
 }
 
 .content-carousel__arrow:focus-visible,
-.content-carousel__tab:focus-visible {
+.content-carousel__tab:focus-visible,
+.content-carousel__toggle:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
@@ -697,8 +715,15 @@ section[id] {
   color: var(--proof);
 }
 
-.content-carousel__status {
+.content-carousel__meta {
   grid-area: status;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.content-carousel__status {
   color: var(--foreground-subtle);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.72rem;
@@ -707,27 +732,61 @@ section[id] {
   white-space: nowrap;
 }
 
+.content-carousel__toggle {
+  display: inline-flex;
+  min-height: 2.4rem;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  background: var(--surface-raised);
+  color: var(--foreground-muted);
+  box-shadow: var(--control-shadow);
+  padding: 0.5rem 0.65rem;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.content-carousel__toggle:not(:disabled):is(:hover, :focus-visible) {
+  background: var(--surface-selected);
+  box-shadow: var(--control-shadow-selected);
+  color: var(--foreground);
+  transform: translateY(-1px);
+}
+
+.content-carousel__toggle--disabled {
+  cursor: default;
+  opacity: 0.64;
+}
+
 @keyframes carousel-forward {
   from {
     opacity: 0;
-    transform: translateX(18px);
+    transform: translateX(24px) rotateY(-4deg) scale(0.985);
   }
 
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateX(0) rotateY(0) scale(1);
   }
 }
 
 @keyframes carousel-backward {
   from {
     opacity: 0;
-    transform: translateX(-18px);
+    transform: translateX(-24px) rotateY(4deg) scale(0.985);
   }
 
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateX(0) rotateY(0) scale(1);
   }
 }
 
@@ -818,65 +877,59 @@ section[id] {
   filter: grayscale(1) brightness(0.58);
 }
 
-/* Hidden state: travel stays inside the section's own padding budget
-   (7rem mobile, 11rem desktop) so an un-revealed section's pixels can never
-   intrude into a visible neighbor. Transitions live ONLY on the revealed
-   state: revealing animates, resetting snaps instantly while offscreen, so
-   no section or child can ever animate toward hidden while visible. */
-.reveal-pending:not(.reveal-in) > div {
+/* Each meaningful content surface flips into full view once, then remains
+   visible. The one-time state avoids partial cards when users reverse scroll
+   direction or navigate with Page Up, Page Down, and keyboard focus. */
+.reveal-pending:not(.reveal-in) {
   opacity: 0;
-  filter: blur(2px);
-  transform: translateY(64px) scale(0.97);
+  pointer-events: none;
+  transform: perspective(1200px) translateY(30px) rotateX(-8deg) scale(0.985);
+  transform-origin: 50% 0%;
 }
 
-.reveal-pending:not(.reveal-in)[data-reveal-from="top"] > div {
-  transform: translateY(-64px) scale(0.97);
+.reveal-pending:not(.reveal-in)[data-reveal-from="top"] {
+  transform: perspective(1200px) translateY(-30px) rotateX(8deg) scale(0.985);
+  transform-origin: 50% 100%;
 }
 
-.reveal-pending:not(.reveal-in) article {
-  opacity: 0;
-  transform: translateY(32px) scale(0.98);
+.reveal-focus-visible {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
 }
 
-.reveal-in > div {
-  opacity: 1;
-  filter: blur(0);
-  transform: translateY(0) scale(1);
-  transition:
-    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+.reveal-pending.reveal-in {
+  animation: content-card-reveal 680ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--reveal-delay, 0ms);
 }
 
-.reveal-in article {
-  animation: arcade-card-reveal 650ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+.reveal-pending.reveal-in[data-reveal-from="top"] {
+  animation-name: content-card-reveal-from-top;
 }
 
-.reveal-in article:nth-child(2) {
-  animation-delay: 80ms;
-}
-
-.reveal-in article:nth-child(3) {
-  animation-delay: 160ms;
-}
-
-.reveal-in article:nth-child(4) {
-  animation-delay: 240ms;
-}
-
-.reveal-in article:nth-child(5) {
-  animation-delay: 320ms;
-}
-
-@keyframes arcade-card-reveal {
+@keyframes content-card-reveal {
   from {
     opacity: 0;
-    transform: translateY(32px) scale(0.98);
+    transform: perspective(1200px) translateY(30px) rotateX(-8deg) scale(0.985);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: perspective(1200px) translateY(0) rotateX(0) scale(1);
+  }
+}
+
+@keyframes content-card-reveal-from-top {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translateY(-30px) rotateX(8deg) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: perspective(1200px) translateY(0) rotateX(0) scale(1);
   }
 }
 
@@ -951,26 +1004,20 @@ section[id] {
     transition-duration: 0.01ms !important;
   }
 
-  /* Fade-only reveal variant: no travel, no blur, no scale, gentle fade. */
-  .reveal-pending > div,
-  .reveal-pending article {
+  .reveal-pending,
+  .reveal-pending:not(.reveal-in),
+  .reveal-pending:not(.reveal-in)[data-reveal-from="top"] {
+    opacity: 1 !important;
+    pointer-events: auto !important;
     transform: none !important;
-    filter: none !important;
   }
 
-  .reveal-in > div,
-  .reveal-in article {
-    transform: none !important;
-    filter: none !important;
-    transition: opacity 250ms ease !important;
-  }
-
-  .reveal-in article,
+  .reveal-in,
   .status-enter {
     animation: none !important;
   }
 
-  .content-carousel__slide:not([hidden]) {
+  .content-carousel__slide[data-active="true"] {
     animation: none !important;
   }
 

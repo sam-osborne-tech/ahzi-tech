@@ -1,5 +1,11 @@
+// @vitest-environment jsdom
+
+import { readFileSync } from 'node:fs'
+import '@testing-library/jest-dom/vitest'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { siteContent } from '../content/site-content'
 import { AgentLab } from './agent-lab'
 import {
@@ -7,8 +13,12 @@ import {
   buildAgentLabRun,
   initialAgentLabState,
   nextScenarioTabIndex,
-  traceTransition,
 } from './agent-lab-model'
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 describe('AgentLab', () => {
   it('renders direct Agent Lab copy with accessible controls', () => {
@@ -86,8 +96,47 @@ describe('AgentLab', () => {
     expect(nextScenarioTabIndex(1, 'Tab', 4)).toBe(1)
   })
 
-  it('removes trace animation when reduced motion is requested', () => {
-    expect(traceTransition(true)).toEqual({ duration: 0 })
-    expect(traceTransition(false).duration).toBeGreaterThan(0)
+  it('moves focus to the approval decision when the gate appears', async () => {
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      queueMicrotask(() => callback(0))
+      return 1
+    })
+    vi.stubGlobal('cancelAnimationFrame', () => undefined)
+    const user = userEvent.setup()
+    const scenario = siteContent.agentLab.scenarios[0]
+    const approvalIndex = buildAgentLabRun(
+      scenario,
+      'review-every-action',
+      null,
+    ).findIndex(({ kind }) => kind === 'approval')
+
+    render(<AgentLab />)
+    for (let step = 0; step < approvalIndex; step += 1) {
+      await user.click(screen.getByRole('button', { name: 'Continue run' }))
+    }
+
+    const approveAction = await screen.findByRole('button', {
+      name: 'Approve action',
+    })
+    await waitFor(() => expect(approveAction).toHaveFocus())
+
+    await user.keyboard('{Enter}')
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Continue run' }),
+      ).toHaveFocus(),
+    )
+  })
+
+  it('uses the shared state transition and disables it for reduced motion', () => {
+    const markup = renderToStaticMarkup(<AgentLab />)
+    const styles = readFileSync('src/index.css', 'utf8')
+    const reducedMotion = styles.slice(
+      styles.indexOf('@media (prefers-reduced-motion: reduce)'),
+    )
+
+    expect(markup).toContain('status-enter')
+    expect(reducedMotion).toContain('.status-enter')
+    expect(reducedMotion).toContain('animation: none')
   })
 })

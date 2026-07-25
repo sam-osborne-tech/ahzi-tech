@@ -12,13 +12,11 @@ import {
   Workflow,
   type LucideIcon,
 } from 'lucide-react'
-import { motion } from 'motion/react'
-import type { KeyboardEvent } from 'react'
-import { useReducer } from 'react'
+import type { KeyboardEvent, RefObject } from 'react'
+import { useEffect, useReducer, useRef } from 'react'
 import { siteContent } from '../content/site-content'
 import { sectionPhotos } from '../lib/site-assets'
 import { cn } from '../lib/utils'
-import { useHydratedReducedMotion } from '../lib/use-hydrated-reduced-motion'
 import {
   agentLabReducer,
   buildAgentLabRun,
@@ -26,7 +24,6 @@ import {
   nextScenarioTabIndex,
   policyById,
   scenarioById,
-  traceTransition,
   type AgentLabAction,
   type AgentLabPolicy,
   type AgentLabState,
@@ -199,14 +196,17 @@ function TraceList({
 
 function ApprovalActions({
   dispatch,
+  initialFocusRef,
 }: {
   dispatch: (action: AgentLabAction) => void
+  initialFocusRef: RefObject<HTMLButtonElement | null>
 }) {
   return (
     <div className="mt-5 grid gap-2 sm:grid-cols-2">
       <button
         className={`${controlButtonClass} bg-[var(--action)] text-[var(--action-foreground)] shadow-[var(--control-shadow)] hover:bg-[var(--action-hover)] active:bg-[var(--action-pressed)]`}
         onClick={() => dispatch({ decision: 'approved', type: 'decide' })}
+        ref={initialFocusRef}
         type="button"
       >
         <Check aria-hidden="true" className="h-4 w-4" />
@@ -226,24 +226,30 @@ function ApprovalActions({
 
 function TraceDetail({
   dispatch,
-  reducedMotion,
   state,
   step,
 }: {
   dispatch: (action: AgentLabAction) => void
-  reducedMotion: boolean
   state: AgentLabState
   step: AgentLabStep
 }) {
   const waitingForDecision = step.kind === 'approval' && state.decision === null
+  const approvalFocusRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!waitingForDecision) return
+
+    const frameId = window.requestAnimationFrame(() => {
+      approvalFocusRef.current?.focus()
+    })
+    return () => window.cancelAnimationFrame(frameId)
+  }, [waitingForDecision])
+
   return (
-    <motion.div
-      animate={{ opacity: 1, y: 0 }}
+    <div
       aria-live="polite"
-      className="photo-card surface-frame p-5"
-      initial={reducedMotion ? false : { opacity: 0.45, y: 8 }}
+      className="photo-card status-enter surface-frame p-5"
       key={`${state.scenarioId}-${state.policy}-${state.stepIndex}-${state.decision}`}
-      transition={traceTransition(reducedMotion)}
     >
       <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--proof)]">
         Current trace stage
@@ -256,18 +262,22 @@ function TraceDetail({
         </div>
         <p className="mt-2 text-sm leading-6 text-[var(--foreground)]">{step.evidence}</p>
       </div>
-      {waitingForDecision ? <ApprovalActions dispatch={dispatch} /> : null}
-    </motion.div>
+      {waitingForDecision ? (
+        <ApprovalActions dispatch={dispatch} initialFocusRef={approvalFocusRef} />
+      ) : null}
+    </div>
   )
 }
 
 function RunNavigation({
   canContinue,
+  continueFocusRef,
   dispatch,
   isComplete,
   state,
 }: {
   canContinue: boolean
+  continueFocusRef: RefObject<HTMLButtonElement | null>
   dispatch: (action: AgentLabAction) => void
   isComplete: boolean
   state: AgentLabState
@@ -287,6 +297,7 @@ function RunNavigation({
         className={`${controlButtonClass} bg-[var(--action)] text-[var(--action-foreground)] shadow-[var(--control-shadow)] hover:bg-[var(--action-hover)] active:bg-[var(--action-pressed)]`}
         disabled={isComplete || !canContinue}
         onClick={() => dispatch({ type: 'next' })}
+        ref={continueFocusRef}
         type="button"
       >
         Continue run
@@ -312,12 +323,21 @@ export function AgentLab({
     ...initialAgentLabState,
     scenarioId: scenarioById(initialScenarioId ?? '').id,
   })
-  const reducedMotion = useHydratedReducedMotion()
+  const continueFocusRef = useRef<HTMLButtonElement>(null)
   const scenario = scenarioById(state.scenarioId)
   const run = buildAgentLabRun(scenario, state.policy, state.decision)
   const currentStep = run[state.stepIndex] ?? run[0]
   const isComplete = state.stepIndex === run.length - 1
   const canContinue = currentStep.kind !== 'approval' || state.decision !== null
+
+  useEffect(() => {
+    if (currentStep.kind !== 'approval' || state.decision === null) return
+
+    const frameId = window.requestAnimationFrame(() => {
+      continueFocusRef.current?.focus()
+    })
+    return () => window.cancelAnimationFrame(frameId)
+  }, [currentStep.kind, state.decision])
 
   return (
     <SectionShell id="agent-lab" photo={sectionPhotos.approach} surface="ink">
@@ -355,12 +375,12 @@ export function AgentLab({
           <div>
             <TraceDetail
               dispatch={dispatch}
-              reducedMotion={reducedMotion}
               state={state}
               step={currentStep}
             />
             <RunNavigation
               canContinue={canContinue}
+              continueFocusRef={continueFocusRef}
               dispatch={dispatch}
               isComplete={isComplete}
               state={state}

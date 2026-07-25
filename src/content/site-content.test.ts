@@ -299,20 +299,18 @@ describe('site content', () => {
     const carouselIds = [
       ...siteContent.offerings.items.map(({ id }) => id),
       ...siteContent.agentCatalog.items.map(({ id }) => `agent-${id}`),
-      ...siteContent.useCases.items.map(({ id }) => id),
     ]
 
     expect(new Set(carouselIds).size).toBe(carouselIds.length)
-    expect(markup.match(/aria-roledescription="carousel"/g)).toHaveLength(3)
+    expect(markup.match(/aria-roledescription="carousel"/g)).toHaveLength(2)
     carouselIds.forEach((id) => {
       expect(markup).toContain(`id="${id}"`)
       expect(markup).toContain(`id="${id}-slide"`)
       expect(markup).toContain(`id="${id}-picker"`)
       expect(markup).toContain(`aria-controls="${id}"`)
     })
-    siteContent.useCases.items.forEach(({ decisionEvidence }) =>
-      expect(markup).toContain(decisionEvidence),
-    )
+    expect(markup).not.toContain(`id="${siteContent.useCases.items[0].id}"`)
+    expect(markup).not.toContain(siteContent.engagement.heading.title)
   })
 
   it('limits quantitative proof to the verified agreement population', () => {
@@ -346,12 +344,20 @@ describe('site content', () => {
   it('renders the new information architecture in the intended order', () => {
     const markup = renderToStaticMarkup(createElement(App))
     const renderedInventory = [
-      ...pageHeadings(),
+      siteContent.hero.title,
+      ...(siteContent.hero.alternateTitles ?? []),
+      siteContent.offerings.heading.title,
+      siteContent.platforms.heading,
+      siteContent.agentCatalog.heading.title,
+      siteContent.agentLab.heading.title,
+      siteContent.proof.heading.title,
+      siteContent.readiness.heading.title,
+      siteContent.booking.heading.title,
+      siteContent.conversion.heading.title,
+      siteContent.conversion.formTitle,
       ...siteContent.agentLab.scenarios.map(({ label }) => label),
       ...siteContent.offerings.items.map(({ title }) => title),
       ...siteContent.agentCatalog.items.map(({ title }) => title),
-      ...siteContent.useCases.items.map(({ title }) => title),
-      ...siteContent.callsToAction.map(({ label }) => label),
     ]
     const sectionIndexes = siteContent.narrativeOrder.map((id) => markup.indexOf(`id="${id}"`))
 

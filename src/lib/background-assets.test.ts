@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto'
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { gzipSync } from 'node:zlib'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { join } from 'node:path'
@@ -25,23 +26,23 @@ const buildDirectory = mkdtempSync(join(tmpdir(), 'ahzi-assets-'))
 
 const expectedBackgrounds = [
   ['top', sectionPhotos.hero],
-  ['agent-lab', sectionPhotos.approach],
   ['offerings', sectionPhotos.audiences],
   ['agent-catalog', sectionPhotos.outputs],
-  ['use-cases', sectionPhotos.benefits],
+  ['agent-lab', sectionPhotos.approach],
   ['proof', sectionPhotos.why],
-  ['engagement', sectionPhotos.firstSprint],
+  ['readiness', sectionPhotos.approach],
+  ['schedule', sectionPhotos.contact],
   ['contact', sectionPhotos.contact],
 ] as const
 
 const expectedPhotoCardCounts = [
   ['top', 1],
-  ['agent-lab', 1],
   ['offerings', siteContent.offerings.items.length],
   ['agent-catalog', siteContent.agentCatalog.items.length],
-  ['use-cases', siteContent.useCases.items.length],
+  ['agent-lab', 1],
   ['proof', 1],
-  ['engagement', 1],
+  ['readiness', 2],
+  ['schedule', 1],
   ['contact', 1],
 ] as const
 
@@ -55,11 +56,22 @@ const inspectedBrandRasterHashes = {
 } as const
 
 beforeAll(async () => {
-  await build({
-    build: { outDir: buildDirectory },
-    configFile: join(repoRoot, 'vite.config.ts'),
-    logLevel: 'silent',
-  })
+  const previousNodeEnvironment = process.env.NODE_ENV
+  process.env.NODE_ENV = 'production'
+  try {
+    await build({
+      build: { outDir: buildDirectory },
+      configFile: join(repoRoot, 'vite.config.ts'),
+      logLevel: 'silent',
+      mode: 'production',
+    })
+  } finally {
+    if (previousNodeEnvironment === undefined) {
+      delete process.env.NODE_ENV
+    } else {
+      process.env.NODE_ENV = previousNodeEnvironment
+    }
+  }
 })
 
 afterAll(() => {
@@ -218,7 +230,7 @@ function cssRule(selector: string) {
 }
 
 function photoCardClassNames(section: string) {
-  return [...section.matchAll(/<(?:article|div|form)\b[^>]*class="([^"]*)"/g)]
+  return [...section.matchAll(/<(?:article|aside|div|form)\b[^>]*class="([^"]*)"/g)]
     .map((match) => match[1])
     .filter((className) => className.split(/\s+/).includes('photo-card'))
 }
@@ -240,14 +252,25 @@ describe('stock image backgrounds', () => {
     }
 
     const proof = renderedSection(markup, 'proof')
-    const engagement = renderedSection(markup, 'engagement')
+    const hero = renderedSection(markup, 'top')
 
     expect(proof).not.toContain('class="inset-photo')
     expect(proof).toContain('aria-label="Evidence path"')
     expect(proof).toContain('Approved sources')
     expect(proof).toContain('Release evidence')
-    expect(engagement).toContain('class="inset-photo')
-    expect(engagement).toContain(`src="${insetPhotos.firstSprint.src}"`)
+    expect(markup).not.toContain('id="use-cases"')
+    expect(markup).not.toContain('id="engagement"')
+    expect(hero).toContain('sizes="100vw"')
+    expect(hero).toContain(
+      'srcSet="/photos/hero-san-francisco-480.webp 480w, /photos/hero-san-francisco-720.webp 720w, /photos/hero-san-francisco.webp 936w"',
+    )
+    for (const variant of sectionPhotos.hero.variants) {
+      const bytes = readFileSync(join(publicDirectory, variant.file))
+      expect(webpDimensions(bytes).width).toBe(variant.width)
+      expect(bytes.length).toBeLessThan(
+        readFileSync(join(publicDirectory, sectionPhotos.hero.file)).length,
+      )
+    }
   })
 
   it('copies every image to the production build with root-relative paths', () => {
@@ -280,6 +303,43 @@ describe('stock image backgrounds', () => {
     expect(socialImage.subarray(1, 4).toString()).toBe('PNG')
     expect(socialImage.readUInt32BE(16)).toBe(1200)
     expect(socialImage.readUInt32BE(20)).toBe(630)
+  })
+
+  it('keeps production code and responsive hero assets within explicit budgets', () => {
+    const assetFiles = readdirSync(join(buildDirectory, 'assets'))
+    const javascript = assetFiles
+      .filter((file) => file.endsWith('.js'))
+      .map((file) => readFileSync(join(buildDirectory, 'assets', file)))
+    const css = assetFiles
+      .filter((file) => file.endsWith('.css'))
+      .map((file) => readFileSync(join(buildDirectory, 'assets', file)))
+
+    expect(javascript.reduce((total, bytes) => total + bytes.length, 0))
+      .toBeLessThanOrEqual(380_000)
+    expect(
+      javascript.reduce(
+        (total, bytes) => total + gzipSync(bytes).length,
+        0,
+      ),
+    ).toBeLessThanOrEqual(120_000)
+    expect(css.reduce((total, bytes) => total + bytes.length, 0))
+      .toBeLessThanOrEqual(55_000)
+    expect(
+      css.reduce((total, bytes) => total + gzipSync(bytes).length, 0),
+    ).toBeLessThanOrEqual(11_000)
+    expect(
+      readFileSync(
+        join(publicDirectory, 'photos/hero-san-francisco-480.webp'),
+      ).length,
+    ).toBeLessThanOrEqual(70_000)
+    expect(
+      readFileSync(
+        join(publicDirectory, 'photos/hero-san-francisco-720.webp'),
+      ).length,
+    ).toBeLessThanOrEqual(140_000)
+    expect(
+      readFileSync(join(publicDirectory, sectionPhotos.hero.file)).length,
+    ).toBeLessThanOrEqual(210_000)
   })
 
   it('keeps backdrop pixels visible on desktop and mobile', () => {

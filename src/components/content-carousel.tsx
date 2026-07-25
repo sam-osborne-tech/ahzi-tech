@@ -1,7 +1,11 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react'
-import type { KeyboardEvent, ReactNode, TouchEvent } from 'react'
+import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
+import type { FocusEvent, KeyboardEvent, ReactNode, TouchEvent } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useHydratedReducedMotion } from '../lib/use-hydrated-reduced-motion'
 import { cn } from '../lib/utils'
+
+const rotationIntervalMs = 3000
+const autoplayIntersectionRatio = 0.5
 
 type ContentCarouselProps<Item> = {
   ariaLabel: string
@@ -59,16 +63,95 @@ export function ContentCarousel<Item>({
   renderPanel,
   renderSummary,
 }: ContentCarouselProps<Item>) {
+  const reducedMotion = useHydratedReducedMotion()
   const itemIds = useMemo(() => items.map(getItemId), [getItemId, items])
   const defaultId =
     initialItemId && itemIds.includes(initialItemId) ? initialItemId : itemIds[0] ?? null
   const [selectedId, setSelectedId] = useState<string | null>(defaultId)
   const [direction, setDirection] = useState<'backward' | 'forward'>('forward')
+  const [playing, setPlaying] = useState(true)
+  const [pointerInside, setPointerInside] = useState(false)
+  const [focusInside, setFocusInside] = useState(false)
+  const [pageVisible, setPageVisible] = useState(
+    () => typeof document === 'undefined' || document.visibilityState !== 'hidden',
+  )
+  const [inViewport, setInViewport] = useState(
+    () =>
+      typeof window === 'undefined' ||
+      !('IntersectionObserver' in window),
+  )
+  const [announcement, setAnnouncement] = useState('')
+  const carouselRef = useRef<HTMLDivElement>(null)
   const swipeOrigin = useRef<SwipeOrigin | null>(null)
   const focusedInitialHash = useRef(false)
   const selectedIndex = selectedId ? itemIds.indexOf(selectedId) : -1
   const activeIndex = selectedIndex >= 0 ? selectedIndex : 0
   const activeId = itemIds[activeIndex] ?? null
+  const canRotate = items.length > 1
+
+  useEffect(() => {
+    const updatePageVisibility = () => {
+      setPageVisible(document.visibilityState !== 'hidden')
+    }
+
+    document.addEventListener('visibilitychange', updatePageVisibility)
+    return () => document.removeEventListener('visibilitychange', updatePageVisibility)
+  }, [])
+
+  useEffect(() => {
+    const carousel = carouselRef.current
+    if (!carousel) return
+    if (!('IntersectionObserver' in window)) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setInViewport(
+          Boolean(
+            entry?.isIntersecting &&
+            entry.intersectionRatio >= autoplayIntersectionRatio,
+          ),
+        )
+      },
+      { threshold: [autoplayIntersectionRatio] },
+    )
+    observer.observe(carousel)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (
+      !canRotate ||
+      reducedMotion ||
+      !playing ||
+      !pageVisible ||
+      !inViewport ||
+      pointerInside ||
+      focusInside
+    ) {
+      return
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      const nextId = itemIds[(activeIndex + 1) % items.length]
+      if (!nextId) return
+
+      setDirection('forward')
+      setSelectedId(nextId)
+    }, rotationIntervalMs)
+
+    return () => window.clearTimeout(timeoutId)
+  }, [
+    activeIndex,
+    canRotate,
+    focusInside,
+    inViewport,
+    itemIds,
+    items.length,
+    pageVisible,
+    playing,
+    pointerInside,
+    reducedMotion,
+  ])
 
   useEffect(() => {
     const revealLinkedItem = () => {
@@ -101,16 +184,49 @@ export function ContentCarousel<Item>({
     }
   }, [activeIndex, defaultId, groupId, itemIds])
 
+  useEffect(() => {
+    if (!activeId) return
+
+    const picker = document.getElementById(`${activeId}-picker`)
+    const pickerList = picker?.parentElement
+    if (!picker || !pickerList || typeof pickerList.scrollTo !== 'function') return
+
+    const frameId = window.requestAnimationFrame(() => {
+      const pickerStart = picker.offsetLeft
+      const pickerEnd = pickerStart + picker.offsetWidth
+      const visibleStart = pickerList.scrollLeft
+      const visibleEnd = visibleStart + pickerList.clientWidth
+      if (pickerStart >= visibleStart && pickerEnd <= visibleEnd) return
+
+      pickerList.scrollTo({
+        behavior: reducedMotion ? 'auto' : 'smooth',
+        left: Math.max(
+          0,
+          pickerStart - (pickerList.clientWidth - picker.offsetWidth) / 2,
+        ),
+      })
+    })
+    return () => window.cancelAnimationFrame(frameId)
+  }, [activeId, reducedMotion])
+
   if (items.length === 0 || !activeId) return null
 
   const selectIndex = (nextIndex: number) => {
-    const boundedIndex = Math.min(Math.max(nextIndex, 0), items.length - 1)
-    const nextId = itemIds[boundedIndex]
+    setPlaying(false)
+    const wrappedIndex = (nextIndex + items.length) % items.length
+    const nextId = itemIds[wrappedIndex]
     if (!nextId || nextId === activeId) return
 
-    setDirection(boundedIndex < activeIndex ? 'backward' : 'forward')
+    setDirection(
+      nextIndex < activeIndex && !(activeIndex === items.length - 1 && wrappedIndex === 0)
+        ? 'backward'
+        : 'forward',
+    )
     setSelectedId(nextId)
     pushHash(nextId)
+    setAnnouncement(
+      `${getItemLabel(items[wrappedIndex])}, slide ${wrappedIndex + 1} of ${items.length}`,
+    )
   }
 
   const focusPicker = (nextIndex: number) => {
@@ -163,18 +279,29 @@ export function ContentCarousel<Item>({
     selectIndex(activeIndex + (horizontalTravel < 0 ? 1 : -1))
   }
 
+  const leaveFocus = (event: FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setFocusInside(false)
+    }
+  }
+
   return (
     <div
       aria-label={ariaLabel}
       aria-roledescription="carousel"
       className={cn('content-carousel', className)}
+      onBlurCapture={leaveFocus}
+      onFocusCapture={() => setFocusInside(true)}
+      onMouseEnter={() => setPointerInside(true)}
+      onMouseLeave={() => setPointerInside(false)}
+      ref={carouselRef}
       role="region"
     >
       <div className="content-carousel__controls">
         <button
           aria-label={`Previous ${ariaLabel.toLowerCase()} slide`}
           className="content-carousel__arrow"
-          disabled={activeIndex === 0}
+          disabled={!canRotate}
           onClick={() => selectIndex(activeIndex - 1)}
           type="button"
         >
@@ -214,17 +341,42 @@ export function ContentCarousel<Item>({
           })}
         </div>
 
-        <span aria-hidden="true" className="content-carousel__status">
-          {String(activeIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
-        </span>
+        <div className="content-carousel__meta">
+          <span aria-hidden="true" className="content-carousel__status">
+            {String(activeIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+          </span>
+          <button
+            aria-label={
+              reducedMotion
+                ? `Automatic ${ariaLabel.toLowerCase()} rotation is off because reduced motion is enabled`
+                : playing
+                  ? `Pause ${ariaLabel.toLowerCase()} rotation`
+                  : `Play ${ariaLabel.toLowerCase()} rotation`
+            }
+            className={cn(
+              'content-carousel__toggle',
+              reducedMotion && 'content-carousel__toggle--disabled',
+            )}
+            disabled={reducedMotion || !canRotate}
+            onClick={() => setPlaying((current) => !current)}
+            type="button"
+          >
+            {playing && !reducedMotion ? (
+              <Pause aria-hidden="true" className="h-3.5 w-3.5" />
+            ) : (
+              <Play aria-hidden="true" className="h-3.5 w-3.5" />
+            )}
+            <span>{reducedMotion ? 'Manual' : playing ? 'Pause' : 'Play'}</span>
+          </button>
+        </div>
         <span aria-atomic="true" aria-live="polite" className="sr-only">
-          {getItemLabel(items[activeIndex])}, slide {activeIndex + 1} of {items.length}
+          {announcement}
         </span>
 
         <button
           aria-label={`Next ${ariaLabel.toLowerCase()} slide`}
           className="content-carousel__arrow content-carousel__arrow--next"
-          disabled={activeIndex === items.length - 1}
+          disabled={!canRotate}
           onClick={() => selectIndex(activeIndex + 1)}
           type="button"
         >
@@ -247,14 +399,16 @@ export function ContentCarousel<Item>({
 
           return (
             <article
+              aria-hidden={isActive ? undefined : true}
               aria-labelledby={`${itemId}-picker`}
               className={cn('content-carousel__slide photo-card', itemClassName)}
+              data-active={isActive}
               data-direction={direction}
-              hidden={!isActive}
               id={itemId}
+              inert={!isActive}
               key={itemId}
               role="tabpanel"
-              tabIndex={isActive ? 0 : undefined}
+              tabIndex={isActive ? 0 : -1}
             >
               <div className="content-carousel__summary">
                 <span aria-hidden="true" className="content-carousel__index">

@@ -2,25 +2,33 @@
 
 import { StrictMode } from 'react'
 import { hydrateRoot, type Root } from 'react-dom/client'
-import { useReducedMotion } from 'motion/react'
 import '@testing-library/jest-dom/vitest'
 import { act, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { prerenderRoutes, render } from '../entry-server'
 
-vi.mock('motion/react', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('motion/react')>()
-  return {
-    ...actual,
-    useReducedMotion: vi.fn(() => false),
-  }
-})
-
 type HydrationResult = {
   container: HTMLDivElement
   recoverableErrors: unknown[]
   root: Root
+}
+
+function stubReducedMotionPreference(matches: boolean) {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn((query: string) => ({
+      addEventListener: vi.fn(),
+      addListener: vi.fn(),
+      dispatchEvent: vi.fn(() => true),
+      matches:
+        query === '(prefers-reduced-motion: reduce)' ? matches : false,
+      media: query,
+      onchange: null,
+      removeEventListener: vi.fn(),
+      removeListener: vi.fn(),
+    })),
+  )
 }
 
 async function hydrateRoute(
@@ -35,15 +43,14 @@ async function hydrateRoute(
   } = {},
 ): Promise<HydrationResult> {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+  stubReducedMotionPreference(clientReducedMotion)
   window.history.replaceState(null, '', `${pathname}${hash}`)
   const container = document.createElement('div')
-  vi.mocked(useReducedMotion).mockReturnValue(false)
   container.innerHTML = render(serverPathname)
   document.body.append(container)
   const recoverableErrors: unknown[] = []
   let root: Root | undefined
 
-  vi.mocked(useReducedMotion).mockReturnValue(clientReducedMotion)
   await act(async () => {
     root = hydrateRoot(
       container,
@@ -72,7 +79,7 @@ afterEach(() => {
   document.body.replaceChildren()
   window.history.replaceState(null, '', '/')
   vi.restoreAllMocks()
-  vi.mocked(useReducedMotion).mockReturnValue(false)
+  vi.unstubAllGlobals()
 })
 
 describe('SSR hydration', () => {
@@ -125,11 +132,6 @@ describe('SSR hydration', () => {
       expectedId: 'agent-agent-release-watchdog',
       hash: '#agent-agent-release-watchdog-slide',
       label: 'agent',
-    },
-    {
-      expectedId: 'use-case-contract-data',
-      hash: '#use-case-contract-data-panel',
-      label: 'use case',
     },
   ])(
     'hydrates before applying the direct $label hash',

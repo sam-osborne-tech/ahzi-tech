@@ -12,17 +12,17 @@ Public marketing site for Ahzi LLC (Sam's Georgia LLC, S-Corp election) at https
 
 ## Stack and layout
 
-Vite + React 19 + TypeScript + Tailwind 4 (via `@tailwindcss/vite`), with `motion` for reduced-motion-aware hero and Agent Lab state transitions and `react-icons` for the restored platform chip marks.
+Vite + React 19 + TypeScript + Tailwind 4 (via `@tailwindcss/vite`), with native React and CSS state transitions plus `react-icons` for the restored platform chip marks.
 
 - `src/App.tsx`: page composition for the header, focused narrative, lead funnel, and scroll progress.
 - `src/main.tsx`: hydrates prerendered HTML in the browser and retains a client-render fallback for development.
 - `src/entry-server.tsx`: renders the nine canonical routes to HTML during the production build.
 - `scripts/prerender.mjs`: injects each server render into its matching Vite HTML entry and removes the temporary server bundle.
 - `src/content/site-content.ts`: typed offerings, agent patterns, Agent Lab scenarios, deep use cases, proof, controls, readiness, booking, and CTA routes.
-- `src/content/landing-content.ts`: buyer-specific entry content and path mapping for workflow rescue, Salesforce service, field service operations, contract intelligence, revenue operations, and agent evaluation.
+- `src/content/landing-content.ts`: buyer-specific entry content, selected offering, and path mapping for workflow rescue, Salesforce service, field service operations, contract intelligence, revenue operations, business AI harnesses, agentic engineering training, and agent evaluation.
 - `src/components/agent-lab.tsx`: manual synthetic run trace with scenario tabs, approval policy, human decision branch, evaluation evidence, keyboard navigation, and reduced-motion handling.
 - `src/components/agent-catalog.tsx`: accessible business-function filters and detailed buildable agent pattern carousel.
-- `src/components/content-carousel.tsx`: named slide picker, finite previous and next controls, deep links, keyboard navigation, touch swipes, and reduced-motion behavior shared by the offerings, agent catalog, and workflow walkthroughs.
+- `src/components/content-carousel.tsx`: named slide picker, wrapping previous and next controls, 3-second autoplay, deep links, keyboard navigation, touch swipes, and reduced-motion behavior shared by the offerings and agent catalog.
 - `src/components/hero-headline-carousel.tsx`: six-message homepage H1 carousel with a stable shared frame, direct selectors, pause control, hover and focus pausing, and reduced-motion opt-out.
 - `src/components/platform-chips.tsx`: compact implementation-target chips for the ten restored AI, CRM, cloud, and open-model platforms.
 - `src/components/marketing-components.tsx`: shared section shells, headings, grids, gradient cards, workflow step flows, use-case flows, proof lists, CTA blocks, and image treatments.
@@ -42,17 +42,16 @@ Calm charcoal foundation with restrained complementary accents in `src/index.css
 
 Single mechanism: IntersectionObserver class toggles in `src/components/use-section-reveals.ts`. There is deliberately NO `animation-timeline: view()` anywhere.
 
-- Two observers with hysteresis: entry boundary pulled 15% inside both viewport edges (`enterRootMargin '-15% 0px -15% 0px'`), un-reveal ONLY when a section is fully offscreen plus 15% margin (`exitRootMargin '15% 0px 15% 0px'`). A reset while any part of a section is visible is forbidden.
-- Direction-aware: each section records the viewport edge it crossed in `data-reveal-from`; entering from below animates up, re-entering from above animates down.
-- Travel is capped inside the section padding budget: 64px for the section body, 32px for cards (`.reveal-pending` rules). Padding is py-28 mobile / lg:py-44 desktop, so transforms can never push pixels into a visible neighbor.
-- Transitions and the 80/160/240/320ms child stagger live ONLY on `.reveal-in`; a reset snaps instantly (invisible, since it only happens offscreen).
-- `prefers-reduced-motion`: fade-only variant, no travel/blur/scale.
+- One observer marks meaningful content surfaces visible when they approach either viewport edge. Once revealed, a surface stays visible for the rest of the page session.
+- Each surface uses one restrained perspective transition with a maximum 8 degree rotation and no blur.
+- Keyboard focus immediately reveals any pending surface without waiting for the transition, which keeps tab navigation reliable.
+- `prefers-reduced-motion` disables reveal transforms and transitions.
 - No-JS and unknown engines: content is visible by default; the hidden state is applied by JS right before observing.
 
 Past defects this design exists to prevent (all shipped and hit by Sam before being fixed):
 
 1. `animation-timeline: view()` left the last sections frozen mid-animation (contact stuck at opacity 0.25, 3px blur) because the document ends before the animation-range completes.
-2. One-shot reveals (unobserve after first fire) meant nothing animated on scroll up.
+2. Resetting already revealed content made keyboard navigation and scroll reversal unreliable.
 3. Un-revealing at bare viewport exit reset sections while still visible, piling mid-transition content into neighboring sections.
 4. Re-revealing at one-pixel entry made scroll-up animation finish before the section was visible, so users saw nothing.
 
@@ -87,7 +86,7 @@ Vite builds and prerenders nine HTML entry points so GitHub Pages serves each ro
 - `/agentic-engineering-training/`: hands-on agent engineering, evaluation, release, and incident operations
 - `/agent-evaluation/`: trace-based evaluation, release gates, and rollback
 
-Each focused page supplies its own canonical URL, social metadata, Service structured data, hero, buyer brief, selected Agent Lab scenario, selected offering, and booking language. Focused pages omit the broad agent catalog, general workflow carousel, and engagement explainer so they keep a shorter buying path. Every prerendered route includes plain internal links to all focused solutions, and the header wordmark links back to the homepage.
+Each focused page supplies its own canonical URL, social metadata, Service structured data, hero, buyer brief, selected offering, and booking language. Focused pages omit Agent Lab, the broad agent catalog, general workflow material, and the engagement explainer so they keep a shorter buying path without repeating the homepage. Every prerendered route includes plain internal links to all focused solutions, and the header wordmark links back to the homepage.
 
 ## Photography
 

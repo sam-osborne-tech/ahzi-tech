@@ -87,20 +87,50 @@ describe('SEO metadata', () => {
     }
   })
 
-  it('publishes valid structured data for the workflow selection offering', () => {
+  it('publishes one canonical organization, website, and workflow rescue service', () => {
     const data = structuredDataFrom('index.html')
     const service = data['@graph'].find((entry: { '@type': string }) => entry['@type'] === 'Service')
+    const organization = data['@graph'].find(
+      (entry: { '@type': string }) => entry['@type'] === 'Organization',
+    )
+    const website = data['@graph'].find(
+      (entry: { '@type': string }) => entry['@type'] === 'WebSite',
+    )
 
     expect(service).toMatchObject({
-      '@id': 'https://ahzi.tech/#workflow-selection-review',
-      name: 'Workflow Selection Review',
+      '@id': 'https://ahzi.tech/workflow-rescue/#service',
+      name: 'Workflow Rescue Review',
       provider: { '@id': 'https://ahzi.tech/#organization' },
       potentialAction: {
         '@type': 'ScheduleAction',
         target: 'https://calendar.app.google/iZFNmHDbrXwZFbQv5',
       },
-      url: 'https://ahzi.tech/#schedule',
+      url: 'https://ahzi.tech/workflow-rescue/',
     })
+    expect(website).toEqual({
+      '@id': 'https://ahzi.tech/#website',
+      '@type': 'WebSite',
+      name: 'Ahzi',
+      publisher: { '@id': 'https://ahzi.tech/#organization' },
+      url: 'https://ahzi.tech/',
+    })
+    expect(organization).not.toHaveProperty('telephone')
+    expect(organization.knowsAbout).toEqual(
+      expect.arrayContaining([
+        'AI transformation implementation',
+        'Salesforce AI implementation',
+        'Custom AI harnesses',
+        'Business-specific AI model systems',
+        'Agentic engineering training',
+      ]),
+    )
+  })
+
+  it('aligns the business AI harness metadata with its visible positioning', () => {
+    const html = htmlFor('business-ai-harness/index.html')
+
+    expect(html).toContain('Build a business-specific AI system')
+    expect(html).not.toMatch(/personalized business (?:brain|AI harness)/i)
   })
 
   it.each([
@@ -123,5 +153,9 @@ describe('SEO metadata', () => {
     expect(html).toContain(`<meta property="og:url" content="${canonical}"`)
     expect(service.url).toBe(canonical)
     expect(service.provider).toEqual({ '@id': 'https://ahzi.tech/#organization' })
+    expect(service.potentialAction).toEqual({
+      '@type': 'ScheduleAction',
+      target: 'https://calendar.app.google/iZFNmHDbrXwZFbQv5',
+    })
   })
 })
