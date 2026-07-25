@@ -1,4 +1,5 @@
 import { Route, Sparkles } from 'lucide-react'
+import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { siteContent } from '../content/site-content'
@@ -84,5 +85,14 @@ describe('marketing components', () => {
 
     expect(markup).toContain('target="_blank"')
     expect(markup).toContain('rel="noreferrer"')
+  })
+
+  it('keeps reveal motion separate from persistent card interactions', () => {
+    const styles = readFileSync('src/index.css', 'utf8')
+
+    expect(styles).toContain('animation: arcade-card-reveal')
+    expect(styles).toContain('@keyframes arcade-card-reveal')
+    expect(styles).not.toContain('.reveal-in article {\n  opacity: 1;\n  transform')
+    expect(styles).toContain('.arcade-shell article:is(:hover, :focus-within)')
   })
 })

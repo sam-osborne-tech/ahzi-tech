@@ -23,7 +23,7 @@ type FormChangeEvent = ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTe
 type UpdateValue = (field: keyof LeadIntakeValues) => (event: FormChangeEvent) => void
 
 const fieldClassName =
-  'mt-2 w-full rounded-md border border-[var(--line)] bg-[rgb(255_255_255_/_6%)] px-3 py-3 text-base text-[var(--foreground)] outline-none transition placeholder:text-[var(--foreground-subtle)] focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--accent-wash)]'
+  'mt-2 w-full rounded-md border border-[var(--line)] bg-[rgb(255_255_255_/_6%)] px-3 py-3 text-base text-[var(--foreground)] outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-[var(--foreground-subtle)] aria-[invalid=true]:border-[var(--accent-muted)] aria-[invalid=true]:bg-[var(--accent-wash)] focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--accent-wash)]'
 const labelClassName = 'text-sm font-semibold text-[var(--foreground)]'
 
 function createInitialValues(): LeadIntakeValues {
@@ -332,7 +332,7 @@ function SubmissionFeedback({
 
   return (
     <div
-      className="mt-5 rounded-md border border-[var(--accent-border)] bg-[var(--accent-wash)] p-4 text-sm leading-6 text-[var(--foreground)]"
+      className="status-enter mt-5 rounded-md border border-[var(--accent-border)] bg-[var(--accent-wash)] p-4 text-sm leading-6 text-[var(--foreground)]"
       role={submissionState === 'invalid' || submissionState === 'blocked' ? 'alert' : 'status'}
     >
       {message}

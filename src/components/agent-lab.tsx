@@ -35,7 +35,7 @@ import {
 import { SectionHeading, SectionShell } from './marketing-components'
 
 const controlButtonClass =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] disabled:cursor-not-allowed disabled:opacity-45'
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold transition hover:border-[var(--accent-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] disabled:cursor-not-allowed disabled:opacity-45'
 
 const stepIcons: Record<AgentLabStepKind, LucideIcon> = {
   approval: ShieldCheck,
@@ -122,7 +122,7 @@ function PolicyControl({
         {siteContent.agentLab.policies.map((option) => (
           <label
             className={cn(
-              'flex cursor-pointer items-start gap-3 rounded-md border p-3',
+              'flex cursor-pointer items-start gap-3 rounded-md border p-3 transition focus-within:outline-none focus-within:ring-2 focus-within:ring-[var(--ring)] focus-within:ring-offset-2 focus-within:ring-offset-[var(--ink)]',
               option.id === policy
                 ? 'border-[var(--accent)] bg-[var(--accent-wash)]'
                 : 'border-[var(--line)]',

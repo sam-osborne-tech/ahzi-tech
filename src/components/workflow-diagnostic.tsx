@@ -1,4 +1,5 @@
 import { ArrowUpRight, RotateCcw } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 import {
   assessWorkflowReadiness,
@@ -35,7 +36,7 @@ function Question({
           return (
             <label
               className={cn(
-                'flex cursor-pointer items-start gap-3 rounded-md border px-4 py-3 text-sm leading-6 transition',
+                'flex cursor-pointer items-start gap-3 rounded-md border px-4 py-3 text-sm leading-6 transition focus-within:outline-none focus-within:ring-2 focus-within:ring-[var(--ring)] focus-within:ring-offset-2 focus-within:ring-offset-[var(--background)]',
                 selected
                   ? 'border-[var(--accent)] bg-[var(--accent-wash)] text-[var(--foreground)]'
                   : 'border-[var(--line)] text-[var(--foreground-muted)] hover:border-[var(--accent-border)]',
@@ -63,6 +64,7 @@ function Question({
 
 export function WorkflowDiagnostic() {
   const [answers, setAnswers] = useState<ReadinessAnswers>({})
+  const reducedMotion = Boolean(useReducedMotion())
   const result = assessWorkflowReadiness(answers)
   const answeredCount = readinessQuestions.filter(
     ({ id }) => answers[id] !== undefined,
@@ -110,54 +112,61 @@ export function WorkflowDiagnostic() {
         aria-live="polite"
         className="photo-card rounded-md border border-[var(--line)] p-6 shadow-[var(--panel-shadow)] lg:sticky lg:top-24"
       >
-        {result ? (
-          <>
-            <div className="text-sm font-semibold text-[var(--accent-muted)]">
-              Readiness score {result.score}/10
-            </div>
-            <h3 className="mt-3 text-2xl font-semibold text-[var(--foreground)]">
-              {result.title}
-            </h3>
-            <p className="mt-4 text-sm leading-6 text-[var(--foreground-muted)]">
-              {result.body}
-            </p>
-            {result.focus.length ? (
-              <>
-                <h4 className="mt-6 text-sm font-semibold text-[var(--foreground)]">
-                  Focus next
-                </h4>
-                <ProofList className="mt-3" items={result.focus} />
-              </>
-            ) : null}
-            <Button className="mt-6" href={result.ctaTarget} size="lg">
-              {result.ctaLabel}
-              <ArrowUpRight aria-hidden="true" className="h-5 w-5" />
-            </Button>
-          </>
-        ) : (
-          <>
-            <div className="text-sm font-semibold text-[var(--accent-muted)]">
-              Readiness score
-            </div>
-            <h3 className="mt-3 text-2xl font-semibold text-[var(--foreground)]">
-              Complete all five questions.
-            </h3>
-            <p className="mt-4 text-sm leading-6 text-[var(--foreground-muted)]">
-              The score measures operating clarity, not model capability. It does not
-              send, store, or track your answers.
-            </p>
-            <ProofList
-              className="mt-6"
-              items={[
-                'One accountable owner',
-                'One observable trigger',
-                'Approved source systems',
-                'A bounded action and human gate',
-                'Representative evaluation evidence',
-              ]}
-            />
-          </>
-        )}
+        <motion.div
+          animate={{ opacity: 1, y: 0 }}
+          initial={reducedMotion ? false : { opacity: 0.62, y: 6 }}
+          key={result ? `result-${result.score}` : `pending-${answeredCount}`}
+          transition={{ duration: reducedMotion ? 0 : 0.2, ease: 'easeOut' }}
+        >
+          {result ? (
+            <>
+              <div className="text-sm font-semibold text-[var(--accent-muted)]">
+                Readiness score {result.score}/10
+              </div>
+              <h3 className="mt-3 text-2xl font-semibold text-[var(--foreground)]">
+                {result.title}
+              </h3>
+              <p className="mt-4 text-sm leading-6 text-[var(--foreground-muted)]">
+                {result.body}
+              </p>
+              {result.focus.length ? (
+                <>
+                  <h4 className="mt-6 text-sm font-semibold text-[var(--foreground)]">
+                    Focus next
+                  </h4>
+                  <ProofList className="mt-3" items={result.focus} />
+                </>
+              ) : null}
+              <Button className="mt-6" href={result.ctaTarget} size="lg">
+                {result.ctaLabel}
+                <ArrowUpRight aria-hidden="true" className="h-5 w-5" />
+              </Button>
+            </>
+          ) : (
+            <>
+              <div className="text-sm font-semibold text-[var(--accent-muted)]">
+                Readiness score
+              </div>
+              <h3 className="mt-3 text-2xl font-semibold text-[var(--foreground)]">
+                Complete all five questions.
+              </h3>
+              <p className="mt-4 text-sm leading-6 text-[var(--foreground-muted)]">
+                The score measures operating clarity, not model capability. It does not
+                send, store, or track your answers.
+              </p>
+              <ProofList
+                className="mt-6"
+                items={[
+                  'One accountable owner',
+                  'One observable trigger',
+                  'Approved source systems',
+                  'A bounded action and human gate',
+                  'Representative evaluation evidence',
+                ]}
+              />
+            </>
+          )}
+        </motion.div>
       </aside>
     </div>
   )

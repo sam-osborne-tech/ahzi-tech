@@ -1,4 +1,5 @@
 import { Bot } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 import {
   siteContent,
@@ -58,6 +59,7 @@ function AgentPanel({ agent }: { agent: AgentPatternContent }) {
 
 export function AgentCatalog() {
   const [filter, setFilter] = useState<AgentFilter>('All')
+  const reducedMotion = Boolean(useReducedMotion())
   const visiblePatterns = filterAgentPatterns(siteContent.agentCatalog.items, filter)
   const selectFilter = (option: AgentFilter) => {
     setFilter(option)
@@ -95,16 +97,23 @@ export function AgentCatalog() {
         <p aria-live="polite" className="sr-only">
           Showing {filter === 'All' ? 'all business functions' : filter} agents.
         </p>
-        <DisclosureGroup
-          ariaLabel="Agent catalog"
-          className="mt-8"
-          getItemId={agentDisclosureId}
-          groupId="agent-catalog"
-          items={visiblePatterns}
+        <motion.div
+          animate={{ opacity: 1, y: 0 }}
+          className="catalog-results"
+          initial={reducedMotion ? false : { opacity: 0.68, y: 6 }}
           key={filter}
-          renderPanel={(agent) => <AgentPanel agent={agent} />}
-          renderSummary={(agent) => <AgentSummary {...agent} />}
-        />
+          transition={{ duration: reducedMotion ? 0 : 0.2, ease: 'easeOut' }}
+        >
+          <DisclosureGroup
+            ariaLabel="Agent catalog"
+            className="mt-8"
+            getItemId={agentDisclosureId}
+            groupId="agent-catalog"
+            items={visiblePatterns}
+            renderPanel={(agent) => <AgentPanel agent={agent} />}
+            renderSummary={(agent) => <AgentSummary {...agent} />}
+          />
+        </motion.div>
       </div>
     </SectionShell>
   )

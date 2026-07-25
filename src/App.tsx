@@ -25,7 +25,11 @@ function SiteHeader() {
   return (
     <header className="arcade-header fixed inset-x-0 top-0 z-50 border-b border-[var(--line)] bg-[var(--background-glass)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
-        <a aria-label="Ahzi home" className="flex items-center gap-3" href="#top">
+        <a
+          aria-label="Ahzi home"
+          className={`flex items-center gap-3 ${foregroundHoverClass}`}
+          href="#top"
+        >
           <AhziWordmark />
         </a>
         <nav className="hidden items-center gap-6 text-sm text-[var(--foreground-muted)] xl:flex">
