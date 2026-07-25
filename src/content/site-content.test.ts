@@ -283,4 +283,20 @@ describe('site content', () => {
     expect(sectionIndexes.every((index) => index >= 0)).toBe(true)
     expect(sectionIndexes).toEqual([...sectionIndexes].sort((first, second) => first - second))
   })
+
+  it('resolves every navigation and call-to-action target in the rendered page', () => {
+    const markup = renderToStaticMarkup(createElement(App))
+    const targets = [
+      ...siteContent.nav.map(({ target }) => target),
+      ...siteContent.callsToAction.map(({ target }) => target),
+    ]
+
+    for (const target of targets) {
+      expect(target).toMatch(/^#[a-z0-9-]+$/)
+      expect(markup).toContain(`id="${target.slice(1)}"`)
+      expect(markup).toContain(`href="${target}"`)
+    }
+
+    expect(markup).toContain(`href="${siteContent.booking.bookingUrl}"`)
+  })
 })

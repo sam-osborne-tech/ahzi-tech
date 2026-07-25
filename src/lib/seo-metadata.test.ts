@@ -2,9 +2,11 @@
 
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { landingPages } from '../content/landing-content'
 
 const scriptStart = '<script type="application/ld+json">'
 const scriptEnd = '</script>'
+const siteOrigin = 'https://ahzi.tech'
 
 function htmlFor(relativePath: string) {
   return readFileSync(new URL(`../../${relativePath}`, import.meta.url), 'utf8')
@@ -21,6 +23,34 @@ function structuredDataFrom(relativePath: string) {
 }
 
 describe('SEO metadata', () => {
+  it('keeps the focused route inventory aligned with the sitemap and source pages', () => {
+    const sitemap = htmlFor('public/sitemap.xml')
+    const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(
+      ([, url]) => url,
+    )
+    const focusedUrls = landingPages.map(({ path }) => `${siteOrigin}${path}`)
+    const sourcePages = [
+      htmlFor('index.html'),
+      ...landingPages.map(({ path }) => htmlFor(`${path.slice(1)}index.html`)),
+    ]
+    const titles = sourcePages.map((html) => html.match(/<title>(.*?)<\/title>/)?.[1])
+    const descriptions = sourcePages.map(
+      (html) =>
+        html.match(/<meta\s+name="description"\s+content="([^"]+)"/s)?.[1],
+    )
+
+    expect(sitemapUrls).toEqual([`${siteOrigin}/`, ...focusedUrls])
+    expect(new Set(titles).size).toBe(sourcePages.length)
+    expect(new Set(descriptions).size).toBe(sourcePages.length)
+    expect(titles).not.toContain(undefined)
+    expect(descriptions).not.toContain(undefined)
+    for (const { path } of landingPages) {
+      const html = htmlFor(`${path.slice(1)}index.html`)
+
+      expect(html).toContain(`<link rel="canonical" href="${siteOrigin}${path}"`)
+    }
+  })
+
   it('publishes valid structured data for the workflow selection offering', () => {
     const data = structuredDataFrom('index.html')
     const service = data['@graph'].find((entry: { '@type': string }) => entry['@type'] === 'Service')
