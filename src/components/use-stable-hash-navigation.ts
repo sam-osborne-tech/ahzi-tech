@@ -9,10 +9,20 @@ function headerOffset() {
 }
 
 function scrollCurrentHashIntoView() {
-  const targetId = window.location.hash.slice(1)
-  if (!targetId) return
+  const encodedTargetId = window.location.hash.slice(1)
+  if (!encodedTargetId) return
 
-  const target = document.getElementById(targetId)
+  const targetId = (() => {
+    try {
+      return decodeURIComponent(encodedTargetId)
+    } catch {
+      return encodedTargetId
+    }
+  })()
+
+  const target =
+    document.getElementById(targetId) ??
+    document.getElementById(targetId.replace(/-(?:panel|slide)$/, ''))
   if (!target) return
 
   window.scrollTo({

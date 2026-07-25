@@ -79,10 +79,10 @@ function App() {
       <SiteHeader />
       <HeroSection hero={landing?.hero} />
       {landing ? <LandingFocusSection landing={landing} /> : null}
-      <AgentLab />
-      <OfferingsSection />
-      <AgentCatalog />
-      <UseCasesSection />
+      <AgentLab initialScenarioId={landing?.agentLabScenarioId} />
+      <OfferingsSection initialItemId={landing?.carouselDefaults.offeringId} />
+      <AgentCatalog initialAgentId={landing?.carouselDefaults.agentId} />
+      <UseCasesSection initialItemId={landing?.carouselDefaults.useCaseId} />
       <ProofSection />
       <EngagementSection />
       <ReadinessSection />

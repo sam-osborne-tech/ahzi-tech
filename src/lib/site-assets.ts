@@ -18,7 +18,6 @@ export const sectionPhotos = {
   hero: photo('photos/hero-san-francisco.webp', 936, 1024),
   audiences: photo('photos/operations-containers.webp', 1600, 1067),
   benefits: photo('photos/document-archive.webp', 1600, 1034),
-  platforms: photo('photos/platform-patch-panel.webp', 1024, 865),
   approach: photo('photos/pipeline-circuit.webp', 1024, 684),
   why: photo('photos/enterprise-racks.webp', 1600, 1067),
   outputs: photo('photos/outputs-linotype.webp', 1024, 683),

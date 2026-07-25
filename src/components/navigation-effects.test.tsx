@@ -64,6 +64,7 @@ function HashNavigationFixture() {
     <>
       <header>Header</header>
       <section id="target">Target</section>
+      <section id="legacy-target">Legacy target</section>
     </>
   )
 }
@@ -193,5 +194,33 @@ describe('navigation effects', () => {
     )
 
     unmount()
+  })
+
+  it('scrolls legacy panel hashes to their current carousel target', async () => {
+    window.history.replaceState(null, '', '#legacy-target-panel')
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 100 })
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      callback(0)
+      return 1
+    })
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const height = this.tagName === 'HEADER' ? 64 : 200
+      const top = this.id === 'legacy-target' ? 300 : 0
+
+      return makeRect(top, height)
+    })
+
+    render(<HashNavigationFixture />)
+
+    await waitFor(() =>
+      expect(scrollTo).toHaveBeenCalledWith({
+        behavior: 'auto',
+        top: 320,
+      }),
+    )
   })
 })

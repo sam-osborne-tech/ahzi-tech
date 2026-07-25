@@ -1,7 +1,13 @@
 import type { HeroContent } from './site-content'
 
 export type LandingContent = {
+  agentLabScenarioId?: string
   buyerQuestions: readonly string[]
+  carouselDefaults: {
+    agentId?: string
+    offeringId?: string
+    useCaseId?: string
+  }
   hero: HeroContent
   id: string
   outcome: string
@@ -18,11 +24,17 @@ const sharedCtas = [
 
 export const landingPages = [
   {
+    agentLabScenarioId: 'service-triage',
     buyerQuestions: [
       'Which event creates or changes the spreadsheet record?',
       'Which system or source is authoritative when values conflict?',
       'Where must a person approve, resolve an exception, or stop the workflow?',
     ],
+    carouselDefaults: {
+      agentId: undefined,
+      offeringId: 'offering-workflow-selection',
+      useCaseId: undefined,
+    },
     hero: {
       badge: 'Workflow rescue',
       body:
@@ -51,11 +63,17 @@ export const landingPages = [
     sectionTitle: 'Rescue the handoff before replacing the whole process.',
   },
   {
+    agentLabScenarioId: 'service-triage',
     buyerQuestions: [
       'Which case event should trigger the agent?',
       'Which records and policies are authoritative?',
       'Which field, queue, or customer action requires approval?',
     ],
+    carouselDefaults: {
+      agentId: 'crm-service-triage',
+      offeringId: 'offering-production-agent',
+      useCaseId: 'use-case-service-triage',
+    },
     hero: {
       badge: 'Salesforce service operations',
       body:
@@ -84,11 +102,17 @@ export const landingPages = [
     sectionTitle: 'Define the case boundary before adding autonomy.',
   },
   {
+    agentLabScenarioId: 'field-service-dispatch',
     buyerQuestions: [
       'Which event creates or changes the work order?',
       'Which system is authoritative for the customer, site, asset, schedule, and required part?',
       'Who approves dispatch changes, customer commitments, and exception handling?',
     ],
+    carouselDefaults: {
+      agentId: 'field-service-dispatch',
+      offeringId: 'offering-production-agent',
+      useCaseId: 'use-case-field-service',
+    },
     hero: {
       badge: 'Field service operations',
       body:
@@ -117,11 +141,17 @@ export const landingPages = [
     sectionTitle: 'Connect the service systems without hiding the dispatch decision.',
   },
   {
+    agentLabScenarioId: 'contract-extraction',
     buyerQuestions: [
       'Which fields or clauses change a business decision?',
       'What source evidence must accompany every value?',
       'Who adjudicates missing, conflicting, or low-confidence records?',
     ],
+    carouselDefaults: {
+      agentId: 'contract-intelligence',
+      offeringId: 'offering-document-intelligence',
+      useCaseId: 'use-case-contract-data',
+    },
     hero: {
       badge: 'Contract intelligence',
       body:
@@ -150,11 +180,17 @@ export const landingPages = [
     sectionTitle: 'Build the review queue into the data pipeline.',
   },
   {
+    agentLabScenarioId: 'account-preparation',
     buyerQuestions: [
       'Which event should trigger a renewal, forecast, territory, or capacity decision?',
       'Which CRM, contract, billing, support, or planning record is authoritative when values conflict?',
       'Who approves ownership, forecast, pricing, and customer-facing changes?',
     ],
+    carouselDefaults: {
+      agentId: 'revenue-account-prep',
+      offeringId: 'offering-production-agent',
+      useCaseId: 'use-case-revenue-operations',
+    },
     hero: {
       badge: 'Revenue operations',
       body:
@@ -183,11 +219,17 @@ export const landingPages = [
     sectionTitle: 'Make the revenue decision traceable before automating the update.',
   },
   {
+    agentLabScenarioId: 'release-evaluation',
     buyerQuestions: [
       'Which representative cases define an acceptable release?',
       'Which intermediate decisions and tool calls need scoring?',
       'Who owns thresholds, exceptions, rollback, and the next release?',
     ],
+    carouselDefaults: {
+      agentId: 'agent-release-watchdog',
+      offeringId: 'offering-agent-operations',
+      useCaseId: 'use-case-agent-release',
+    },
     hero: {
       badge: 'Agent evaluation and operations',
       body:

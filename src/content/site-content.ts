@@ -245,6 +245,25 @@ const agentPatterns = [
   },
   {
     actions:
+      'Assemble job context, verify coverage and parts, compare schedule capacity, propose a technician and time window, and isolate conflicts.',
+    businessFunction: 'Operations',
+    evidence:
+      'Work-order source links, entitlement and parts checks, schedule snapshot, dispatch approval, accepted updates, and exception status.',
+    humanGate:
+      'A field operations owner approves assignments and customer commitments, resolves parts or coverage conflicts, and can cancel the plan.',
+    id: 'field-service-dispatch',
+    outcome:
+      'A dispatch-ready work order with owned exceptions and governed system updates.',
+    readsFrom:
+      'CRM customer and site records, field service work orders, asset history, entitlement, parts inventory, technician skills, and schedule capacity.',
+    title: 'Field service dispatch agent',
+    trigger:
+      'A work order is created, reprioritized, rescheduled, or blocked before dispatch.',
+    writes:
+      'Stage an approved assignment, schedule, work-order note, and customer update while routing unresolved constraints to operations.',
+  },
+  {
+    actions:
       'Validate completeness, normalize fields, match records, request missing items, and assemble the next-step packet.',
     businessFunction: 'Operations',
     evidence:
@@ -388,6 +407,33 @@ const agentLabScenarios = [
   },
   {
     action:
+      'Prepare a technician, time window, parts plan, and allowed updates through the field service tools.',
+    evaluation:
+      'Verify source coverage, schedule and parts constraints, approval ownership, accepted updates, and trace completeness.',
+    id: 'field-service-dispatch',
+    label: 'Field dispatch',
+    plan: [
+      'Reconcile the work order with site, asset, entitlement, parts, and schedule context.',
+      'Propose a dispatch plan and separate routine updates from customer or assignment commitments.',
+    ],
+    reads: [
+      'Sample field service work order',
+      'Sample customer, site, and asset records',
+      'Sample parts and technician capacity',
+      'Approved dispatch and entitlement policy',
+    ],
+    risk: 'controlled',
+    riskReason:
+      'The run can change an assignment or customer commitment, so the field operations owner must approve the dispatch plan.',
+    summary:
+      'A work order needs a technician and time window, but parts, coverage, and schedule context sit across separate systems.',
+    trigger:
+      'Sample work order submitted for dispatch preparation.',
+    write:
+      'Apply the approved sample assignment and notes, then record accepted values and unresolved exceptions.',
+  },
+  {
+    action:
       'Extract the target terms, compare related dates, and send conflicts to the document exception queue.',
     evaluation:
       'Check every required field, source citation, exception rule, and the full sample population manifest.',
@@ -437,6 +483,33 @@ const agentLabScenarios = [
     trigger: 'Sample account review requested by the opportunity owner.',
     write:
       'Save the sample internal brief and proposed tasks. Keep source CRM records unchanged.',
+  },
+  {
+    action:
+      'Compare versions, isolate regressions, and prepare a ship, hold, remediate, or rollback decision.',
+    evaluation:
+      'Verify case coverage, threshold ownership, trace completeness, regression evidence, and rollback triggers.',
+    id: 'release-evaluation',
+    label: 'Release evaluation',
+    plan: [
+      'Run the candidate and baseline across the approved regression set.',
+      'Score final answers, retrieval, tool calls, approvals, and exception handling.',
+    ],
+    reads: [
+      'Versioned representative cases',
+      'Step-level execution traces',
+      'Deterministic scorer output',
+      'Domain reviewer annotations',
+    ],
+    risk: 'controlled',
+    riskReason:
+      'The run can change deployment state, so the release owner must approve the ship, hold, or rollback decision.',
+    summary:
+      'A prompt, model, tool, or retrieval change is ready for a release decision.',
+    trigger:
+      'Sample agent release candidate submitted with its representative case set.',
+    write:
+      'Record the decision, freeze or promote the candidate, and attach failed cases to the next remediation cycle.',
   },
 ] as const satisfies readonly AgentLabScenarioContent[]
 
@@ -511,7 +584,7 @@ export const siteContent = {
     heading: {
       badge: 'Agents we build',
       body:
-        'Filter by function, then open an agent to inspect its trigger, reads, actions, writes, human gate, and proof.',
+        'Filter by function, then browse each agent by trigger, reads, actions, writes, human gate, and proof.',
       title: 'Start with an owned business event.',
     },
     items: agentPatterns,
@@ -520,7 +593,7 @@ export const siteContent = {
     heading: {
       badge: 'Workflow walkthroughs',
       body:
-        'Open one path to inspect its systems, controls, exception route, and proof.',
+        'Browse each path from its source systems through controls, exceptions, and proof.',
       title: 'Run these workflows from event to accountable action.',
     },
     items: [
@@ -552,6 +625,32 @@ export const siteContent = {
       },
       {
         agentBehavior:
+          'The agent assembles the work-order context, checks entitlement and parts constraints, proposes a dispatch plan, and stages only the permitted updates.',
+        decisionEvidence:
+          'Representative routine, urgent, incomplete, rescheduled, and rejected jobs, plus schedule checks, accepted updates, and exception ownership support release.',
+        exceptionPath:
+          'Missing parts, conflicting asset records, coverage gaps, or a customer constraint stops the update and opens an operations review with source context.',
+        flow: [
+          'Work-order event',
+          'Site, asset, and entitlement context',
+          'Parts and schedule check',
+          'Dispatch owner approval',
+          'System updates and reconciliation',
+        ],
+        humanControls:
+          'The field service owner defines eligible assignments and updates, approves customer commitments, resolves exceptions, and can cancel or reroute the plan.',
+        id: 'use-case-field-service',
+        label: 'Field service dispatch',
+        summary:
+          'Prepare a dispatch decision across service systems while keeping commitments and exceptions owned.',
+        startingState:
+          'Dispatchers reconcile work orders, customer context, asset history, parts, and schedules across systems before they can commit the next action.',
+        systemMap:
+          'Intake and CRM to field service records, entitlement, inventory, and scheduling to an approved dispatch action, with exception and audit records beside each update.',
+        title: 'An owned field service dispatch path',
+      },
+      {
+        agentBehavior:
           'The pipeline detects whether OCR is required, extracts the target terms, normalizes values, links every field to its source, and classifies uncertainty.',
         decisionEvidence:
           'A field-level reference set, source coverage, exception tests, record counts, deterministic cross-checks, and the reviewer ledger support publication.',
@@ -578,6 +677,32 @@ export const siteContent = {
       },
       {
         agentBehavior:
+          'The agent reconciles the approved inputs, identifies source conflicts, prepares the renewal or forecast decision, and stages permitted CRM and planning updates.',
+        decisionEvidence:
+          'Representative new, renewal, incomplete, override, and rejected cases, source-priority checks, calculation tests, approvals, and reconciliation support release.',
+        exceptionPath:
+          'Conflicting dates, values, ownership, stage, or customer context holds the recommendation and routes a cited conflict packet to the revenue owner.',
+        flow: [
+          'Revenue event',
+          'CRM, contract, and billing context',
+          'Source reconciliation and calculation',
+          'Revenue owner decision',
+          'Approved updates and audit',
+        ],
+        humanControls:
+          'Revenue operations owns the source hierarchy and calculations, approves forecast and ownership changes, and controls customer-facing follow-up.',
+        id: 'use-case-revenue-operations',
+        label: 'Revenue operations',
+        summary:
+          'Replace spreadsheet reconciliation with a source-linked renewal or forecast decision.',
+        startingState:
+          'Revenue teams copy CRM, contract, billing, support, and planning inputs into spreadsheets before they can resolve a renewal or forecast decision.',
+        systemMap:
+          'CRM, contract, billing, support, and capacity records to a reconciled decision packet to governed planning and CRM actions, with conflicts held for review.',
+        title: 'A source-linked revenue decision path',
+      },
+      {
+        agentBehavior:
           'The copilot retrieves approved context, cites the relevant source, plans an allowed tool call, records intermediate decisions, and surfaces uncertainty.',
         decisionEvidence:
           'Versioned evaluation cases, step-level traces, deterministic checks, calibrated review, override tests, regression results, and an operating plan support rollout.',
@@ -601,6 +726,32 @@ export const siteContent = {
         systemMap:
           'Product interface to identity and approved knowledge to model and tool gateway to application action, with tracing, evaluation, and release controls around the path.',
         title: 'An embedded copilot with a release gate',
+      },
+      {
+        agentBehavior:
+          'The evaluation runner compares the baseline and candidate, scores final and intermediate steps, classifies regressions, and prepares the release decision.',
+        decisionEvidence:
+          'Versioned cases, baseline comparison, step-level traces, deterministic checks, calibrated review, regression ownership, and rollback triggers support the gate.',
+        exceptionPath:
+          'A failed threshold, missing trace, unowned regression, or rollback gap holds the release and creates a remediation item with the failed evidence attached.',
+        flow: [
+          'Release candidate',
+          'Representative case run',
+          'Step and result scoring',
+          'Release owner decision',
+          'Deploy, hold, or rollback record',
+        ],
+        humanControls:
+          'Product and domain owners calibrate the rubric, own threshold changes, approve the release state, and retain rollback authority.',
+        id: 'use-case-agent-release',
+        label: 'Agent release operations',
+        summary:
+          'Turn traces and failures into a repeatable ship, hold, remediate, or rollback decision.',
+        startingState:
+          'A demo appears useful, but the team lacks a versioned case set, comparable traces, owned thresholds, and an explicit rollback decision.',
+        systemMap:
+          'Release candidate and baseline to representative cases and trace capture to scoring and review queues to the deployment gate and rollback record.',
+        title: 'A versioned agent release gate',
       },
     ] satisfies UseCaseContent[],
   },

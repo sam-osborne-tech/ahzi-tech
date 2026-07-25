@@ -11,7 +11,7 @@ import {
   filterAgentPatterns,
   type AgentFilter,
 } from './agent-catalog-model'
-import { DisclosureGroup } from './disclosure-group'
+import { ContentCarousel } from './content-carousel'
 import {
   SectionHeading,
   SectionShell,
@@ -28,7 +28,7 @@ function AgentDetail({ body, label }: { body: string; label: string }) {
   )
 }
 
-function agentDisclosureId(agent: AgentPatternContent) {
+function agentCarouselId(agent: AgentPatternContent) {
   return `agent-${agent.id}`
 }
 
@@ -57,7 +57,7 @@ function AgentPanel({ agent }: { agent: AgentPatternContent }) {
   )
 }
 
-export function AgentCatalog() {
+export function AgentCatalog({ initialAgentId }: { initialAgentId?: string }) {
   const [filter, setFilter] = useState<AgentFilter>('All')
   const reducedMotion = Boolean(useReducedMotion())
   const visiblePatterns = filterAgentPatterns(siteContent.agentCatalog.items, filter)
@@ -104,11 +104,13 @@ export function AgentCatalog() {
           key={filter}
           transition={{ duration: reducedMotion ? 0 : 0.2, ease: 'easeOut' }}
         >
-          <DisclosureGroup
+          <ContentCarousel
             ariaLabel="Agent catalog"
             className="mt-8"
-            getItemId={agentDisclosureId}
+            getItemId={agentCarouselId}
+            getItemLabel={({ title }) => title}
             groupId="agent-catalog"
+            initialItemId={initialAgentId ? `agent-${initialAgentId}` : undefined}
             items={visiblePatterns}
             renderPanel={(agent) => <AgentPanel agent={agent} />}
             renderSummary={(agent) => <AgentSummary {...agent} />}

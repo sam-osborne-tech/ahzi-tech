@@ -23,6 +23,19 @@ describe('AgentLab', () => {
     expect(markup).toContain('aria-current="step"')
   })
 
+  it('opens on a route-specific scenario when provided', () => {
+    const markup = renderToStaticMarkup(
+      <AgentLab initialScenarioId="contract-extraction" />,
+    )
+
+    expect(markup).toMatch(
+      /<button[^>]*aria-selected="true"[^>]*id="agent-lab-tab-contract-extraction"/,
+    )
+    expect(markup).toContain(
+      'aria-labelledby="agent-lab-tab-contract-extraction"',
+    )
+  })
+
   it('holds a review-every-action run at its human approval gate', () => {
     const scenario = siteContent.agentLab.scenarios[0]
     const approvalIndex = buildAgentLabRun(scenario, 'review-every-action', null)
@@ -66,11 +79,11 @@ describe('AgentLab', () => {
   })
 
   it('supports keyboard tab movement without trapping focus', () => {
-    expect(nextScenarioTabIndex(0, 'ArrowRight', 3)).toBe(1)
-    expect(nextScenarioTabIndex(0, 'ArrowLeft', 3)).toBe(2)
-    expect(nextScenarioTabIndex(1, 'Home', 3)).toBe(0)
-    expect(nextScenarioTabIndex(1, 'End', 3)).toBe(2)
-    expect(nextScenarioTabIndex(1, 'Tab', 3)).toBe(1)
+    expect(nextScenarioTabIndex(0, 'ArrowRight', 4)).toBe(1)
+    expect(nextScenarioTabIndex(0, 'ArrowLeft', 4)).toBe(3)
+    expect(nextScenarioTabIndex(1, 'Home', 4)).toBe(0)
+    expect(nextScenarioTabIndex(1, 'End', 4)).toBe(3)
+    expect(nextScenarioTabIndex(1, 'Tab', 4)).toBe(1)
   })
 
   it('removes trace animation when reduced motion is requested', () => {

@@ -18,9 +18,10 @@ Vite + React 19 + TypeScript + Tailwind 4 (via `@tailwindcss/vite`), with `motio
 - `src/content/site-content.ts`: typed offerings, agent patterns, Agent Lab scenarios, deep use cases, proof, controls, readiness, booking, and CTA routes.
 - `src/content/landing-content.ts`: buyer-specific entry content and path mapping for workflow rescue, Salesforce service, field service operations, contract intelligence, revenue operations, and agent evaluation.
 - `src/components/agent-lab.tsx`: manual synthetic run trace with scenario tabs, approval policy, human decision branch, evaluation evidence, keyboard navigation, and reduced-motion handling.
-- `src/components/agent-catalog.tsx`: accessible business-function filters and detailed buildable agent pattern disclosures.
+- `src/components/agent-catalog.tsx`: accessible business-function filters and detailed buildable agent pattern carousel.
+- `src/components/content-carousel.tsx`: named slide picker, finite previous and next controls, deep links, keyboard navigation, touch swipes, and reduced-motion behavior shared by the offerings, agent catalog, and workflow walkthroughs.
 - `src/components/marketing-components.tsx`: shared section shells, headings, grids, gradient cards, workflow step flows, use-case flows, proof lists, CTA blocks, and image treatments.
-- `src/components/site-sections.tsx`: focused business sections for the promise, productized offerings, deep use cases, public proof and controls, readiness, booking, and conversion.
+- `src/components/site-sections.tsx`: focused business sections for the promise, productized offerings, deep use cases, public proof, a source-to-release evidence chain, readiness, booking, and conversion.
 - `src/components/workflow-diagnostic.tsx`: five-question local readiness assessment. Answers remain in browser memory and are never transmitted.
 - `src/index.css`: theme variables, reveal state machine CSS, photo treatment, all custom styling.
 - `src/components/`: `scroll-progress.tsx` provides the top progress bar and section dots; `use-section-reveals.ts` owns the reveal state machine.
@@ -30,7 +31,7 @@ Commands: `npm run test` (Vitest), `npm run build` (tsc + Vite), `npm run lint` 
 
 ## Design system
 
-Calm dark professional, Tribe.ai-inspired scroll storytelling. Single accent `--accent: #5b9dd9` plus gray-blue muted tones and neutrals in `src/index.css` `:root`. No neon, no magenta, no bright green, no glow shadows, no arcade styling; all of that was shipped once and explicitly removed by Sam's direction. Shared tint variables `--accent-border` and `--accent-wash` drive borders and washes; do not hardcode new rgb accents. Content cards over photography use the shared opaque layered `--photo-card-*` gradients, never a flat navy fill or translucent glass surface; photography stays visible around the card bounds.
+Calm monochrome professional with black, gray, and white tokens in `src/index.css` `:root`. White is the single action accent. Thin gray boundaries, restrained motion, named carousel selectors, strong type hierarchy, and product-native evidence flows provide the visual structure. No blue, neon, magenta, bright green, glow shadows, or arcade styling. Shared tint variables `--accent-border` and `--accent-wash` drive borders and washes; do not hardcode new color accents. Content cards over photography use the shared opaque layered `--photo-card-*` gradients, never a flat color fill or translucent glass surface; grayscale photography stays visible around the card bounds.
 
 ## Reveal state machine (do not regress this)
 
@@ -81,15 +82,14 @@ Each focused page supplies its own canonical URL, social metadata, and Service s
 
 ## Photography
 
-Current images in `public/photos/` (self-hosted WebP, lazy loaded, explicit width/height, duotoned by `.section-photo`/`.inset-photo` CSS toward the calm blue behind a readability gradient):
+Current images in `public/photos/` (self-hosted WebP, lazy loaded, explicit width/height, converted to grayscale by `.section-photo`/`.inset-photo` CSS behind a black readability gradient):
 
 - `hero-san-francisco.webp`: backdrop, hero
 - `operations-containers.webp`: backdrop, `#offerings`
 - `document-archive.webp`: backdrop, `#use-cases`
-- `platform-patch-panel.webp`: inset, `#proof`
 - `pipeline-circuit.webp`: subdued backdrop, `#agent-lab`
 - `enterprise-racks.webp`: backdrop, `#proof`
-- `outputs-linotype.webp`: backdrop, `#agent-catalog`, and inset, `#proof`
+- `outputs-linotype.webp`: backdrop, `#agent-catalog`
 - `first-sprint-blueprints.webp`: backdrop, `#engagement`
 - `build-terminal.webp`: inset card, `#engagement`
 - `contact-cranes.webp`: backdrop, `#contact`
@@ -112,4 +112,4 @@ Use the native `user-browser` MCP for local visual verification when it is healt
 
 Recent commit themes, newest first: photography + contact audit (`ab07cf6`), concrete copy rewrite (`9f72b24`), scroll-up pile-up fix (`46d60fb`), scroll-up visibility + spacing + stronger motion (`63d5842`), direction-aware reveals (`243caac`), re-triggerable reveals + customer-outcome hero (`5e7c4ba`), hero overlap fix (`63e1e37`), IntersectionObserver migration (`73932e8`), calm-blue palette (`902cf9e` and `c24fac5`), professional restyle (`4655fba`), initial scroll experience (`2b36e4f`).
 
-If the palette ever changes, regenerate BOTH `public/ahzi-logo.png` (from `ahzi_logo_source.svg`, render at 1024x1024) and `public/ahzi-social-v2.png` (1200x630, same design tokens), or the brand assets drift from the site.
+If the palette ever changes, regenerate BOTH `public/ahzi-logo.png` (from `ahzi_logo_source.svg`, render at 1024x1024) and `public/ahzi-social-v2.png` (from `ahzi_social_source.svg`, render at 1200x630), or the brand assets drift from the site.

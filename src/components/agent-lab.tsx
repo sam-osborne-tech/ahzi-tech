@@ -72,7 +72,7 @@ function ScenarioTabs({
   return (
     <div
       aria-label="Agent scenarios"
-      className="grid gap-2 sm:grid-cols-3"
+      className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5"
       role="tablist"
     >
       {scenarios.map((scenario, index) => {
@@ -302,8 +302,15 @@ function RunNavigation({
   )
 }
 
-export function AgentLab() {
-  const [state, dispatch] = useReducer(agentLabReducer, initialAgentLabState)
+export function AgentLab({
+  initialScenarioId,
+}: {
+  initialScenarioId?: string
+}) {
+  const [state, dispatch] = useReducer(agentLabReducer, {
+    ...initialAgentLabState,
+    scenarioId: scenarioById(initialScenarioId ?? '').id,
+  })
   const reducedMotion = Boolean(useReducedMotion())
   const scenario = scenarioById(state.scenarioId)
   const run = buildAgentLabRun(scenario, state.policy, state.decision)

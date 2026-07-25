@@ -202,8 +202,8 @@ describe('site content', () => {
     siteContent.agentCatalog.items.forEach(assertCompleteAgent)
   })
 
-  it('defines three sample Agent Lab scenarios with full run evidence', () => {
-    expect(siteContent.agentLab.scenarios).toHaveLength(3)
+  it('defines five sample Agent Lab scenarios with full run evidence', () => {
+    expect(siteContent.agentLab.scenarios).toHaveLength(5)
     for (const scenario of siteContent.agentLab.scenarios) {
       expect(scenario.trigger).toBeTruthy()
       expect(scenario.reads.length).toBeGreaterThanOrEqual(3)
@@ -214,25 +214,26 @@ describe('site content', () => {
     }
   })
 
-  it('deepens exactly three use cases with controls and exception paths', () => {
-    expect(siteContent.useCases.items).toHaveLength(3)
+  it('deepens six use cases with controls and exception paths', () => {
+    expect(siteContent.useCases.items).toHaveLength(6)
     siteContent.useCases.items.forEach(assertCompleteUseCase)
   })
 
-  it('keeps disclosure groups compact while retaining every detail in the HTML', () => {
+  it('keeps carousel groups focused while retaining every detail in the HTML', () => {
     const markup = renderToStaticMarkup(createElement(App))
-    const disclosureIds = [
+    const carouselIds = [
       ...siteContent.offerings.items.map(({ id }) => id),
       ...siteContent.agentCatalog.items.map(({ id }) => `agent-${id}`),
       ...siteContent.useCases.items.map(({ id }) => id),
     ]
 
-    expect(new Set(disclosureIds).size).toBe(disclosureIds.length)
-    expect(markup.match(/aria-expanded="false"/g)).toHaveLength(disclosureIds.length)
-    expect(markup).not.toContain('aria-expanded="true"')
-    disclosureIds.forEach((id) => {
+    expect(new Set(carouselIds).size).toBe(carouselIds.length)
+    expect(markup.match(/aria-roledescription="carousel"/g)).toHaveLength(3)
+    carouselIds.forEach((id) => {
       expect(markup).toContain(`id="${id}"`)
-      expect(markup).toContain(`id="${id}-panel"`)
+      expect(markup).toContain(`id="${id}-slide"`)
+      expect(markup).toContain(`id="${id}-picker"`)
+      expect(markup).toContain(`aria-controls="${id}"`)
     })
     siteContent.useCases.items.forEach(({ decisionEvidence }) =>
       expect(markup).toContain(decisionEvidence),

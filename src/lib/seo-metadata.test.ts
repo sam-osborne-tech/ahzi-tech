@@ -45,6 +45,7 @@ describe('SEO metadata', () => {
     expect(titles).not.toContain(undefined)
     expect(descriptions).not.toContain(undefined)
     for (const html of sourcePages) {
+      expect(html).toContain('<meta name="theme-color" content="#050505"')
       expect(html).toContain(
         `<meta property="og:image" content="${siteOrigin}/ahzi-social-v2.png"`,
       )

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { siteContent } from './site-content'
 import { landingForPath, landingPages } from './landing-content'
 
 describe('landing content routing', () => {
@@ -21,6 +22,36 @@ describe('landing content routing', () => {
       expect(page.buyerQuestions).toHaveLength(3)
       expect(page.proof).toHaveLength(4)
     }
+  })
+
+  it('points focused pages at existing relevant interactive content', () => {
+    const scenarioIds = new Set(siteContent.agentLab.scenarios.map(({ id }) => id))
+    const offeringIds = new Set(siteContent.offerings.items.map(({ id }) => id))
+    const agentIds = new Set(siteContent.agentCatalog.items.map(({ id }) => id))
+    const useCaseIds = new Set(siteContent.useCases.items.map(({ id }) => id))
+
+    for (const { agentLabScenarioId, carouselDefaults } of landingPages) {
+      expect(scenarioIds).toContain(agentLabScenarioId)
+      if (carouselDefaults.offeringId) {
+        expect(offeringIds).toContain(carouselDefaults.offeringId)
+      }
+      if (carouselDefaults.agentId) {
+        expect(agentIds).toContain(carouselDefaults.agentId)
+      }
+      if (carouselDefaults.useCaseId) {
+        expect(useCaseIds).toContain(carouselDefaults.useCaseId)
+      }
+    }
+  })
+
+  it('keeps service landing pages aligned with their dedicated walkthroughs', () => {
+    expect(landingForPath('/salesforce-service/')?.carouselDefaults.useCaseId).toBe(
+      'use-case-service-triage',
+    )
+    const fieldService = landingForPath('/field-service-operations/')
+    expect(fieldService?.agentLabScenarioId).toBe('field-service-dispatch')
+    expect(fieldService?.carouselDefaults.agentId).toBe('field-service-dispatch')
+    expect(fieldService?.carouselDefaults.useCaseId).toBe('use-case-field-service')
   })
 
   it('keeps focused buyer copy concrete and free of unsupported claims', () => {

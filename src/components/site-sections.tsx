@@ -19,7 +19,7 @@ import {
   type OfferingContent,
 } from '../content/site-content'
 import { insetPhotos, sectionPhotos } from '../lib/site-assets'
-import { DisclosureGroup } from './disclosure-group'
+import { ContentCarousel } from './content-carousel'
 import { LeadIntakeForm } from './lead-intake-form'
 import { WorkflowDiagnostic } from './workflow-diagnostic'
 import {
@@ -125,7 +125,7 @@ export function LandingFocusSection({ landing }: { landing: LandingContent }) {
         <div className="mt-10 grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
           <GradientCard as="div" className="p-6">
             <h3 className="text-lg font-semibold text-[var(--foreground)]">
-              Operating proof
+              What the review covers
             </h3>
             <ProofList className="mt-5" items={landing.proof} />
           </GradientCard>
@@ -210,16 +210,18 @@ function useCaseId(useCase: (typeof siteContent.useCases.items)[number]) {
   return useCase.id
 }
 
-export function OfferingsSection() {
+export function OfferingsSection({ initialItemId }: { initialItemId?: string }) {
   return (
     <SectionShell id="offerings" photo={sectionPhotos.audiences} spacing="compact">
       <div className="mx-auto max-w-7xl">
         <SectionHeading icon={Boxes} {...siteContent.offerings.heading} />
-        <DisclosureGroup
+        <ContentCarousel
           ariaLabel="Ahzi offerings"
           className="mt-10"
           getItemId={offeringId}
+          getItemLabel={({ title }) => title}
           groupId="offerings"
+          initialItemId={initialItemId}
           items={siteContent.offerings.items}
           renderPanel={(offering) => <OfferingPanel offering={offering} />}
           renderSummary={(offering) => <OfferingSummary {...offering} />}
@@ -229,16 +231,18 @@ export function OfferingsSection() {
   )
 }
 
-export function UseCasesSection() {
+export function UseCasesSection({ initialItemId }: { initialItemId?: string }) {
   return (
     <SectionShell id="use-cases" photo={sectionPhotos.benefits} spacing="compact">
       <div className="mx-auto max-w-7xl">
         <SectionHeading align="center" icon={FileCheck2} {...siteContent.useCases.heading} />
-        <DisclosureGroup
+        <ContentCarousel
           ariaLabel="Workflow walkthroughs"
           className="mx-auto mt-10 max-w-5xl"
           getItemId={useCaseId}
+          getItemLabel={({ title }) => title}
           groupId="use-cases"
+          initialItemId={initialItemId}
           items={siteContent.useCases.items}
           renderPanel={(useCase) => <UseCaseFlow useCase={useCase} />}
           renderSummary={({ label, summary, title }) => (
@@ -261,6 +265,25 @@ export function UseCasesSection() {
 }
 
 export function ProofSection() {
+  const evidencePath = [
+    {
+      body: 'Purpose-specific records and access',
+      title: 'Approved sources',
+    },
+    {
+      body: 'Reads, actions, and exceptions',
+      title: 'Trace captured',
+    },
+    {
+      body: 'Consequential writes stay gated',
+      title: 'Owner approval',
+    },
+    {
+      body: 'Evaluation, decision record, and rollback',
+      title: 'Release evidence',
+    },
+  ] as const
+
   return (
     <SectionShell id="proof" photo={sectionPhotos.why} spacing="compact" surface="soft">
       <div className="mx-auto max-w-7xl">
@@ -281,11 +304,24 @@ export function ProofSection() {
             <h3 className="text-xl font-semibold text-[var(--foreground)]">Build controls</h3>
             <ProofList className="mt-5" items={siteContent.proof.controls} />
           </div>
+          <div className="border-t border-[var(--line)] pt-6 lg:col-span-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <h3 className="text-xl font-semibold text-[var(--foreground)]">Evidence path</h3>
+              <p className="text-sm text-[var(--foreground-subtle)]">
+                One inspectable chain from source to release.
+              </p>
+            </div>
+            <ol aria-label="Evidence path" className="evidence-chain mt-5">
+              {evidencePath.map(({ body, title }, index) => (
+                <li key={title}>
+                  <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <strong>{title}</strong>
+                  <small>{body}</small>
+                </li>
+              ))}
+            </ol>
+          </div>
         </GradientCard>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <InsetPhoto photo={sectionPhotos.platforms} />
-          <InsetPhoto photo={sectionPhotos.outputs} />
-        </div>
       </div>
     </SectionShell>
   )

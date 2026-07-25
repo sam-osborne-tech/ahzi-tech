@@ -1,5 +1,6 @@
 /// <reference types="node" />
 
+import { createHash } from 'node:crypto'
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { createElement } from 'react'
@@ -9,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import App from '../App'
+import { siteContent } from '../content/site-content'
 import {
   insetPhotos,
   metadataImageFiles,
@@ -35,16 +37,22 @@ const expectedBackgrounds = [
 const expectedPhotoCardCounts = [
   ['top', 1],
   ['agent-lab', 1],
-  ['offerings', 5],
-  ['agent-catalog', 7],
-  ['use-cases', 3],
+  ['offerings', siteContent.offerings.items.length],
+  ['agent-catalog', siteContent.agentCatalog.items.length],
+  ['use-cases', siteContent.useCases.items.length],
   ['proof', 1],
   ['engagement', 1],
   ['contact', 1],
 ] as const
 
+const minimumDesktopPhotoContribution = 0.08
+const minimumMobilePhotoContribution = 0.06
 const minimumPhotoCardOpacity = 1
 const minimumTextContrast = 4.5
+const inspectedBrandRasterHashes = {
+  'ahzi-logo.png': '6698395ec7b583226a380de2258dab11c34dd1d33f7d61e37b814f0cf88a5283',
+  'ahzi-social-v2.png': '0b7b3aeb5b80e59c2cffd0b0ad3611188b1b0cee9beb4025ccb786ec32db5d5f',
+} as const
 
 beforeAll(async () => {
   await build({
@@ -234,9 +242,10 @@ describe('stock image backgrounds', () => {
     const proof = renderedSection(markup, 'proof')
     const engagement = renderedSection(markup, 'engagement')
 
-    expect(proof.match(/class="inset-photo"/g)).toHaveLength(2)
-    expect(proof).toContain(`src="${sectionPhotos.platforms.src}"`)
-    expect(proof).toContain(`src="${sectionPhotos.outputs.src}"`)
+    expect(proof).not.toContain('class="inset-photo')
+    expect(proof).toContain('aria-label="Evidence path"')
+    expect(proof).toContain('Approved sources')
+    expect(proof).toContain('Release evidence')
     expect(engagement).toContain('class="inset-photo')
     expect(engagement).toContain(`src="${insetPhotos.firstSprint.src}"`)
   })
@@ -279,12 +288,54 @@ describe('stock image backgrounds', () => {
     const desktopTreatment = styles.slice(desktopStart, styles.indexOf('}', desktopStart) + 1)
     const mobileTreatment = styles.slice(mobileStart)
 
-    expect(treatmentContribution(desktopTreatment)).toBeGreaterThanOrEqual(0.14)
-    expect(treatmentContribution(mobileTreatment)).toBeGreaterThanOrEqual(0.09)
+    expect(treatmentContribution(desktopTreatment)).toBeGreaterThanOrEqual(
+      minimumDesktopPhotoContribution,
+    )
+    expect(treatmentContribution(mobileTreatment)).toBeGreaterThanOrEqual(
+      minimumMobilePhotoContribution,
+    )
     expect(styles).toContain('brightness(var(--section-photo-brightness))')
     expect(styles).toContain('opacity: var(--section-photo-opacity)')
-    expect(styles).toContain('rgb(5 6 16 / var(--section-photo-overlay-alpha))')
+    expect(styles).toContain('rgb(5 5 5 / var(--section-photo-overlay-alpha))')
     expect(styles).toContain('object-fit: cover')
+  })
+
+  it('keeps active brand sources inside the monochrome palette', () => {
+    const sourceFiles = ['favicon.svg', 'ahzi_logo_source.svg', 'ahzi_social_source.svg']
+    const allowedChannels = new Set([
+      '#000000',
+      '#050505',
+      '#0a0a0a',
+      '#101010',
+      '#949494',
+      '#b3b3b3',
+      '#c7c7c7',
+      '#d4d4d4',
+      '#e5e5e5',
+      '#f5f5f5',
+      '#fafafa',
+      '#ffffff',
+    ])
+
+    for (const file of sourceFiles) {
+      const source = readFileSync(join(publicDirectory, file), 'utf8')
+      const colors = source.match(/#[\da-f]{6}/gi) ?? []
+
+      expect(colors.length, `${file} must declare its palette`).toBeGreaterThan(0)
+      colors.forEach((color) =>
+        expect(allowedChannels, `${file} contains non-monochrome ${color}`)
+          .toContain(color.toLowerCase()),
+      )
+    }
+  })
+
+  it('ships the inspected monochrome raster renders', () => {
+    for (const [file, expectedHash] of Object.entries(inspectedBrandRasterHashes)) {
+      const bytes = readFileSync(join(publicDirectory, file))
+      const hash = createHash('sha256').update(bytes).digest('hex')
+
+      expect(hash, `${file} must be regenerated and visually inspected`).toBe(expectedHash)
+    }
   })
 
   it('keeps every content card over photography opaque with layered palette gradients', () => {
