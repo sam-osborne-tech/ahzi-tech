@@ -32,7 +32,6 @@ const expectedBackgrounds = [
   ['proof', sectionPhotos.why],
   ['readiness', sectionPhotos.approach],
   ['schedule', sectionPhotos.contact],
-  ['contact', sectionPhotos.contact],
 ] as const
 
 const expectedPhotoCardCounts = [
@@ -42,8 +41,7 @@ const expectedPhotoCardCounts = [
   ['agent-lab', 1],
   ['proof', 1],
   ['readiness', 2],
-  ['schedule', 1],
-  ['contact', 1],
+  ['schedule', 2],
 ] as const
 
 const minimumDesktopPhotoContribution = 0.08

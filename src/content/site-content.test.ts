@@ -30,7 +30,6 @@ function pageHeadings() {
     siteContent.booking.heading.title,
     ...siteContent.booking.details.map(({ title }) => title),
     siteContent.conversion.heading.title,
-    siteContent.conversion.formTitle,
   ]
 }
 
@@ -358,7 +357,6 @@ describe('site content', () => {
       siteContent.readiness.heading.title,
       siteContent.booking.heading.title,
       siteContent.conversion.heading.title,
-      siteContent.conversion.formTitle,
       ...siteContent.agentLab.scenarios.map(({ label }) => label),
       ...siteContent.offerings.items.map(({ title }) => title),
       ...siteContent.agentCatalog.items.map(({ title }) => title),

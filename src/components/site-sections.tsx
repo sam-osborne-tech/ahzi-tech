@@ -405,7 +405,17 @@ export function ReadinessSection({
   )
 }
 
-export function BookingSection({ landing }: { landing?: LandingContent }) {
+export function BookingSection({
+  contactNotice,
+  landing,
+  onPrepareDraft,
+  readinessResult,
+}: {
+  contactNotice: string
+  landing?: LandingContent
+  onPrepareDraft: (mailTo: string) => boolean
+  readinessResult?: ReadinessResult | null
+}) {
   const actions: CtaAction[] = [
     {
       icon: CalendarDays,
@@ -421,13 +431,26 @@ export function BookingSection({ landing }: { landing?: LandingContent }) {
     <SectionShell id="schedule" photo={sectionPhotos.contact} spacing="compact" surface="ink">
       <div className="mx-auto max-w-7xl">
         <SectionHeading icon={CalendarDays} tone="ink" {...heading} />
-        <GradientCard
-          as="div"
-          className="mt-10 grid gap-8 p-6 lg:grid-cols-[1.15fr_0.85fr]"
-          tone="ink"
-        >
-          <div>
-            <div className="grid gap-5 sm:grid-cols-3">
+        <div className="mt-10 grid items-start gap-5 xl:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
+          <GradientCard
+            as="div"
+            className="p-6 sm:p-7 xl:sticky xl:top-24"
+            tone="ink"
+          >
+            <div className="flex items-start gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-[var(--proof-wash)] text-[var(--proof-strong)]">
+                <CalendarDays aria-hidden="true" className="h-5 w-5" />
+              </span>
+              <div>
+                <h3 className="text-xl font-semibold text-[var(--ink-foreground)]">
+                  Book a live review
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-[var(--ink-muted)]">
+                  Choose an available time for a focused 30-minute Google Meet.
+                </p>
+              </div>
+            </div>
+            <div className="mt-6 grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
               {siteContent.booking.details.map(({ body, title }, index) => (
                 <div className="detail-surface p-4" key={title}>
                   <span className="text-xs font-semibold text-[var(--proof-strong)]">
@@ -438,45 +461,31 @@ export function BookingSection({ landing }: { landing?: LandingContent }) {
                 </div>
               ))}
             </div>
+            <div className="mt-6 flex items-center gap-3 text-[var(--ink-foreground)]">
+              <Video aria-hidden="true" className="h-5 w-5 text-[var(--proof-strong)]" />
+              <h3 className="font-semibold">Booking details</h3>
+            </div>
+            <ProofList
+              className="mt-4"
+              columns={2}
+              items={siteContent.booking.logistics}
+              tone="ink"
+            />
             <CtaBlock actions={actions} className="mt-7" />
             <p className="mt-4 text-xs leading-5 text-[var(--ink-muted)]">
               Opens the Ahzi booking page in Google Calendar. Available times are shown in
               your local time zone.
             </p>
+          </GradientCard>
+          <div className="scroll-mt-24" id="contact">
+            <LeadIntakeForm
+              blockedNotice={contactNotice}
+              formDescription={siteContent.conversion.heading.body}
+              formTitle={siteContent.conversion.heading.title}
+              onPrepareDraft={onPrepareDraft}
+              readinessResult={readinessResult}
+            />
           </div>
-          <div>
-            <div className="flex items-center gap-3 text-[var(--ink-foreground)]">
-              <Video aria-hidden="true" className="h-5 w-5 text-[var(--proof-strong)]" />
-              <h3 className="font-semibold">Booking details</h3>
-            </div>
-            <ProofList className="mt-5" items={siteContent.booking.logistics} tone="ink" />
-          </div>
-        </GradientCard>
-      </div>
-    </SectionShell>
-  )
-}
-
-export function ConversionSection({
-  contactNotice,
-  onPrepareDraft,
-  readinessResult,
-}: {
-  contactNotice: string
-  onPrepareDraft: (mailTo: string) => boolean
-  readinessResult?: ReadinessResult | null
-}) {
-  return (
-    <SectionShell id="contact" photo={sectionPhotos.contact} spacing="compact" surface="soft">
-      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:items-start">
-        <SectionHeading icon={Route} {...siteContent.conversion.heading} />
-        <div>
-          <LeadIntakeForm
-            blockedNotice={contactNotice}
-            formTitle={siteContent.conversion.formTitle}
-            onPrepareDraft={onPrepareDraft}
-            readinessResult={readinessResult}
-          />
         </div>
       </div>
     </SectionShell>

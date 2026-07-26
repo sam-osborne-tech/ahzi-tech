@@ -5,7 +5,6 @@ import { ScrollProgress } from './components/scroll-progress'
 import {
   AhziWordmark,
   BookingSection,
-  ConversionSection,
   HeroSection,
   LandingFocusSection,
   OfferingsSection,
@@ -120,9 +119,9 @@ function App({ pathname }: AppProps = {}) {
         )}
         <ProofSection />
         <ReadinessSection onResult={setReadinessResult} />
-        <BookingSection landing={landing} />
-        <ConversionSection
+        <BookingSection
           contactNotice={contactNotice}
+          landing={landing}
           onPrepareDraft={prepareLeadDraft}
           readinessResult={readinessResult}
         />

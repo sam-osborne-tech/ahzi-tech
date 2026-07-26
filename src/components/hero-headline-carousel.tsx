@@ -5,9 +5,11 @@ import { useHydratedReducedMotion } from '../lib/use-hydrated-reduced-motion'
 import { cn } from '../lib/utils'
 
 const rotationIntervalMs = 3000
-const transitionDurationMs = 420
+const transitionFallbackMs = 700
 const autoplayIntersectionRatio = 0.5
 const headlineLayerClassName = 'hero-headline-carousel__headline-layer'
+const headlineTypographyClassName =
+  'arcade-title text-balance text-5xl font-semibold leading-[0.98] text-[var(--foreground)] sm:text-7xl'
 const arrowClassName = 'hero-headline-carousel__arrow'
 
 type Direction = 'backward' | 'forward'
@@ -47,6 +49,10 @@ export function HeroHeadlineCarousel({
     setTransitionLocked(false)
     setExitingIndex(null)
   }, [])
+
+  const finishAnimatedTransition = useCallback(() => {
+    finishTransition()
+  }, [finishTransition])
 
   const changeHeadline = useCallback(
     (
@@ -145,7 +151,7 @@ export function HeroHeadlineCarousel({
 
     const timeoutId = window.setTimeout(
       finishTransition,
-      reducedMotion ? 0 : transitionDurationMs,
+      reducedMotion ? 0 : transitionFallbackMs,
     )
     return () => window.clearTimeout(timeoutId)
   }, [exitingIndex, finishTransition, reducedMotion])
@@ -177,9 +183,28 @@ export function HeroHeadlineCarousel({
             canRotate && 'hero-headline-carousel__stage--rotating',
           )}
         >
+          <div
+            aria-hidden="true"
+            className={cn(
+              headlineTypographyClassName,
+              'hero-headline-carousel__sizer',
+            )}
+          >
+            {headlines.map((headline) => (
+              <span
+                className="hero-headline-carousel__sizer-layer"
+                key={headline}
+              >
+                {headline}
+              </span>
+            ))}
+          </div>
           <h1
             aria-live="off"
-            className="arcade-title hero-headline-carousel__headline text-balance text-5xl font-semibold leading-[0.98] text-[var(--foreground)] sm:text-7xl"
+            className={cn(
+              headlineTypographyClassName,
+              'hero-headline-carousel__headline',
+            )}
           >
             {exitingHeadline ? (
               <span
@@ -187,6 +212,7 @@ export function HeroHeadlineCarousel({
                 className={headlineLayerClassName}
                 data-direction={direction}
                 data-exiting="true"
+                key={`exiting-${exitingIndex}`}
               >
                 {exitingHeadline}
               </span>
@@ -194,9 +220,10 @@ export function HeroHeadlineCarousel({
             <span
               className={headlineLayerClassName}
               data-active="true"
-              data-animated={Boolean(exitingHeadline)}
+              data-animated={Boolean(exitingHeadline) || undefined}
               data-direction={direction}
-              key={activeHeadline}
+              key={`active-${activeIndex}`}
+              onAnimationEnd={finishAnimatedTransition}
             >
               {activeHeadline}
             </span>
@@ -214,6 +241,7 @@ export function HeroHeadlineCarousel({
                 aria-disabled={transitionLocked}
                 aria-label="Previous headline"
                 className={arrowClassName}
+                data-direction="backward"
                 onClick={() =>
                   changeHeadline(activeIndexRef.current - 1, 'backward', true)
                 }
@@ -225,6 +253,7 @@ export function HeroHeadlineCarousel({
                 aria-disabled={transitionLocked}
                 aria-label="Next headline"
                 className={arrowClassName}
+                data-direction="forward"
                 onClick={() =>
                   changeHeadline(activeIndexRef.current + 1, 'forward', true)
                 }

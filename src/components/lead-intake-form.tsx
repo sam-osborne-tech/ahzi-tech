@@ -15,6 +15,7 @@ import { foregroundHoverClass } from '../lib/style-classes'
 
 type LeadIntakeFormProps = {
   blockedNotice?: string
+  formDescription?: string
   formTitle: string
   onPrepareDraft: (mailTo: string) => boolean
   readinessResult?: LeadReadinessContext | null
@@ -155,7 +156,13 @@ function SelectField({
   )
 }
 
-function FormHeader({ title }: { title: string }) {
+function FormHeader({
+  description = 'Share enough context for a specific first reply. Required fields are marked.',
+  title,
+}: {
+  description?: string
+  title: string
+}) {
   return (
     <div className="flex items-start gap-3">
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-[var(--proof-wash)] text-[var(--proof)]">
@@ -164,7 +171,7 @@ function FormHeader({ title }: { title: string }) {
       <div>
         <h3 className="text-xl font-semibold text-[var(--foreground)]">{title}</h3>
         <p className="mt-2 text-sm leading-6 text-[var(--foreground-muted)]">
-          Share enough context for a specific first reply. Required fields are marked.
+          {description}
         </p>
       </div>
     </div>
@@ -399,6 +406,7 @@ function PrivacyNote() {
 
 export function LeadIntakeForm({
   blockedNotice,
+  formDescription,
   formTitle,
   onPrepareDraft,
   readinessResult,
@@ -420,7 +428,7 @@ export function LeadIntakeForm({
       onSubmit={handleSubmit}
       ref={formRef}
     >
-      <FormHeader title={formTitle} />
+      <FormHeader description={formDescription} title={formTitle} />
       <ReadinessContextNote readinessResult={readinessResult} />
 
       <IdentityFields

@@ -990,10 +990,10 @@ export const siteContent = {
       },
     ],
     heading: {
-      badge: '30-minute workflow review',
+      badge: 'Start the conversation',
       body:
-        'Choose a live slot. The booking form asks for your company, role, workflow, system, and current bottleneck so the conversation starts with context.',
-      title: 'Put one real workflow on the calendar.',
+        'Book a live 30-minute review, or send the workflow context first. Both paths start with the owner, system, bottleneck, and decision boundary.',
+      title: 'Bring one real workflow. Choose how to start.',
     },
     logistics: [
       '30 minutes on Google Meet',
@@ -1003,7 +1003,6 @@ export const siteContent = {
     ],
   },
   conversion: {
-    formTitle: 'Share the workflow context',
     heading: {
       badge: 'Prefer email',
       body:

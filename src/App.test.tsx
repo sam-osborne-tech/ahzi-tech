@@ -149,6 +149,34 @@ describe('focused route integration', () => {
     expect(scrollTo).toHaveBeenLastCalledWith({ behavior: 'auto', left: 0 })
   })
 
+  it('combines live scheduling and email intake in one section', () => {
+    render(<App pathname="/" />)
+
+    const scheduleSection = document.getElementById('schedule')
+    const contactTarget = document.getElementById('contact')
+
+    expect(scheduleSection).not.toBeNull()
+    expect(scheduleSection?.tagName).toBe('SECTION')
+    expect(contactTarget).not.toBeNull()
+    expect(contactTarget?.closest('section')).toBe(scheduleSection)
+    expect(document.querySelector('section#contact')).not.toBeInTheDocument()
+
+    const scheduleView = within(scheduleSection as HTMLElement)
+    expect(
+      scheduleView.getByRole('link', { name: 'View live availability' }),
+    ).toHaveAttribute('href', siteContent.booking.bookingUrl)
+    expect(
+      scheduleView.getByRole('heading', {
+        name: siteContent.conversion.heading.title,
+      }),
+    ).toBeInTheDocument()
+    expect(
+      scheduleView.getByRole('button', {
+        name: 'Prepare my review request',
+      }),
+    ).toBeInTheDocument()
+  })
+
   it.each(landingPages)(
     'forwards every configured default on $path',
     ({ booking, hero, offeringId, path }) => {
