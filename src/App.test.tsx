@@ -84,7 +84,7 @@ describe('focused route integration', () => {
     )
   })
 
-  it('places the homepage platform set in a scrollable final hero rail', () => {
+  it('drifts the homepage platform set through a self-rotating hero rail', () => {
     const { container } = render(<App pathname="/" />)
     const hero = container.querySelector<HTMLElement>('#top')
 
@@ -114,6 +114,28 @@ describe('focused route integration', () => {
     )
     expect(renderedNames).toHaveLength(10)
     expect(new Set(renderedNames).size).toBe(renderedNames.length)
+
+    // The rail animates a two-group track. The second group exists only to make
+    // the loop seamless, so it is hidden from assistive technology and carries
+    // no platform identity of its own.
+    const marquee = platformList.closest<HTMLElement>('[data-platform-marquee="true"]')
+    const track = platformList.parentElement
+
+    expect(marquee).not.toBeNull()
+    expect(track).toHaveClass('platform-marquee__track')
+
+    const groups = track?.querySelectorAll('.platform-chip-list') ?? []
+    const echo = track?.querySelector('.platform-chip-list--echo')
+
+    expect(groups).toHaveLength(2)
+    expect(echo).toHaveAttribute('aria-hidden', 'true')
+    expect(echo?.querySelectorAll('[data-platform-chip]')).toHaveLength(0)
+    expect(echo?.querySelectorAll('.platform-chip')).toHaveLength(
+      siteContent.platforms.items.length,
+    )
+    expect(
+      within(marquee as HTMLElement).getAllByRole('listitem'),
+    ).toHaveLength(siteContent.platforms.items.length)
   })
 
   it('scrolls the homepage platform rail with Arrow, Home, and End keys', () => {
@@ -211,16 +233,10 @@ describe('focused route integration', () => {
         offeringCta.target,
       )
       expect(
-        screen.queryByRole('heading', { name: siteContent.agentCatalog.heading.title }),
-      ).not.toBeInTheDocument()
-      expect(
-        screen.queryByRole('heading', { name: siteContent.agentLab.heading.title }),
+        screen.queryByRole('heading', { name: siteContent.howItWorks.heading.title }),
       ).not.toBeInTheDocument()
       expect(
         screen.queryByRole('heading', { name: siteContent.useCases.heading.title }),
-      ).not.toBeInTheDocument()
-      expect(
-        screen.queryByRole('heading', { name: siteContent.engagement.heading.title }),
       ).not.toBeInTheDocument()
       expect(
         screen.queryByRole('heading', {
@@ -277,10 +293,10 @@ describe('focused route integration', () => {
 
     const navigation = screen.getByRole('navigation', { name: 'Primary' })
     expect(
-      within(navigation).queryByRole('link', { name: 'Agents' }),
+      within(navigation).queryByRole('link', { name: 'How it works' }),
     ).not.toBeInTheDocument()
     expect(
-      within(navigation).queryByRole('link', { name: 'Agent Lab' }),
+      within(navigation).queryByRole('link', { name: 'Workflows' }),
     ).not.toBeInTheDocument()
     expect(
       within(navigation).getByRole('link', { name: 'Offerings' }),

@@ -41,13 +41,13 @@ export const sectionPhotos = {
   benefits: photo('photos/document-archive.webp', 1600, 1034),
   approach: photo('photos/pipeline-circuit.webp', 1024, 684),
   why: photo('photos/enterprise-racks.webp', 1600, 1067),
-  outputs: photo('photos/outputs-linotype.webp', 1024, 683),
-  firstSprint: photo('photos/first-sprint-blueprints.webp', 1024, 685),
   contact: photo('photos/contact-cranes.webp', 1024, 679),
 } as const
 
 export const insetPhotos = {
+  blueprints: photo('photos/first-sprint-blueprints.webp', 1024, 685),
   firstSprint: photo('photos/build-terminal.webp', 1600, 1112),
+  outputs: photo('photos/outputs-linotype.webp', 1024, 683),
 } as const
 
 export const metadataImageFiles = [

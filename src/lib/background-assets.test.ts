@@ -26,18 +26,18 @@ const buildDirectory = mkdtempSync(join(tmpdir(), 'ahzi-assets-'))
 
 const expectedBackgrounds = [
   ['top', sectionPhotos.hero],
+  ['how-it-works', sectionPhotos.approach],
+  ['workflows', sectionPhotos.benefits],
   ['offerings', sectionPhotos.audiences],
-  ['agent-catalog', sectionPhotos.outputs],
-  ['agent-lab', sectionPhotos.approach],
   ['proof', sectionPhotos.why],
   ['schedule', sectionPhotos.contact],
 ] as const
 
 const expectedPhotoCardCounts = [
   ['top', 1],
+  ['how-it-works', 1],
+  ['workflows', siteContent.useCases.items.length],
   ['offerings', siteContent.offerings.items.length],
-  ['agent-catalog', siteContent.agentCatalog.items.length],
-  ['agent-lab', 1],
   ['proof', 1],
   ['schedule', 2],
 ] as const
@@ -249,13 +249,17 @@ describe('stock image backgrounds', () => {
 
     const proof = renderedSection(markup, 'proof')
     const hero = renderedSection(markup, 'top')
+    const howItWorks = renderedSection(markup, 'how-it-works')
+    const workflows = renderedSection(markup, 'workflows')
 
     expect(proof).not.toContain('class="inset-photo')
-    expect(proof).toContain('aria-label="Evidence path"')
-    expect(proof).toContain('Approved sources')
-    expect(proof).toContain('Release evidence')
+    expect(howItWorks).toContain('class="inset-photo how-it-works-inset"')
+    expect(workflows).toContain('class="inset-photo workflow-inset"')
+    expect(markup).toContain('class="inset-photo offerings-inset"')
     expect(markup).not.toContain('id="use-cases"')
     expect(markup).not.toContain('id="engagement"')
+    expect(markup).not.toContain('id="agent-catalog"')
+    expect(markup).not.toContain('id="agent-lab"')
     expect(hero).toContain('sizes="100vw"')
     expect(hero).toContain(
       'srcSet="/photos/hero-san-francisco-480.webp 480w, /photos/hero-san-francisco-720.webp 720w, /photos/hero-san-francisco.webp 936w"',
@@ -436,7 +440,7 @@ describe('stock image backgrounds', () => {
     }
 
     expect(cssRule('.photo-card')).toContain('background: var(--photo-card-surface)')
-    expect(cssRule('#agent-lab .photo-card')).toContain(
+    expect(cssRule('.photo-card--ink')).toContain(
       'background: var(--photo-card-ink-surface)',
     )
     expect(cssRule('.photo-card-interactive:is(:hover, :focus-within)')).toContain(

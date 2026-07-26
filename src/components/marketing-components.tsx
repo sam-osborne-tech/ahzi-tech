@@ -177,7 +177,7 @@ export function GradientCard({
     <Tag
       className={cn(
         'photo-card surface-frame rounded-md p-5',
-        tone === 'ink' && 'text-[var(--ink-foreground)]',
+        tone === 'ink' && 'photo-card--ink text-[var(--ink-foreground)]',
         interactive && 'photo-card-interactive transition',
         className,
       )}
@@ -277,34 +277,23 @@ function UseCaseDetail({
   )
 }
 
-export function StepFlow({ items }: { items: readonly string[] }) {
+/** The six facets behind every workflow, shared by each workflow disclosure. */
+export function UseCaseDetails({
+  className,
+  useCase,
+}: {
+  className?: string
+  useCase: UseCaseContent
+}) {
   return (
-    <ol aria-label="Workflow sequence" className="grid gap-2 lg:grid-cols-5">
-      {items.map((item) => (
-        <li
-          className="detail-surface relative px-3 py-3 text-sm leading-5 text-[var(--foreground-muted)]"
-          key={item}
-        >
-          {item}
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-export function UseCaseFlow({ useCase }: { useCase: UseCaseContent }) {
-  return (
-    <div className="p-5 sm:p-6">
-      <StepFlow items={useCase.flow} />
-      <dl className="mt-5 grid gap-3 lg:grid-cols-2">
-        <UseCaseDetail body={useCase.startingState} label="Starting state" />
-        <UseCaseDetail body={useCase.systemMap} label="System map" />
-        <UseCaseDetail body={useCase.agentBehavior} label="Agent behavior" />
-        <UseCaseDetail body={useCase.humanControls} label="Human controls" />
-        <UseCaseDetail body={useCase.exceptionPath} label="Exception path" />
-        <UseCaseDetail body={useCase.decisionEvidence} label="Decision evidence" />
-      </dl>
-    </div>
+    <dl className={cn('grid gap-3 lg:grid-cols-2', className)}>
+      <UseCaseDetail body={useCase.startingState} label="Starting state" />
+      <UseCaseDetail body={useCase.systemMap} label="System map" />
+      <UseCaseDetail body={useCase.agentBehavior} label="Agent behavior" />
+      <UseCaseDetail body={useCase.humanControls} label="Human controls" />
+      <UseCaseDetail body={useCase.exceptionPath} label="Exception path" />
+      <UseCaseDetail body={useCase.decisionEvidence} label="Decision evidence" />
+    </dl>
   )
 }
 

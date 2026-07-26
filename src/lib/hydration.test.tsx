@@ -6,6 +6,7 @@ import '@testing-library/jest-dom/vitest'
 import { act, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
+import { siteContent } from '../content/site-content'
 import { prerenderRoutes, render } from '../entry-server'
 
 type HydrationResult = {
@@ -129,9 +130,9 @@ describe('SSR hydration', () => {
       label: 'offering',
     },
     {
-      expectedId: 'agent-agent-release-watchdog',
-      hash: '#agent-agent-release-watchdog-slide',
-      label: 'agent',
+      expectedId: 'offering-document-intelligence',
+      hash: '#offering-document-intelligence-slide',
+      label: 'offering slide',
     },
   ])(
     'hydrates before applying the direct $label hash',
@@ -143,6 +144,23 @@ describe('SSR hydration', () => {
           container.querySelector(`[role="tabpanel"]#${expectedId}`),
         ).not.toHaveAttribute('hidden')
       })
+      expect(recoverableErrors).toEqual([])
+      await unmountRoot(root)
+    },
+  )
+
+  it.each(siteContent.useCases.items.map(({ id }) => id))(
+    'hydrates a direct workflow link to %s without a picker',
+    async (workflowId) => {
+      const { container, recoverableErrors, root } = await hydrateRoute(
+        '/',
+        `#${workflowId}`,
+      )
+      const workflow = container.querySelector(`#${workflowId}`)
+
+      expect(workflow).not.toBeNull()
+      expect(workflow).toBeVisible()
+      expect(workflow?.closest('[role="tabpanel"]')).toBeNull()
       expect(recoverableErrors).toEqual([])
       await unmountRoot(root)
     },

@@ -1,14 +1,14 @@
-import { AgentCatalog } from './components/agent-catalog'
-import { AgentLab } from './components/agent-lab'
 import { ScrollProgress } from './components/scroll-progress'
 import {
   AhziWordmark,
   BookingSection,
   HeroSection,
+  HowItWorksSection,
   LandingFocusSection,
   OfferingsSection,
   ProofSection,
 } from './components/site-sections'
+import { WorkflowGallery } from './components/workflow-gallery'
 import { useProtectedContact } from './components/use-protected-contact'
 import { useSectionReveals } from './components/use-section-reveals'
 import { useStableHashNavigation } from './components/use-stable-hash-navigation'
@@ -18,7 +18,8 @@ import { siteContent } from './content/site-content'
 import { footerLinkClass, foregroundHoverClass } from './lib/style-classes'
 
 function SiteHeader({ focused = false }: { focused?: boolean }) {
-  const focusedHiddenTargets = new Set(['#agent-catalog', '#agent-lab'])
+  // A landing route drops the homepage-only sections, so their links go too.
+  const focusedHiddenTargets = new Set(['#how-it-works', '#workflows'])
   const headerLinks = siteContent.nav.filter(
     ({ target }) =>
       target !== '#schedule' &&
@@ -102,17 +103,17 @@ function App({ pathname }: AppProps = {}) {
       <main className="focus:outline-none" id="main-content" tabIndex={-1}>
         <HeroSection hero={landing?.hero} showPlatforms={!landing} />
         {landing ? <LandingFocusSection landing={landing} /> : null}
+        {landing ? null : (
+          <>
+            <HowItWorksSection />
+            <WorkflowGallery />
+          </>
+        )}
         <OfferingsSection
           activeBookingLabel={landing?.booking.ctaLabel}
           activeOfferingId={landing?.offeringId}
           initialItemId={landing?.offeringId}
         />
-        {landing ? null : (
-          <>
-            <AgentCatalog />
-            <AgentLab />
-          </>
-        )}
         <ProofSection />
         <BookingSection
           contactNotice={contactNotice}

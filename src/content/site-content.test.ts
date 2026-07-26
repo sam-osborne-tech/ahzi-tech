@@ -3,8 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import App from '../App'
 import {
+  flowStageKinds,
   siteContent,
-  type AgentPatternContent,
   type OfferingContent,
   type UseCaseContent,
 } from './site-content'
@@ -15,17 +15,14 @@ function pageHeadings() {
   return [
     siteContent.hero.title,
     ...(siteContent.hero.alternateTitles ?? []),
-    siteContent.agentLab.heading.title,
+    siteContent.howItWorks.heading.title,
     siteContent.offerings.heading.title,
     siteContent.platforms.heading,
     ...siteContent.offerings.items.map(({ title }) => title),
-    siteContent.agentCatalog.heading.title,
-    ...siteContent.agentCatalog.items.map(({ title }) => title),
     siteContent.useCases.heading.title,
     ...siteContent.useCases.items.map(({ title }) => title),
     siteContent.proof.heading.title,
     ...siteContent.proof.claims.map(({ title }) => title),
-    siteContent.engagement.heading.title,
     siteContent.booking.heading.title,
     ...siteContent.booking.details.map(({ title }) => title),
     siteContent.conversion.heading.title,
@@ -46,18 +43,6 @@ function offeringCopy(offering: OfferingContent) {
   ]
 }
 
-function agentCopy(agent: AgentPatternContent) {
-  return [
-    agent.outcome,
-    agent.trigger,
-    agent.readsFrom,
-    agent.actions,
-    agent.writes,
-    agent.humanGate,
-    agent.evidence,
-  ]
-}
-
 function useCaseCopy(useCase: UseCaseContent) {
   return [
     useCase.summary,
@@ -75,31 +60,22 @@ function bodyCopy() {
   return [
     siteContent.hero.body,
     ...siteContent.hero.reviewOutputs,
-    siteContent.agentLab.heading.body,
-    ...siteContent.agentLab.policies.flatMap(({ body, label }) => [label, body]),
-    ...siteContent.agentLab.scenarios.flatMap((scenario) => [
-      scenario.summary,
-      scenario.trigger,
-      ...scenario.reads,
-      ...scenario.plan,
-      scenario.action,
-      scenario.write,
-      scenario.evaluation,
+    siteContent.howItWorks.heading.body,
+    ...siteContent.howItWorks.stages.flatMap(({ detail, label, proof }) => [
+      label,
+      detail,
+      proof,
     ]),
     siteContent.offerings.heading.body,
     siteContent.platforms.body,
     siteContent.platforms.disclaimer,
     ...siteContent.platforms.items.map(({ focus }) => focus),
     ...siteContent.offerings.items.flatMap(offeringCopy),
-    siteContent.agentCatalog.heading.body,
-    ...siteContent.agentCatalog.items.flatMap(agentCopy),
     siteContent.useCases.heading.body,
     ...siteContent.useCases.items.flatMap(useCaseCopy),
     siteContent.proof.heading.body,
     ...siteContent.proof.claims.flatMap(({ body, context }) => [context, body]),
     ...siteContent.proof.controls,
-    siteContent.engagement.heading.body,
-    ...siteContent.engagement.steps.flatMap(({ body, title }) => [title, body]),
     siteContent.booking.heading.body,
     ...siteContent.booking.details.flatMap(({ body, title }) => [title, body]),
     ...siteContent.booking.logistics,
@@ -147,18 +123,6 @@ function assertCompleteOffering(offering: OfferingContent) {
   expect(offering.deliverables.length).toBeGreaterThanOrEqual(3)
   expect(offering.controls).toBeTruthy()
   expect(offering.nextDecision).toBeTruthy()
-}
-
-function assertCompleteAgent(agent: AgentPatternContent) {
-  expect(agent.id).toBeTruthy()
-  expect(agent.businessFunction).toBeTruthy()
-  expect(agent.outcome).toBeTruthy()
-  expect(agent.trigger).toBeTruthy()
-  expect(agent.readsFrom).toBeTruthy()
-  expect(agent.actions).toBeTruthy()
-  expect(agent.writes).toBeTruthy()
-  expect(agent.humanGate).toBeTruthy()
-  expect(agent.evidence).toBeTruthy()
 }
 
 function assertCompleteUseCase(useCase: UseCaseContent) {
@@ -274,20 +238,22 @@ describe('site content', () => {
     ).toBe(6)
   })
 
-  it('defines at least six complete agents', () => {
-    expect(siteContent.agentCatalog.items.length).toBeGreaterThanOrEqual(6)
-    siteContent.agentCatalog.items.forEach(assertCompleteAgent)
+  it('describes one canonical run as five stages that each leave evidence', () => {
+    const { stages } = siteContent.howItWorks
+
+    expect(stages).toHaveLength(flowStageKinds.length)
+    for (const stage of stages) {
+      expect(stage.label).toBeTruthy()
+      expect(stage.detail).toBeTruthy()
+      expect(stage.proof).toBeTruthy()
+    }
+    expect(new Set(stages.map(({ label }) => label)).size).toBe(stages.length)
+    expect(new Set(stages.map(({ proof }) => proof)).size).toBe(stages.length)
   })
 
-  it('defines six sample Agent Lab scenarios with full run evidence', () => {
-    expect(siteContent.agentLab.scenarios).toHaveLength(6)
-    for (const scenario of siteContent.agentLab.scenarios) {
-      expect(scenario.trigger).toBeTruthy()
-      expect(scenario.reads.length).toBeGreaterThanOrEqual(3)
-      expect(scenario.plan.length).toBeGreaterThanOrEqual(2)
-      expect(scenario.action).toBeTruthy()
-      expect(scenario.write).toBeTruthy()
-      expect(scenario.evaluation).toBeTruthy()
+  it('gives every workflow the same stage count as the canonical run', () => {
+    for (const useCase of siteContent.useCases.items) {
+      expect(useCase.flow).toHaveLength(flowStageKinds.length)
     }
   })
 
@@ -296,23 +262,29 @@ describe('site content', () => {
     siteContent.useCases.items.forEach(assertCompleteUseCase)
   })
 
-  it('keeps carousel groups focused while retaining every detail in the HTML', () => {
+  it('keeps one carousel for offerings and shows every workflow at once', () => {
     const markup = renderToStaticMarkup(createElement(App))
-    const carouselIds = [
-      ...siteContent.offerings.items.map(({ id }) => id),
-      ...siteContent.agentCatalog.items.map(({ id }) => `agent-${id}`),
-    ]
+    const carouselIds = siteContent.offerings.items.map(({ id }) => id)
 
     expect(new Set(carouselIds).size).toBe(carouselIds.length)
-    expect(markup.match(/aria-roledescription="carousel"/g)).toHaveLength(2)
+    expect(markup.match(/aria-roledescription="carousel"/g)).toHaveLength(1)
     carouselIds.forEach((id) => {
       expect(markup).toContain(`id="${id}"`)
       expect(markup).toContain(`id="${id}-slide"`)
       expect(markup).toContain(`id="${id}-picker"`)
       expect(markup).toContain(`aria-controls="${id}"`)
     })
-    expect(markup).not.toContain(`id="${siteContent.useCases.items[0].id}"`)
-    expect(markup).not.toContain(siteContent.engagement.heading.title)
+
+    // Workflows are read side by side rather than selected one at a time, and
+    // their depth is served in the HTML behind a disclosure instead of a picker.
+    for (const useCase of siteContent.useCases.items) {
+      expect(markup).toContain(`id="${useCase.id}"`)
+      expect(markup).toContain(useCase.decisionEvidence)
+    }
+    expect(markup).not.toContain('aria-pressed')
+    expect(markup.match(/class="disclosure /g)).toHaveLength(
+      siteContent.useCases.items.length,
+    )
   })
 
   it('limits quantitative proof to the verified agreement population', () => {
@@ -347,16 +319,16 @@ describe('site content', () => {
     const markup = renderToStaticMarkup(createElement(App))
     const renderedInventory = [
       siteContent.hero.title,
+      siteContent.howItWorks.heading.title,
+      siteContent.useCases.heading.title,
       siteContent.offerings.heading.title,
       siteContent.platforms.heading,
-      siteContent.agentCatalog.heading.title,
-      siteContent.agentLab.heading.title,
       siteContent.proof.heading.title,
       siteContent.booking.heading.title,
       siteContent.conversion.heading.title,
-      ...siteContent.agentLab.scenarios.map(({ label }) => label),
+      ...siteContent.howItWorks.stages.map(({ label }) => label),
       ...siteContent.offerings.items.map(({ title }) => title),
-      ...siteContent.agentCatalog.items.map(({ title }) => title),
+      ...siteContent.useCases.items.map(({ title }) => title),
     ]
     const sectionIndexes = siteContent.narrativeOrder.map((id) => markup.indexOf(`id="${id}"`))
 

@@ -12,7 +12,7 @@ import {
   SectionHeading,
   SectionPhoto,
   SectionShell,
-  UseCaseFlow,
+  UseCaseDetails,
 } from './marketing-components'
 
 function cssHexVariable(styles: string, name: string) {
@@ -84,18 +84,18 @@ describe('marketing components', () => {
     expect(sectionMarkup).not.toContain('fetchPriority')
   })
 
-  it('renders every deep use-case field and its accessible workflow sequence', () => {
+  it('renders every deep use-case field in one shared detail block', () => {
     const useCase = siteContent.useCases.items[0]
-    const markup = renderToStaticMarkup(<UseCaseFlow useCase={useCase} />)
+    const markup = renderToStaticMarkup(<UseCaseDetails useCase={useCase} />)
 
+    expect(markup).toContain('Starting state')
     expect(markup).toContain(useCase.startingState)
     expect(markup).toContain('System map')
     expect(markup).toContain('Agent behavior')
     expect(markup).toContain('Human controls')
     expect(markup).toContain('Exception path')
     expect(markup).toContain('Decision evidence')
-    expect(markup).toContain('aria-label="Workflow sequence"')
-    useCase.flow.forEach((step) => expect(markup).toContain(step))
+    expect(markup).toContain(useCase.decisionEvidence)
   })
 
   it('shares proof-list and CTA treatments without flattening their meaning', () => {
@@ -128,43 +128,63 @@ describe('marketing components', () => {
     expect(markup).toContain('rel="noreferrer"')
   })
 
-  it('uses one-time card flips without overriding persistent interactions', () => {
+  it('reveals content with a slow rise instead of a three-dimensional flip', () => {
     const styles = readFileSync('src/index.css', 'utf8')
+    const reveal = styles.match(/@keyframes content-card-reveal \{([^@]+?)\}\s*\n\s*\}/s)?.[1]
 
-    expect(styles).toContain('animation: content-card-reveal')
+    expect(styles).toContain('animation: content-card-reveal var(--duration-reveal)')
     expect(styles).toContain('@keyframes content-card-reveal')
     expect(styles).toContain('@keyframes content-card-reveal-from-top')
-    expect(styles).toContain('rotateX(-8deg)')
+    expect(reveal).toContain('var(--reveal-rise)')
+    expect(styles).not.toContain('rotateX')
+    expect(styles).not.toContain('rotateY')
     expect(styles).not.toContain('filter: blur')
     expect(styles).toContain('.arcade-shell article:is(:hover, :focus-within)')
   })
 
-  it('keeps the hero platform set in one horizontally scrollable rail', () => {
+  it('declares one motion scale and spends no raw durations on interactions', () => {
     const styles = readFileSync('src/index.css', 'utf8')
-    const heroCluster = styles.match(
-      /\.arcade-hero \.platform-cluster\s*\{([^}]+)\}/,
-    )?.[1]
-    const chipList = styles.match(
-      /\.arcade-hero \.platform-chip-list\s*\{([^}]+)\}/,
-    )?.[1]
-    const chip = styles.match(
-      /\.arcade-hero \.platform-chip\s*\{([^}]+)\}/,
+    const sharedInteraction = styles.match(
+      /\.platform-chip,\n\.content-carousel__arrow,[^{]+\{([^}]+)\}/,
     )?.[1]
 
-    expect(heroCluster).toContain('width: 100vw')
-    expect(heroCluster).toContain('margin-inline: calc(50% - 50vw)')
-    expect(heroCluster).toContain('grid-area: platform')
-    expect(heroCluster).not.toContain('max-width: 56rem')
-    expect(chipList).toContain('flex-wrap: nowrap')
-    expect(chipList).toContain('overflow-x: auto')
-    expect(chipList).toContain('scroll-snap-type: x proximity')
-    expect(chipList).toContain('scroll-behavior: smooth')
-    expect(chip).toContain('flex: 0 0 auto')
-    expect(chip).toContain('scroll-snap-align: start')
-    expect(styles).toContain('.arcade-hero .platform-chip-list:focus-visible')
+    for (const token of [
+      '--ease-standard:',
+      '--ease-settle:',
+      '--ease-entrance:',
+      '--duration-control:',
+      '--duration-surface:',
+      '--duration-crossfade-in:',
+      '--duration-crossfade-out:',
+      '--duration-reveal:',
+      '--reveal-stagger:',
+      '--marquee-duration:',
+    ]) {
+      expect(styles, `missing motion token ${token}`).toContain(token)
+    }
+
+    // One rule owns hover and focus timing for every interactive surface.
+    expect(sharedInteraction).toContain('var(--duration-control) var(--ease-standard)')
+    expect(sharedInteraction).toContain('transform var(--duration-control) var(--ease-settle)')
+
+    // No component may reintroduce a hand-tuned duration or curve. The
+    // reduced-motion block is exempt: its near-zero reset is a deliberate
+    // override, not a component timing choice.
+    const declarations = styles
+      .slice(0, styles.indexOf('@media (prefers-reduced-motion: reduce)'))
+      .split('\n')
+      .filter((line) => /(?:transition|animation)(?:-duration)?:/.test(line))
+    for (const declaration of declarations) {
+      expect(declaration, `raw duration in: ${declaration.trim()}`).not.toMatch(
+        /\b\d+ms\b/,
+      )
+      expect(declaration, `raw curve in: ${declaration.trim()}`).not.toContain(
+        'cubic-bezier',
+      )
+    }
   })
 
-  it('sequences the hero headline exit and entry without a full-strength double exposure', () => {
+  it('cross-fades the hero headline and the carousel with one shared keyframe set', () => {
     const styles = readFileSync('src/index.css', 'utf8')
     const heroMotionTokens = styles.match(
       /\.hero-headline-carousel\s*\{([^}]+)\}/,
@@ -172,20 +192,62 @@ describe('marketing components', () => {
     const activeForward = styles.match(
       /\.hero-headline-carousel__headline-layer\[data-active="true"\]\[data-animated="true"\]\[data-direction="forward"\]\s*\{([^}]+)\}/,
     )?.[1]
-    const exitingForward = styles.match(
-      /\.hero-headline-carousel__headline-layer\[data-exiting="true"\]\[data-direction="forward"\]\s*\{([^}]+)\}/,
+    const slideLeaving = styles.match(
+      /\.content-carousel__slide\[data-leaving="true"\]\[data-direction="forward"\]\s*\{([^}]+)\}/,
     )?.[1]
 
-    expect(heroMotionTokens).toContain('--headline-enter-delay: 200ms')
-    expect(heroMotionTokens).toContain('--headline-enter-duration: 400ms')
-    expect(heroMotionTokens).toContain('--headline-exit-duration: 360ms')
-    expect(activeForward).toContain('var(--headline-enter-duration)')
-    expect(activeForward).toContain('var(--headline-enter-easing)')
-    expect(activeForward).toContain('var(--headline-enter-delay) both')
-    expect(exitingForward).toContain('var(--headline-exit-duration)')
-    expect(exitingForward).toContain('var(--headline-exit-easing) both')
-    expect(styles).toContain('@keyframes hero-headline-enter-forward')
-    expect(styles).toContain('@keyframes hero-headline-exit-forward')
+    expect(heroMotionTokens).toContain('--headline-enter-duration: var(--duration-crossfade-in)')
+    expect(heroMotionTokens).toContain('--headline-exit-duration: var(--duration-crossfade-out)')
+    expect(activeForward).toContain('layer-enter-forward')
+
+    // The outgoing carousel slide animates too, so a change dissolves.
+    expect(slideLeaving).toContain('layer-exit-forward')
+    expect(slideLeaving).toContain('var(--duration-crossfade-out)')
+
+    for (const name of [
+      'layer-enter-forward',
+      'layer-exit-forward',
+      'layer-enter-backward',
+      'layer-exit-backward',
+    ]) {
+      expect(styles).toContain(`@keyframes ${name}`)
+    }
+    expect(styles).not.toContain('@keyframes hero-headline-enter-forward')
+    expect(styles).not.toContain('@keyframes carousel-forward')
+  })
+
+  it('rotates the hero platform rail on its own and pauses it on hover or focus', () => {
+    const styles = readFileSync('src/index.css', 'utf8')
+    const heroCluster = styles.match(
+      /\.arcade-hero \.platform-cluster\s*\{([^}]+)\}/,
+    )?.[1]
+    const track = styles.match(/\.platform-marquee__track\s*\{([^}]+)\}/)?.[1]
+    const chip = styles.match(/\.arcade-hero \.platform-chip\s*\{([^}]+)\}/)?.[1]
+    const reducedMotion = styles.slice(styles.indexOf('@media (prefers-reduced-motion: reduce)'))
+
+    expect(heroCluster).toContain('width: 100vw')
+    expect(heroCluster).toContain('margin-inline: calc(50% - 50vw)')
+    expect(heroCluster).toContain('grid-area: platform')
+    expect(track).toContain('animation: platform-marquee var(--marquee-duration) linear infinite')
+    expect(chip).toContain('flex: 0 0 auto')
+    expect(styles).toContain('@keyframes platform-marquee')
+    expect(styles).toContain(
+      '.platform-marquee:is(:hover, :focus-within) .platform-marquee__track',
+    )
+    expect(
+      styles.match(
+        /\.platform-marquee:is\(:hover, :focus-within\) \.platform-marquee__track\s*\{([^}]+)\}/,
+      )?.[1],
+    ).toContain('animation-play-state: paused')
+    expect(styles).toContain('.arcade-hero .platform-chip-list:focus-visible')
+
+    // Reduced motion stops the drift and restores a plain scrollable list.
+    expect(reducedMotion).toContain('.platform-marquee__track')
+    expect(reducedMotion).toContain('animation: none !important')
+    // The echo rule has to out-specify the hero rail rule that sets display,
+    // or reduced-motion readers see every platform twice.
+    expect(reducedMotion).toContain('.arcade-hero .platform-chip-list--echo')
+    expect(reducedMotion).toContain('overflow-x: auto')
   })
 
   it('uses tonal hierarchy with accessible functional boundaries', () => {

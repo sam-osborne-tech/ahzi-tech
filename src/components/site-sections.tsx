@@ -2,12 +2,10 @@ import {
   BadgeCheck,
   Boxes,
   CalendarDays,
-  FileCheck2,
   ListChecks,
   Route,
   ShieldCheck,
   Video,
-  Workflow,
 } from 'lucide-react'
 import type { LandingContent } from '../content/landing-content'
 import {
@@ -16,6 +14,7 @@ import {
   type OfferingContent,
 } from '../content/site-content'
 import { insetPhotos, sectionPhotos } from '../lib/site-assets'
+import { AgentFlowDiagram } from './agent-flow-diagram'
 import { ContentCarousel } from './content-carousel'
 import { HeroHeadlineCarousel } from './hero-headline-carousel'
 import { LeadIntakeForm } from './lead-intake-form'
@@ -28,7 +27,6 @@ import {
   SectionHeading,
   SectionPhoto,
   SectionShell,
-  UseCaseFlow,
   type CtaAction,
 } from './marketing-components'
 import { Badge } from './ui/badge'
@@ -218,10 +216,6 @@ function OfferingPanel({
   )
 }
 
-function useCaseId(useCase: (typeof siteContent.useCases.items)[number]) {
-  return useCase.id
-}
-
 export function OfferingsSection({
   activeBookingLabel,
   activeOfferingId,
@@ -234,7 +228,10 @@ export function OfferingsSection({
   return (
     <SectionShell id="offerings" photo={sectionPhotos.audiences} spacing="compact">
       <div className="mx-auto max-w-7xl">
-        <SectionHeading icon={Boxes} {...siteContent.offerings.heading} />
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,0.45fr)] lg:items-end">
+          <SectionHeading icon={Boxes} {...siteContent.offerings.heading} />
+          <InsetPhoto className="offerings-inset" photo={insetPhotos.blueprints} />
+        </div>
         <ContentCarousel
           ariaLabel="Ahzi offerings"
           className="mt-12"
@@ -257,59 +254,34 @@ export function OfferingsSection({
   )
 }
 
-export function UseCasesSection({ initialItemId }: { initialItemId?: string }) {
+export function HowItWorksSection() {
   return (
-    <SectionShell id="use-cases" photo={sectionPhotos.benefits} spacing="compact">
+    <SectionShell
+      id="how-it-works"
+      photo={sectionPhotos.approach}
+      spacing="compact"
+      surface="soft"
+    >
       <div className="mx-auto max-w-7xl">
-        <SectionHeading align="center" icon={FileCheck2} {...siteContent.useCases.heading} />
-        <ContentCarousel
-          ariaLabel="Workflow walkthroughs"
-          className="mx-auto mt-10 max-w-5xl"
-          getItemId={useCaseId}
-          getItemLabel={({ title }) => title}
-          groupId="use-cases"
-          initialItemId={initialItemId}
-          items={siteContent.useCases.items}
-          renderPanel={(useCase) => <UseCaseFlow useCase={useCase} />}
-          renderSummary={({ label, summary, title }) => (
-            <span className="grid gap-2 text-left sm:grid-cols-[minmax(12rem,0.8fr)_minmax(18rem,1.2fr)] sm:items-center sm:gap-6">
-              <span>
-                <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--proof)]">
-                  {label}
-                </span>
-                <span className="mt-2 block text-lg font-semibold text-[var(--foreground)]">
-                  {title}
-                </span>
-              </span>
-              <span className="text-sm leading-6 text-[var(--foreground-muted)]">{summary}</span>
-            </span>
-          )}
-        />
+        <SectionHeading icon={Route} {...siteContent.howItWorks.heading} />
+        {/* Each stage already carries the evidence it leaves, so nothing here
+            restates it in a second list. */}
+        <div className="mt-10 grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,0.3fr)]">
+          <GradientCard as="div" className="grid content-center p-5 sm:p-7">
+            <AgentFlowDiagram
+              label="Stages of an agent run"
+              stages={siteContent.howItWorks.stages}
+              variant="feature"
+            />
+          </GradientCard>
+          <InsetPhoto className="how-it-works-inset" photo={insetPhotos.firstSprint} />
+        </div>
       </div>
     </SectionShell>
   )
 }
 
 export function ProofSection() {
-  const evidencePath = [
-    {
-      body: 'Purpose-specific records and access',
-      title: 'Approved sources',
-    },
-    {
-      body: 'Reads, actions, and exceptions',
-      title: 'Trace captured',
-    },
-    {
-      body: 'Consequential writes stay gated',
-      title: 'Owner approval',
-    },
-    {
-      body: 'Evaluation, decision record, and rollback',
-      title: 'Release evidence',
-    },
-  ] as const
-
   return (
     <SectionShell id="proof" photo={sectionPhotos.why} spacing="compact" surface="soft">
       <div className="mx-auto max-w-7xl">
@@ -333,52 +305,6 @@ export function ProofSection() {
             <h3 className="text-xl font-semibold text-[var(--foreground)]">Build controls</h3>
             <ProofList className="mt-5" items={siteContent.proof.controls} />
           </div>
-          <div className="quiet-panel rounded-md p-5 lg:col-span-2">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <h3 className="text-xl font-semibold text-[var(--foreground)]">Evidence path</h3>
-              <p className="text-sm text-[var(--foreground-subtle)]">
-                One inspectable chain from source to release.
-              </p>
-            </div>
-            <ol aria-label="Evidence path" className="evidence-chain mt-5">
-              {evidencePath.map(({ body, title }, index) => (
-                <li key={title}>
-                  <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                  <strong>{title}</strong>
-                  <small>{body}</small>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </GradientCard>
-      </div>
-    </SectionShell>
-  )
-}
-
-export function EngagementSection() {
-  const actions: CtaAction[] = [{ ...siteContent.engagement.cta, icon: Route }]
-
-  return (
-    <SectionShell id="engagement" photo={sectionPhotos.firstSprint} spacing="compact">
-      <div className="mx-auto max-w-7xl">
-        <SectionHeading icon={Workflow} {...siteContent.engagement.heading} />
-        <GradientCard as="div" className="mt-10 grid gap-6 p-6 lg:grid-cols-[1.2fr_0.8fr]">
-          <div>
-            <ol className="grid gap-5 sm:grid-cols-3">
-              {siteContent.engagement.steps.map(({ body, title }, index) => (
-                <li className="detail-surface p-4" key={title}>
-                  <span className="text-xs font-semibold text-[var(--proof)]">
-                    0{index + 1}
-                  </span>
-                  <h3 className="mt-2 font-semibold text-[var(--foreground)]">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[var(--foreground-muted)]">{body}</p>
-                </li>
-              ))}
-            </ol>
-            <CtaBlock actions={actions} className="mt-6" />
-          </div>
-          <InsetPhoto className="engagement-inset" photo={insetPhotos.firstSprint} />
         </GradientCard>
       </div>
     </SectionShell>

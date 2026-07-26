@@ -158,7 +158,7 @@ describe('collectLeadAttribution', () => {
     expect(
       collectLeadAttribution(
         'https://ahzi.tech/?utm_source=direct',
-        'https://ahzi.tech/#agent-lab',
+        'https://ahzi.tech/#how-it-works',
       ),
     ).toEqual({
       campaign: { utm_source: 'direct' },
