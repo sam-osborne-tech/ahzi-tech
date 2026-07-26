@@ -9,7 +9,6 @@ import {
   validateLeadIntake,
   type LeadIntakeField,
   type LeadIntakeValues,
-  type LeadReadinessContext,
 } from '../lib/lead-intake'
 import { foregroundHoverClass } from '../lib/style-classes'
 
@@ -18,7 +17,6 @@ type LeadIntakeFormProps = {
   formDescription?: string
   formTitle: string
   onPrepareDraft: (mailTo: string) => boolean
-  readinessResult?: LeadReadinessContext | null
 }
 
 type SubmissionState = 'idle' | 'invalid' | 'blocked' | 'prepared'
@@ -273,7 +271,6 @@ function initialAttribution() {
 
 function useLeadIntakeController(
   onPrepareDraft: LeadIntakeFormProps['onPrepareDraft'],
-  readinessResult: LeadIntakeFormProps['readinessResult'],
 ) {
   const [values, setValues] = useState(createInitialValues)
   const [errors, setErrors] = useState<FormErrors>({})
@@ -322,29 +319,13 @@ function useLeadIntakeController(
       return
     }
 
-    const mailTo = buildLeadMailTo(values, attribution, readinessResult)
+    const mailTo = buildLeadMailTo(values, attribution)
     setErrors({})
     setPreparedMailTo(mailTo)
     setSubmissionState(onPrepareDraft(mailTo) ? 'prepared' : 'blocked')
   }
 
   return { errors, formRef, handleSubmit, preparedMailTo, submissionState, updateValue, values }
-}
-
-function ReadinessContextNote({
-  readinessResult,
-}: {
-  readinessResult?: LeadReadinessContext | null
-}) {
-  if (!readinessResult) return null
-
-  return (
-    <div className="quiet-panel mt-5 rounded-md p-4 text-sm leading-6 text-[var(--foreground)]">
-      <span className="font-semibold">Readiness result: {readinessResult.score}/10.</span>{' '}
-      {readinessResult.title}. It will be included in your email draft so you do not have to
-      repeat it.
-    </div>
-  )
 }
 
 function statusMessage(
@@ -409,7 +390,6 @@ export function LeadIntakeForm({
   formDescription,
   formTitle,
   onPrepareDraft,
-  readinessResult,
 }: LeadIntakeFormProps) {
   const {
     errors,
@@ -419,7 +399,7 @@ export function LeadIntakeForm({
     submissionState,
     updateValue,
     values,
-  } = useLeadIntakeController(onPrepareDraft, readinessResult)
+  } = useLeadIntakeController(onPrepareDraft)
 
   return (
     <form
@@ -429,7 +409,6 @@ export function LeadIntakeForm({
       ref={formRef}
     >
       <FormHeader description={formDescription} title={formTitle} />
-      <ReadinessContextNote readinessResult={readinessResult} />
 
       <IdentityFields
         errors={errors}

@@ -291,14 +291,6 @@ describe('buildLeadMailTo', () => {
       campaign: { utm_campaign: 'crm-review', utm_source: 'linkedin' },
       landingPage: '/',
       referrer: 'https://partner.example',
-    }, {
-      band: 'prerequisites',
-      focus: [
-        'Name one accountable workflow and exception owner.',
-        'Define the allowed action, approval gate, and stop path.',
-      ],
-      score: 6,
-      title: 'Promising, with prerequisites',
     })
     const url = new URL(mailTo)
     const body = url.searchParams.get('body')
@@ -313,9 +305,5 @@ describe('buildLeadMailTo', () => {
     expect(body).toContain('utm_source: linkedin')
     expect(body).toContain('utm_campaign: crm-review')
     expect(body).toContain('Referrer: https://partner.example')
-    expect(body).toContain('Workflow readiness:')
-    expect(body).toContain('Score: 6/10')
-    expect(body).toContain('Result: Promising, with prerequisites')
-    expect(body).toContain('- Name one accountable workflow and exception owner.')
   })
 })

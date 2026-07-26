@@ -18,7 +18,7 @@ export type LandingContent = {
 
 const sharedCtas = [
   { label: 'Book a workflow review', target: '#schedule' },
-  { label: 'Check workflow readiness', target: '#readiness' },
+  { label: 'Send workflow context', target: '#contact' },
 ] as const
 
 export const landingPages = [
@@ -232,8 +232,8 @@ export const landingPages = [
           target: '#schedule',
         },
         {
-          label: 'Check workflow readiness',
-          target: '#readiness',
+          label: 'Send workflow context',
+          target: '#contact',
         },
       ],
       reviewOutputs: [
@@ -281,8 +281,8 @@ export const landingPages = [
           target: '#schedule',
         },
         {
-          label: 'Check workflow readiness',
-          target: '#readiness',
+          label: 'Send workflow context',
+          target: '#contact',
         },
       ],
       reviewOutputs: [

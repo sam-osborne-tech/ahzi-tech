@@ -15,7 +15,6 @@ import App from './App'
 import { landingPages } from './content/landing-content'
 import { siteContent } from './content/site-content'
 import { systemOptions, timingOptions } from './lib/lead-intake'
-import { readinessQuestions } from './lib/workflow-readiness'
 
 const { prepareLeadDraftMock } = vi.hoisted(() => ({
   prepareLeadDraftMock: vi.fn((mailTo: string) => Boolean(mailTo)),
@@ -177,6 +176,17 @@ describe('focused route integration', () => {
     ).toBeInTheDocument()
   })
 
+  it.each(['/', ...landingPages.map(({ path }) => path)])(
+    'omits the retired workflow readiness experience on %s',
+    (pathname) => {
+      const { container } = render(<App pathname={pathname} />)
+
+      expect(container.querySelector('#readiness')).not.toBeInTheDocument()
+      expect(container).not.toHaveTextContent(/workflow readiness|check fit/i)
+      expect(container.querySelector('a[href="#readiness"]')).not.toBeInTheDocument()
+    },
+  )
+
   it.each(landingPages)(
     'forwards every configured default on $path',
     ({ booking, hero, offeringId, path }) => {
@@ -289,89 +299,6 @@ describe('focused route integration', () => {
         .toHaveAttribute('href', '#main-content')
     },
   )
-
-  it('carries a completed readiness result into the prepared lead draft and clears it on reset', async () => {
-    let currentTime = 0
-    const user = userEvent.setup()
-
-    vi.spyOn(Date, 'now').mockImplementation(() => currentTime)
-    render(<App />)
-    const readinessSection = document.getElementById('readiness')
-    const contactSection = document.getElementById('contact')
-
-    expect(readinessSection).not.toBeNull()
-    expect(contactSection).not.toBeNull()
-
-    const readinessView = within(readinessSection as HTMLElement)
-    const contactView = within(contactSection as HTMLElement)
-
-    for (const question of readinessQuestions) {
-      await user.click(
-        readinessView.getByRole('radio', { name: question.options[2].label }),
-      )
-    }
-
-    expect(
-      await contactView.findByText('Readiness result: 10/10.'),
-    ).toBeInTheDocument()
-    expect(readinessView.getByText('Readiness score 10/10')).toBeInTheDocument()
-
-    await user.type(contactView.getByLabelText(/^Name/), 'Jordan Lee')
-    await user.type(
-      contactView.getByLabelText(/^Work email/),
-      'jordan@example.com',
-    )
-    await user.selectOptions(
-      contactView.getByLabelText(/^Current system/),
-      systemOptions[0],
-    )
-    await user.type(
-      contactView.getByLabelText(/^Workflow to review/),
-      'Review incoming service requests and route approved work.',
-    )
-    await user.selectOptions(
-      contactView.getByLabelText(/^Timing/),
-      timingOptions[0],
-    )
-
-    currentTime = 2_000
-    await user.click(
-      contactView.getByRole('button', { name: 'Prepare my review request' }),
-    )
-
-    await waitFor(() => expect(prepareLeadDraftMock).toHaveBeenCalledTimes(1))
-
-    const preparedMailTo = prepareLeadDraftMock.mock.calls[0][0]
-    const preparedBody = new URL(preparedMailTo).searchParams.get('body')
-
-    expect(preparedBody).toContain('Workflow readiness:')
-    expect(preparedBody).toContain('Score: 10/10')
-    expect(preparedBody).toContain('Result: Ready for a workflow review')
-    expect(preparedBody).toContain('Focus items: None from the assessment')
-
-    await user.click(readinessView.getByRole('button', { name: 'Reset' }))
-
-    await waitFor(() => {
-      expect(
-        contactView.queryByText('Readiness result: 10/10.'),
-      ).not.toBeInTheDocument()
-      expect(
-        readinessView.queryByText('Readiness score 10/10'),
-      ).not.toBeInTheDocument()
-    })
-
-    await user.click(
-      contactView.getByRole('button', { name: 'Prepare my review request' }),
-    )
-
-    await waitFor(() => expect(prepareLeadDraftMock).toHaveBeenCalledTimes(2))
-
-    const resetMailTo = prepareLeadDraftMock.mock.calls[1][0]
-    const resetBody = new URL(resetMailTo).searchParams.get('body')
-
-    expect(resetBody).not.toContain('Workflow readiness:')
-    expect(resetBody).not.toContain('Score: 10/10')
-  }, 10_000)
 
   it('keeps sanitized first-touch campaign context after internal navigation', async () => {
     let currentTime = 0

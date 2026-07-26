@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { AgentCatalog } from './components/agent-catalog'
 import { AgentLab } from './components/agent-lab'
 import { ScrollProgress } from './components/scroll-progress'
@@ -9,7 +8,6 @@ import {
   LandingFocusSection,
   OfferingsSection,
   ProofSection,
-  ReadinessSection,
 } from './components/site-sections'
 import { useProtectedContact } from './components/use-protected-contact'
 import { useSectionReveals } from './components/use-section-reveals'
@@ -18,7 +16,6 @@ import { Button } from './components/ui/button'
 import { landingForPath, landingPages } from './content/landing-content'
 import { siteContent } from './content/site-content'
 import { footerLinkClass, foregroundHoverClass } from './lib/style-classes'
-import type { ReadinessResult } from './lib/workflow-readiness'
 
 function SiteHeader({ focused = false }: { focused?: boolean }) {
   const focusedHiddenTargets = new Set(['#agent-catalog', '#agent-lab'])
@@ -91,7 +88,6 @@ export type AppProps = {
 
 function App({ pathname }: AppProps = {}) {
   const { contactNotice, prepareLeadDraft } = useProtectedContact()
-  const [readinessResult, setReadinessResult] = useState<ReadinessResult | null>(null)
   const landing = landingForPath(
     pathname ?? (typeof window === 'undefined' ? '/' : window.location.pathname),
   )
@@ -118,12 +114,10 @@ function App({ pathname }: AppProps = {}) {
           </>
         )}
         <ProofSection />
-        <ReadinessSection onResult={setReadinessResult} />
         <BookingSection
           contactNotice={contactNotice}
           landing={landing}
           onPrepareDraft={prepareLeadDraft}
-          readinessResult={readinessResult}
         />
       </main>
       <SiteFooter />

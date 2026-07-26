@@ -7,13 +7,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LeadIntakeForm } from './lead-intake-form'
 
-const readinessResult = {
-  band: 'review-ready' as const,
-  focus: [],
-  score: 10,
-  title: 'Ready for a workflow review',
-}
-
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
@@ -25,7 +18,6 @@ describe('LeadIntakeForm', () => {
       <LeadIntakeForm
         formTitle="Share the workflow context"
         onPrepareDraft={() => true}
-        readinessResult={readinessResult}
       />,
     )
 
@@ -40,8 +32,6 @@ describe('LeadIntakeForm', () => {
     expect(markup).toContain('Sanitized campaign')
     expect(markup).toContain('is added to that draft')
     expect(markup).toContain('no third-party form or analytics scripts')
-    expect(markup).toContain('Readiness result: 10/10.')
-    expect(markup).toContain('It will be included in your email draft')
   })
 
   it('keeps the spam trap out of the accessibility tree', () => {
@@ -49,7 +39,6 @@ describe('LeadIntakeForm', () => {
       <LeadIntakeForm
         formTitle="Share the workflow context"
         onPrepareDraft={() => true}
-        readinessResult={readinessResult}
       />,
     )
 
@@ -71,7 +60,6 @@ describe('LeadIntakeForm', () => {
         blockedNotice="Give the page a moment, then use the contact button again."
         formTitle="Share the workflow context"
         onPrepareDraft={() => false}
-        readinessResult={readinessResult}
       />,
     )
 

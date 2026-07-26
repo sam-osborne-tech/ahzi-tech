@@ -2,7 +2,6 @@ import {
   BadgeCheck,
   Boxes,
   CalendarDays,
-  CircleGauge,
   FileCheck2,
   ListChecks,
   Route,
@@ -17,12 +16,10 @@ import {
   type OfferingContent,
 } from '../content/site-content'
 import { insetPhotos, sectionPhotos } from '../lib/site-assets'
-import type { ReadinessResult } from '../lib/workflow-readiness'
 import { ContentCarousel } from './content-carousel'
 import { HeroHeadlineCarousel } from './hero-headline-carousel'
 import { LeadIntakeForm } from './lead-intake-form'
 import { PlatformChips } from './platform-chips'
-import { WorkflowDiagnostic } from './workflow-diagnostic'
 import {
   CtaBlock,
   GradientCard,
@@ -388,33 +385,14 @@ export function EngagementSection() {
   )
 }
 
-export function ReadinessSection({
-  onResult,
-}: {
-  onResult?: (result: ReadinessResult | null) => void
-}) {
-  return (
-    <SectionShell id="readiness" photo={sectionPhotos.approach} spacing="compact" surface="soft">
-      <div className="mx-auto max-w-7xl">
-        <SectionHeading icon={CircleGauge} {...siteContent.readiness.heading} />
-        <div className="mt-10">
-          <WorkflowDiagnostic onResult={onResult} />
-        </div>
-      </div>
-    </SectionShell>
-  )
-}
-
 export function BookingSection({
   contactNotice,
   landing,
   onPrepareDraft,
-  readinessResult,
 }: {
   contactNotice: string
   landing?: LandingContent
   onPrepareDraft: (mailTo: string) => boolean
-  readinessResult?: ReadinessResult | null
 }) {
   const actions: CtaAction[] = [
     {
@@ -483,7 +461,6 @@ export function BookingSection({
               formDescription={siteContent.conversion.heading.body}
               formTitle={siteContent.conversion.heading.title}
               onPrepareDraft={onPrepareDraft}
-              readinessResult={readinessResult}
             />
           </div>
         </div>

@@ -1,5 +1,4 @@
 import { buildMailTo } from './contact'
-import type { ReadinessResult } from './workflow-readiness'
 
 const minimumSubmissionTimeMs = 1_500
 const maximumEmailLength = 254
@@ -51,11 +50,6 @@ export type LeadAttribution = {
   landingPage: string
   referrer?: string
 }
-
-export type LeadReadinessContext = Pick<
-  ReadinessResult,
-  'band' | 'focus' | 'score' | 'title'
->
 
 export type LeadValidationResult = {
   errors: Partial<Record<LeadIntakeField, string>>
@@ -252,23 +246,9 @@ function attributionLines(attribution: LeadAttribution) {
   return lines
 }
 
-function readinessLines(readiness?: LeadReadinessContext | null) {
-  if (!readiness) return []
-
-  return [
-    '',
-    'Workflow readiness:',
-    `Score: ${readiness.score}/10`,
-    `Result: ${readiness.title}`,
-    readiness.focus.length ? 'Focus items:' : 'Focus items: None from the assessment',
-    ...readiness.focus.map((item) => `- ${item}`),
-  ]
-}
-
 export function buildLeadMailTo(
   values: LeadIntakeValues,
   attribution: LeadAttribution,
-  readiness?: LeadReadinessContext | null,
 ) {
   const name = cleanSingleLine(values.name, maximumNameLength)
   const company = cleanSingleLine(values.company, maximumCompanyLength)
@@ -288,7 +268,6 @@ export function buildLeadMailTo(
     '',
     'Workflow to review:',
     workflow,
-    ...readinessLines(readiness),
     '',
     'Source attribution:',
     ...attributionLines(attribution),

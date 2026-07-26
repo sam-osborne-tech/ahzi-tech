@@ -30,7 +30,6 @@ const expectedBackgrounds = [
   ['agent-catalog', sectionPhotos.outputs],
   ['agent-lab', sectionPhotos.approach],
   ['proof', sectionPhotos.why],
-  ['readiness', sectionPhotos.approach],
   ['schedule', sectionPhotos.contact],
 ] as const
 
@@ -40,7 +39,6 @@ const expectedPhotoCardCounts = [
   ['agent-catalog', siteContent.agentCatalog.items.length],
   ['agent-lab', 1],
   ['proof', 1],
-  ['readiness', 2],
   ['schedule', 2],
 ] as const
 

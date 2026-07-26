@@ -18,7 +18,7 @@ Vite + React 19 + TypeScript + Tailwind 4 (via `@tailwindcss/vite`), with native
 - `src/main.tsx`: hydrates prerendered HTML in the browser and retains a client-render fallback for development.
 - `src/entry-server.tsx`: renders the nine canonical routes to HTML during the production build.
 - `scripts/prerender.mjs`: injects each server render into its matching Vite HTML entry and removes the temporary server bundle.
-- `src/content/site-content.ts`: typed offerings, agent patterns, Agent Lab scenarios, deep use cases, proof, controls, readiness, booking, and CTA routes.
+- `src/content/site-content.ts`: typed offerings, agent patterns, Agent Lab scenarios, deep use cases, proof, controls, booking, and CTA routes.
 - `src/content/landing-content.ts`: buyer-specific entry content, selected offering, and path mapping for workflow rescue, Salesforce service, field service operations, contract intelligence, revenue operations, business AI harnesses, agentic engineering training, and agent evaluation.
 - `src/components/agent-lab.tsx`: manual synthetic run trace with scenario tabs, approval policy, human decision branch, evaluation evidence, keyboard navigation, and reduced-motion handling.
 - `src/components/agent-catalog.tsx`: accessible business-function filters and detailed buildable agent pattern carousel.
@@ -26,8 +26,7 @@ Vite + React 19 + TypeScript + Tailwind 4 (via `@tailwindcss/vite`), with native
 - `src/components/hero-headline-carousel.tsx`: six-message homepage H1 carousel with a stable shared frame, direct selectors, pause control, hover and focus pausing, and reduced-motion opt-out.
 - `src/components/platform-chips.tsx`: compact implementation-target chips for the ten restored AI, CRM, cloud, and open-model platforms.
 - `src/components/marketing-components.tsx`: shared section shells, headings, grids, gradient cards, workflow step flows, use-case flows, proof lists, CTA blocks, and image treatments.
-- `src/components/site-sections.tsx`: focused business sections for the promise, productized offerings, deep use cases, public proof, a source-to-release evidence chain, readiness, booking, and conversion.
-- `src/components/workflow-diagnostic.tsx`: five-question local readiness assessment. Answers remain in browser memory and are never transmitted.
+- `src/components/site-sections.tsx`: focused business sections for the promise, productized offerings, deep use cases, public proof, a source-to-release evidence chain, booking, and conversion.
 - `src/index.css`: theme variables, reveal state machine CSS, photo treatment, all custom styling.
 - `src/components/`: `scroll-progress.tsx` provides the top progress bar; the header provides section links from 1024px upward; `use-section-reveals.ts` owns the reveal state machine.
 - `public/photos/`: self-hosted webp photography. `public/ahzi-social-v2.png` is the OG card, `public/ahzi-logo.png` + `ahzi_logo_source.svg` the logo.
@@ -68,7 +67,6 @@ Past defects this design exists to prevent (all shipped and hit by Sam before be
 
 - Email: built at submit time from protected parts in `src/lib/contact.ts`. `src/components/use-protected-contact.ts` requires a trusted user event plus a 900ms page-settle before `mailto:` fires; synthetic submissions show a retry notice instead. That guard blocking automation is correct behavior, not a bug.
 - The lead form validates and prepares a local email draft. Sanitized first-touch campaign source stays in the current browser tab across internal navigation and is added to the local email draft only when the visitor prepares it. The form sends no network request and loads no analytics or third-party form script.
-- The readiness diagnostic scores five explicit workflow dimensions in local React state. It can add the derived score, result, and focus items to the local email draft, but it does not include individual answers or send a network request.
 - Live scheduling opens the Ahzi Google Calendar appointment schedule from the single booking URL in `src/content/site-content.ts`.
 - Marketing CTAs route to section anchors, the lead form, or the booking page. Marketing routes are single-sourced in `src/content/site-content.ts`.
 

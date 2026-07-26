@@ -18,7 +18,7 @@ describe('landing content routing', () => {
     for (const page of landingPages) {
       expect(page.hero.ctas.map(({ target }) => target)).toEqual([
         '#schedule',
-        '#readiness',
+        '#contact',
       ])
       expect(page.buyerQuestions).toHaveLength(3)
       expect(page.proof).toHaveLength(4)

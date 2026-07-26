@@ -111,8 +111,8 @@ const callsToAction = {
     target: '#agent-lab',
   },
   engagement: {
-    label: 'Check workflow readiness',
-    target: '#readiness',
+    label: 'Book a workflow review',
+    target: '#schedule',
   },
   footer: {
     label: 'Book a workflow review',
@@ -651,7 +651,6 @@ export const siteContent = {
     'agent-catalog',
     'agent-lab',
     'proof',
-    'readiness',
     'schedule',
     'contact',
   ],
@@ -660,7 +659,6 @@ export const siteContent = {
     { label: 'Agents', target: '#agent-catalog' },
     { label: 'Agent Lab', target: '#agent-lab' },
     { label: 'Proof', target: '#proof' },
-    { label: 'Check fit', target: '#readiness' },
     { label: 'Book a review', target: '#schedule' },
   ],
   hero: {
@@ -964,14 +962,6 @@ export const siteContent = {
         title: 'Make the buying decision',
       },
     ],
-  },
-  readiness: {
-    heading: {
-      badge: 'Workflow readiness check',
-      body:
-        'Answer five operating questions to see whether a workflow is ready for a focused review or needs a prerequisite first.',
-      title: 'Check the workflow before you fund the build.',
-    },
   },
   booking: {
     bookingUrl: 'https://calendar.app.google/iZFNmHDbrXwZFbQv5',
