@@ -383,10 +383,10 @@ function statusMessage(
   rejectionMessage?: string,
 ) {
   if (submissionState === 'invalid') {
-    return 'Review the highlighted fields, then prepare the request again.'
+    return 'Review the highlighted fields, then send the request again.'
   }
   if (submissionState === 'blocked') {
-    return blockedNotice || 'The email draft did not open. Use the form controls, then try again.'
+    return blockedNotice || 'This submission was not accepted. Use the form controls, then try again.'
   }
   if (submissionState === 'rejected') {
     return `${rejectionMessage || 'That submission could not be accepted.'} Adjust the details and try again.`
@@ -496,7 +496,7 @@ export function LeadIntakeForm({
         disabled={isSending}
         type="submit"
       >
-        Prepare my review request
+        Send my review request
         <ArrowUpRight aria-hidden="true" className="h-5 w-5" />
       </button>
 

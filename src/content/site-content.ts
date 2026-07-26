@@ -680,10 +680,10 @@ export const siteContent = {
   },
   conversion: {
     heading: {
-      badge: 'Prefer email',
+      badge: 'Write it up instead',
       body:
-        'Name the trigger, system, owner, handoff, and action that needs a stronger control. Your browser prepares an email draft for you to review before sending.',
-      title: 'Send the workflow context first.',
+        'Name the trigger, system, owner, handoff, and action that needs a stronger control. Submitting sends the details to the Ahzi inbox.',
+      title: 'Send the workflow details to Ahzi.',
     },
   },
   callsToAction: Object.values(callsToAction),

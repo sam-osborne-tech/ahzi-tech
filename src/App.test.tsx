@@ -193,7 +193,7 @@ describe('focused route integration', () => {
     ).toBeInTheDocument()
     expect(
       scheduleView.getByRole('button', {
-        name: 'Prepare my review request',
+        name: 'Send my review request',
       }),
     ).toBeInTheDocument()
   })
@@ -372,7 +372,7 @@ describe('focused route integration', () => {
 
     currentTime = 2_000
     await user.click(
-      contactView.getByRole('button', { name: 'Prepare my review request' }),
+      contactView.getByRole('button', { name: 'Send my review request' }),
     )
     await waitFor(() => expect(prepareLeadDraftMock).toHaveBeenCalledTimes(1))
 

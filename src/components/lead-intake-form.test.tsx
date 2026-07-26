@@ -103,6 +103,32 @@ describe('LeadIntakeForm', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('rejects a filled spam trap without describing an email draft', async () => {
+    const stop = grantTrustedInteraction()
+    const onPrepareDraft = vi.fn(() => true)
+
+    render(
+      <LeadIntakeForm
+        formTitle="Share the workflow context"
+        onPrepareDraft={onPrepareDraft}
+      />,
+    )
+
+    const user = await fillValidLead()
+    // Only an automated client fills the hidden field, so only it sees this message.
+    const honeypot = document.getElementById('lead-website') as HTMLInputElement
+    await user.type(honeypot, 'https://spam.invalid/')
+    await user.click(screen.getByRole('button', { name: 'Send my review request' }))
+
+    expect(submitLeadMock).not.toHaveBeenCalled()
+    expect(onPrepareDraft).not.toHaveBeenCalled()
+    // The rejection describes the submission, not a mail client that never ran.
+    expect(screen.getAllByRole('alert')[0]).toHaveTextContent(
+      'This submission was not accepted. Use the form controls, then try again.',
+    )
+    stop()
+  })
+
   it('uses one precise retry alert when protected draft preparation is blocked', async () => {
     let currentTime = 0
     vi.spyOn(Date, 'now').mockImplementation(() => currentTime)
@@ -118,7 +144,7 @@ describe('LeadIntakeForm', () => {
     const user = await fillValidLead()
     currentTime = 2_000
     await user.click(
-      screen.getByRole('button', { name: 'Prepare my review request' }),
+      screen.getByRole('button', { name: 'Send my review request' }),
     )
 
     const alerts = screen.getAllByRole('alert')
@@ -126,7 +152,8 @@ describe('LeadIntakeForm', () => {
     expect(alerts[0]).toHaveTextContent(
       'Give the page a moment, then use the contact button again.',
     )
-    expect(screen.queryByText(/email draft did not open/i)).not.toBeInTheDocument()
+    // The caller's specific notice replaces the generic one rather than joining it.
+    expect(screen.queryByText(/was not accepted/i)).not.toBeInTheDocument()
   })
 
   it('rejects a submit with no trusted interaction without touching the network', async () => {
@@ -145,7 +172,7 @@ describe('LeadIntakeForm', () => {
     const user = await fillValidLead()
     currentTime = 2_000
     const form = document.querySelector('form')
-    await user.click(screen.getByRole('button', { name: 'Prepare my review request' }))
+    await user.click(screen.getByRole('button', { name: 'Send my review request' }))
     form?.requestSubmit()
 
     expect(submitLeadMock).not.toHaveBeenCalled()
@@ -168,7 +195,7 @@ describe('LeadIntakeForm', () => {
     await user.type(screen.getByLabelText(/^Work email/), 'not-an-email')
     await user.type(screen.getByLabelText(/^Workflow to review/), 'too short')
     currentTime = 2_000
-    await user.click(screen.getByRole('button', { name: 'Prepare my review request' }))
+    await user.click(screen.getByRole('button', { name: 'Send my review request' }))
 
     expect(screen.getByText('Enter your name.')).toBeInTheDocument()
     expect(screen.getByText('Enter a valid work email.')).toBeInTheDocument()
@@ -195,7 +222,7 @@ describe('LeadIntakeForm', () => {
 
     const user = await fillValidLead()
     currentTime = 2_000
-    await user.click(screen.getByRole('button', { name: 'Prepare my review request' }))
+    await user.click(screen.getByRole('button', { name: 'Send my review request' }))
 
     await waitFor(() => expect(submitLeadMock).toHaveBeenCalledTimes(1))
     await waitFor(() =>
@@ -221,7 +248,7 @@ describe('LeadIntakeForm', () => {
 
     const user = await fillValidLead()
     currentTime = 2_000
-    await user.click(screen.getByRole('button', { name: 'Prepare my review request' }))
+    await user.click(screen.getByRole('button', { name: 'Send my review request' }))
 
     await waitFor(() => expect(onPrepareDraft).toHaveBeenCalledTimes(1))
     expect(String(onPrepareDraft.mock.calls[0][0])).toContain('mailto:')
@@ -252,7 +279,7 @@ describe('LeadIntakeForm', () => {
 
     const user = await fillValidLead()
     currentTime = 2_000
-    await user.click(screen.getByRole('button', { name: 'Prepare my review request' }))
+    await user.click(screen.getByRole('button', { name: 'Send my review request' }))
 
     await waitFor(() =>
       expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid work email.'),
