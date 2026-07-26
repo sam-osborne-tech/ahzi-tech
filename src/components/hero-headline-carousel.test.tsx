@@ -10,6 +10,7 @@ import {
 } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { crossfadeReleaseMs, headlineRotationMs } from '../lib/motion-timing'
 import { HeroHeadlineCarousel } from './hero-headline-carousel'
 
 const { reducedMotionMock } = vi.hoisted(() => ({
@@ -113,7 +114,7 @@ describe('HeroHeadlineCarousel', () => {
     const stage = container.querySelector('.hero-headline-carousel__stage')
     const heading = container.querySelector('h1')
 
-    advance(9999)
+    advance(headlineRotationMs - 1)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
@@ -145,7 +146,7 @@ describe('HeroHeadlineCarousel', () => {
     expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
       .toBeInTheDocument()
 
-    advance(700)
+    advance(crossfadeReleaseMs)
 
     expect(
       container.querySelector(
@@ -164,8 +165,8 @@ describe('HeroHeadlineCarousel', () => {
       <HeroHeadlineCarousel headlines={headlines} />,
     )
 
-    advance(10_000)
-    advance(699)
+    advance(headlineRotationMs)
+    advance(crossfadeReleaseMs - 1)
     expect(
       container.querySelector(
         '.hero-headline-carousel__headline-layer[data-exiting="true"]',
@@ -196,7 +197,7 @@ describe('HeroHeadlineCarousel', () => {
       ),
     ).toHaveAttribute('data-direction', 'backward')
     expect(container.querySelector('.sr-only')).toHaveTextContent(headlines[5])
-    advance(700)
+    advance(crossfadeReleaseMs)
     advance(5000)
     fireEvent.click(screen.getByRole('button', { name: nextLabel }))
 
@@ -208,8 +209,8 @@ describe('HeroHeadlineCarousel', () => {
       ),
     ).toHaveAttribute('data-direction', 'forward')
     expect(container.querySelector('.sr-only')).toHaveTextContent(headlines[0])
-    advance(700)
-    advance(9999)
+    advance(crossfadeReleaseMs)
+    advance(headlineRotationMs - 1)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
     advance(1)
@@ -224,14 +225,14 @@ describe('HeroHeadlineCarousel', () => {
     fireEvent.click(screen.getByRole('button', { name: pauseLabel }))
     expect(screen.getByRole('button', { name: resumeLabel }))
       .toBeInTheDocument()
-    advance(20_000)
+    advance(headlineRotationMs * 2)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: resumeLabel }))
     expect(screen.getByRole('button', { name: pauseLabel }))
       .toBeInTheDocument()
-    advance(9999)
+    advance(headlineRotationMs - 1)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
     advance(1)
@@ -248,12 +249,12 @@ describe('HeroHeadlineCarousel', () => {
 
     expect(carousel).not.toBeNull()
     fireEvent.mouseEnter(carousel!)
-    advance(20_000)
+    advance(headlineRotationMs * 2)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
     fireEvent.mouseLeave(carousel!)
-    advance(9999)
+    advance(headlineRotationMs - 1)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
     advance(1)
@@ -274,8 +275,8 @@ describe('HeroHeadlineCarousel', () => {
     fireEvent.click(nextButton)
     expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
       .toBeInTheDocument()
-    advance(700)
-    advance(9999)
+    advance(crossfadeReleaseMs)
+    advance(headlineRotationMs - 1)
     expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
       .toBeInTheDocument()
     advance(1)
@@ -293,14 +294,14 @@ describe('HeroHeadlineCarousel', () => {
     )
 
     fireEvent.focus(nextButton)
-    advance(20_000)
+    advance(headlineRotationMs * 2)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
     expect(screen.getByRole('button', { name: resumeLabel }))
       .toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: resumeLabel }))
-    advance(10_000)
+    advance(headlineRotationMs)
     expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
       .toBeInTheDocument()
   })
@@ -312,7 +313,7 @@ describe('HeroHeadlineCarousel', () => {
       <HeroHeadlineCarousel headlines={headlines} />,
     )
 
-    advance(20_000)
+    advance(headlineRotationMs * 2)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
     expect(screen.getByRole('button', { name: reducedMotionLabel }))
@@ -333,14 +334,14 @@ describe('HeroHeadlineCarousel', () => {
     render(<HeroHeadlineCarousel headlines={headlines} />)
 
     for (let index = 1; index <= headlines.length; index += 1) {
-      advance(10_000)
+      advance(headlineRotationMs)
       expect(
         screen.getByRole('heading', {
           level: 1,
           name: headlines[index % headlines.length],
         }),
       ).toBeInTheDocument()
-      advance(700)
+      advance(crossfadeReleaseMs)
     }
   })
 
@@ -368,7 +369,7 @@ describe('HeroHeadlineCarousel', () => {
     act(() => {
       document.dispatchEvent(new Event('visibilitychange'))
     })
-    advance(20_000)
+    advance(headlineRotationMs * 2)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
@@ -379,7 +380,7 @@ describe('HeroHeadlineCarousel', () => {
     act(() => {
       document.dispatchEvent(new Event('visibilitychange'))
     })
-    advance(9999)
+    advance(headlineRotationMs - 1)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
     advance(1)
@@ -408,7 +409,7 @@ describe('HeroHeadlineCarousel', () => {
       <HeroHeadlineCarousel headlines={headlines} />,
     )
 
-    advance(20_000)
+    advance(headlineRotationMs * 2)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
@@ -423,7 +424,7 @@ describe('HeroHeadlineCarousel', () => {
         {} as IntersectionObserver,
       )
     })
-    advance(20_000)
+    advance(headlineRotationMs * 2)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
@@ -438,7 +439,7 @@ describe('HeroHeadlineCarousel', () => {
         {} as IntersectionObserver,
       )
     })
-    advance(9999)
+    advance(headlineRotationMs - 1)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
     advance(1)

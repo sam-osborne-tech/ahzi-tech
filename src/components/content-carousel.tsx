@@ -1,11 +1,13 @@
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
 import type { FocusEvent, KeyboardEvent, ReactNode, TouchEvent } from 'react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  autoplayIntersectionRatio,
+  crossfadeReleaseMs,
+  panelRotationMs,
+} from '../lib/motion-timing'
 import { useHydratedReducedMotion } from '../lib/use-hydrated-reduced-motion'
 import { cn } from '../lib/utils'
-
-const rotationIntervalMs = 3000
-const autoplayIntersectionRatio = 0.5
 
 type ContentCarouselProps<Item> = {
   ariaLabel: string
@@ -68,6 +70,7 @@ export function ContentCarousel<Item>({
   const defaultId =
     initialItemId && itemIds.includes(initialItemId) ? initialItemId : itemIds[0] ?? null
   const [selectedId, setSelectedId] = useState<string | null>(defaultId)
+  const [leavingId, setLeavingId] = useState<string | null>(null)
   const [direction, setDirection] = useState<'backward' | 'forward'>('forward')
   const [playing, setPlaying] = useState(true)
   const [pointerInside, setPointerInside] = useState(false)
@@ -88,6 +91,27 @@ export function ContentCarousel<Item>({
   const activeIndex = selectedIndex >= 0 ? selectedIndex : 0
   const activeId = itemIds[activeIndex] ?? null
   const canRotate = items.length > 1
+
+  // Every selection change records the outgoing slide so both layers are painted
+  // during the change and the panel dissolves. Reduced motion keeps a single
+  // layer and swaps instantly.
+  const showItem = useCallback(
+    (nextId: string | null, nextDirection: 'backward' | 'forward') => {
+      if (!nextId || nextId === activeId) return
+
+      setDirection(nextDirection)
+      setLeavingId(reducedMotion ? null : activeId)
+      setSelectedId(nextId)
+    },
+    [activeId, reducedMotion],
+  )
+
+  useEffect(() => {
+    if (!leavingId) return
+
+    const timeoutId = window.setTimeout(() => setLeavingId(null), crossfadeReleaseMs)
+    return () => window.clearTimeout(timeoutId)
+  }, [leavingId])
 
   useEffect(() => {
     const updatePageVisibility = () => {
@@ -132,12 +156,8 @@ export function ContentCarousel<Item>({
     }
 
     const timeoutId = window.setTimeout(() => {
-      const nextId = itemIds[(activeIndex + 1) % items.length]
-      if (!nextId) return
-
-      setDirection('forward')
-      setSelectedId(nextId)
-    }, rotationIntervalMs)
+      showItem(itemIds[(activeIndex + 1) % items.length] ?? null, 'forward')
+    }, panelRotationMs)
 
     return () => window.clearTimeout(timeoutId)
   }, [
@@ -151,6 +171,7 @@ export function ContentCarousel<Item>({
     playing,
     pointerInside,
     reducedMotion,
+    showItem,
   ])
 
   useEffect(() => {
@@ -158,15 +179,13 @@ export function ContentCarousel<Item>({
       const nextId = linkedItemId(itemIds)
       if (!nextId) {
         if (hashTarget() === groupId) {
-          setDirection('backward')
-          setSelectedId(defaultId)
+          showItem(defaultId, 'backward')
         }
         return
       }
 
       const nextIndex = itemIds.indexOf(nextId)
-      setDirection(nextIndex < activeIndex ? 'backward' : 'forward')
-      setSelectedId(nextId)
+      showItem(nextId, nextIndex < activeIndex ? 'backward' : 'forward')
       window.requestAnimationFrame(() => {
         document.getElementById(nextId)?.focus({ preventScroll: true })
       })
@@ -182,7 +201,7 @@ export function ContentCarousel<Item>({
       window.removeEventListener('hashchange', revealLinkedItem)
       window.removeEventListener('popstate', revealLinkedItem)
     }
-  }, [activeIndex, defaultId, groupId, itemIds])
+  }, [activeIndex, defaultId, groupId, itemIds, showItem])
 
   useEffect(() => {
     if (!activeId) return
@@ -217,12 +236,12 @@ export function ContentCarousel<Item>({
     const nextId = itemIds[wrappedIndex]
     if (!nextId || nextId === activeId) return
 
-    setDirection(
+    showItem(
+      nextId,
       nextIndex < activeIndex && !(activeIndex === items.length - 1 && wrappedIndex === 0)
         ? 'backward'
         : 'forward',
     )
-    setSelectedId(nextId)
     pushHash(nextId)
     setAnnouncement(
       `${getItemLabel(items[wrappedIndex])}, slide ${wrappedIndex + 1} of ${items.length}`,
@@ -396,6 +415,7 @@ export function ContentCarousel<Item>({
         {items.map((item, index) => {
           const itemId = getItemId(item)
           const isActive = itemId === activeId
+          const isLeaving = itemId === leavingId
 
           return (
             <article
@@ -404,9 +424,11 @@ export function ContentCarousel<Item>({
               className={cn('content-carousel__slide photo-card', itemClassName)}
               data-active={isActive}
               data-direction={direction}
+              data-leaving={isLeaving || undefined}
               id={itemId}
               inert={!isActive}
               key={itemId}
+              onAnimationEnd={isLeaving ? () => setLeavingId(null) : undefined}
               role="tabpanel"
               tabIndex={isActive ? 0 : -1}
             >

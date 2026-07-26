@@ -10,9 +10,9 @@ const revealTargetSelector = [
   '.arcade-shell > main > section:not(.arcade-hero) .content-carousel__controls',
   '.arcade-shell > main > section:not(.arcade-hero) .content-actions',
   '.arcade-shell > main > section:not(.arcade-hero) .inset-photo',
-  '.arcade-shell > main > section:not(.arcade-hero) .evidence-chain > li',
 ].join(', ')
 
+const disclosurePanelClass = 'disclosure__panel'
 const revealPendingClass = 'reveal-pending'
 const revealInClass = 'reveal-in'
 const revealFocusVisibleClass = 'reveal-focus-visible'
@@ -24,15 +24,25 @@ function revealDirection(rect: DOMRect | DOMRectReadOnly) {
   return rect.top < 0 ? 'top' : 'bottom'
 }
 
+// Content inside a collapsed disclosure has no rendered area, so an
+// IntersectionObserver would never report it and it would stay hidden after the
+// panel opens. Those surfaces are excluded and simply inherit the panel's own
+// open transition.
+function insideCollapsedPanel(element: Element) {
+  return element.closest(`.${disclosurePanelClass}`) !== null
+}
+
 function matchingTargets(node: Node) {
   if (!(node instanceof Element)) return []
 
   const targets: HTMLElement[] = []
-  if (node.matches(revealTargetSelector)) {
+  if (node.matches(revealTargetSelector) && !insideCollapsedPanel(node)) {
     targets.push(node as HTMLElement)
   }
   targets.push(
-    ...node.querySelectorAll<HTMLElement>(revealTargetSelector),
+    ...[...node.querySelectorAll<HTMLElement>(revealTargetSelector)].filter(
+      (target) => !insideCollapsedPanel(target),
+    ),
   )
   return targets
 }
@@ -80,9 +90,11 @@ export function useSectionReveals() {
         : 0
 
       target.dataset[revealFromAttr] = revealDirection(rect)
+      // The stagger step itself lives in the stylesheet with the rest of the
+      // motion scale; only the multiplier is computed here.
       target.style.setProperty(
         '--reveal-delay',
-        `${Math.min(Math.max(siblingIndex, 0) % 4, 3) * 55}ms`,
+        `calc(var(--reveal-stagger) * ${Math.min(Math.max(siblingIndex, 0) % 4, 3)})`,
       )
       target.classList.add(revealPendingClass)
       tracked.add(target)

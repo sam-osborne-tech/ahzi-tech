@@ -57,20 +57,21 @@ function scrollPlatformRail(event: KeyboardEvent<HTMLUListElement>) {
 
 function PlatformChip({
   accent,
+  decorative = false,
   focus,
   initials,
   logo,
   name,
-}: PlatformContent) {
+}: PlatformContent & { decorative?: boolean }) {
   const Logo = logo === 'wordmark' ? undefined : platformLogos[logo]
 
   return (
     <li
-      aria-label={`${name}: ${focus}`}
+      aria-label={decorative ? undefined : `${name}: ${focus}`}
       className="platform-chip"
-      data-platform-chip={name}
+      data-platform-chip={decorative ? undefined : name}
       style={{ '--platform-accent': accent } as CSSProperties}
-      title={focus}
+      title={decorative ? undefined : focus}
     >
       <span aria-hidden="true" className="platform-chip__mark">
         {Logo ? <Logo className="h-4 w-4" /> : initials}
@@ -100,17 +101,35 @@ export function PlatformChips() {
           {siteContent.platforms.body}
         </p>
       </div>
-      <ul
-        aria-describedby="platform-integration-description platform-integration-disclaimer"
-        aria-labelledby="platform-integration-heading"
-        className="platform-chip-list platform-chip-list--rail"
-        onKeyDown={scrollPlatformRail}
-        tabIndex={0}
-      >
-        {siteContent.platforms.items.map((platform) => (
-          <PlatformChip key={platform.name} {...platform} />
-        ))}
-      </ul>
+      {/* The rail drifts on its own so the hero reads as live. The second group
+          is a decorative copy that makes the loop seamless, and it carries no
+          labels or data attributes so it stays out of the accessibility tree
+          and out of the rendered platform inventory. Motion pauses on hover and
+          on focus, and reduced motion turns the rail back into a plain
+          scrollable list. */}
+      <div className="platform-marquee" data-platform-marquee="true">
+        <div className="platform-marquee__track">
+          <ul
+            aria-describedby="platform-integration-description platform-integration-disclaimer"
+            aria-labelledby="platform-integration-heading"
+            className="platform-chip-list platform-chip-list--rail"
+            onKeyDown={scrollPlatformRail}
+            tabIndex={0}
+          >
+            {siteContent.platforms.items.map((platform) => (
+              <PlatformChip key={platform.name} {...platform} />
+            ))}
+          </ul>
+          <ul
+            aria-hidden="true"
+            className="platform-chip-list platform-chip-list--rail platform-chip-list--echo"
+          >
+            {siteContent.platforms.items.map((platform) => (
+              <PlatformChip decorative key={`echo-${platform.name}`} {...platform} />
+            ))}
+          </ul>
+        </div>
+      </div>
       <p
         className="text-xs leading-5 text-[var(--foreground-subtle)]"
         id="platform-integration-disclaimer"

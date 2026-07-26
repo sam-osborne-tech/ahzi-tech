@@ -1,11 +1,13 @@
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  autoplayIntersectionRatio,
+  crossfadeReleaseMs,
+  headlineRotationMs,
+} from '../lib/motion-timing'
 import { useHydratedReducedMotion } from '../lib/use-hydrated-reduced-motion'
 import { cn } from '../lib/utils'
 
-const rotationDelayMs = 10_000
-const transitionFallbackMs = 700
-const autoplayIntersectionRatio = 0.5
 const headlineLayerClassName = 'hero-headline-carousel__headline-layer'
 const headlineTypographyClassName =
   'arcade-title text-balance text-5xl font-semibold leading-[0.98] text-[var(--foreground)] sm:text-7xl'
@@ -129,7 +131,7 @@ export function HeroHeadlineCarousel({
 
     const timeoutId = window.setTimeout(() => {
       changeHeadline(activeIndex + 1, 'forward', false)
-    }, rotationDelayMs)
+    }, headlineRotationMs)
 
     return () => window.clearTimeout(timeoutId)
   }, [
@@ -149,7 +151,7 @@ export function HeroHeadlineCarousel({
 
     const timeoutId = window.setTimeout(
       finishTransition,
-      reducedMotion ? 0 : transitionFallbackMs,
+      reducedMotion ? 0 : crossfadeReleaseMs,
     )
     return () => window.clearTimeout(timeoutId)
   }, [exitingIndex, finishTransition, reducedMotion])

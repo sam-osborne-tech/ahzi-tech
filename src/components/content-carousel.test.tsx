@@ -5,6 +5,7 @@ import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { panelRotationMs } from '../lib/motion-timing'
 import { ContentCarousel } from './content-carousel'
 
 const { reducedMotionMock } = vi.hoisted(() => ({
@@ -129,13 +130,13 @@ describe('ContentCarousel', () => {
     )
   })
 
-  it('advances every three seconds without writing automatic history entries', () => {
+  it('advances on the shared cadence without writing automatic history entries', () => {
     vi.useFakeTimers()
     const pushState = vi.spyOn(window.history, 'pushState')
     renderCarousel()
 
     act(() => {
-      vi.advanceTimersByTime(3000)
+      vi.advanceTimersByTime(panelRotationMs)
     })
     expect(screen.getByRole('tab', { name: 'Show Beta' })).toHaveAttribute(
       'aria-selected',
@@ -144,10 +145,10 @@ describe('ContentCarousel', () => {
     expect(pushState).not.toHaveBeenCalled()
 
     act(() => {
-      vi.advanceTimersByTime(3000)
+      vi.advanceTimersByTime(panelRotationMs)
     })
     act(() => {
-      vi.advanceTimersByTime(3000)
+      vi.advanceTimersByTime(panelRotationMs)
     })
     expect(screen.getByRole('tab', { name: 'Show Alpha' })).toHaveAttribute(
       'aria-selected',
@@ -163,7 +164,7 @@ describe('ContentCarousel', () => {
 
     fireEvent.mouseEnter(carousel!)
     act(() => {
-      vi.advanceTimersByTime(6000)
+      vi.advanceTimersByTime(panelRotationMs * 2)
     })
     expect(screen.getByRole('tab', { name: 'Show Alpha' })).toHaveAttribute(
       'aria-selected',
@@ -172,7 +173,7 @@ describe('ContentCarousel', () => {
 
     fireEvent.mouseLeave(carousel!)
     act(() => {
-      vi.advanceTimersByTime(3000)
+      vi.advanceTimersByTime(panelRotationMs)
     })
     expect(screen.getByRole('tab', { name: 'Show Beta' })).toHaveAttribute(
       'aria-selected',
@@ -181,7 +182,7 @@ describe('ContentCarousel', () => {
 
     fireEvent.focus(pause)
     act(() => {
-      vi.advanceTimersByTime(6000)
+      vi.advanceTimersByTime(panelRotationMs * 2)
     })
     expect(screen.getByRole('tab', { name: 'Show Beta' })).toHaveAttribute(
       'aria-selected',
@@ -237,7 +238,7 @@ describe('ContentCarousel', () => {
     renderCarousel('sample-gamma')
 
     act(() => {
-      vi.advanceTimersByTime(6000)
+      vi.advanceTimersByTime(panelRotationMs * 2)
     })
 
     expect(windowScrollTo).not.toHaveBeenCalled()
@@ -264,7 +265,7 @@ describe('ContentCarousel', () => {
     renderCarousel('sample-gamma')
 
     act(() => {
-      vi.advanceTimersByTime(6000)
+      vi.advanceTimersByTime(panelRotationMs * 2)
     })
     expect(screen.getByRole('tab', { name: 'Show Gamma' })).toHaveAttribute(
       'aria-selected',
@@ -283,7 +284,7 @@ describe('ContentCarousel', () => {
       )
     })
     act(() => {
-      vi.advanceTimersByTime(3000)
+      vi.advanceTimersByTime(panelRotationMs)
     })
     expect(screen.getByRole('tab', { name: 'Show Gamma' })).toHaveAttribute(
       'aria-selected',
@@ -302,7 +303,7 @@ describe('ContentCarousel', () => {
       )
     })
     act(() => {
-      vi.advanceTimersByTime(3000)
+      vi.advanceTimersByTime(panelRotationMs)
     })
     expect(screen.getByRole('tab', { name: 'Show Alpha' })).toHaveAttribute(
       'aria-selected',
@@ -460,7 +461,7 @@ describe('ContentCarousel', () => {
     renderCarousel()
 
     act(() => {
-      vi.advanceTimersByTime(6000)
+      vi.advanceTimersByTime(panelRotationMs * 2)
     })
     expect(screen.getByRole('tab', { name: 'Show Alpha' })).toHaveAttribute(
       'aria-selected',

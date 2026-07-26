@@ -69,6 +69,28 @@
     inset 0 1px 0 rgb(255 255 255 / 7%),
     0 10px 26px rgb(0 0 0 / 30%);
 
+  /* Motion scale. Every transition, reveal, and cross-fade on the site reads
+     from these tokens so timing stays consistent instead of drifting per
+     component. Incoming layers overlap outgoing ones, so content dissolves
+     rather than cutting. */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-control: 260ms;
+  --duration-surface: 420ms;
+  /* Tracking a live value such as scroll position, short enough to feel
+     attached to the input rather than animated. */
+  --duration-tracking: 80ms;
+  --duration-crossfade-in: 720ms;
+  --duration-crossfade-out: 560ms;
+  --duration-reveal: 900ms;
+  --crossfade-overlap: 120ms;
+  --crossfade-shift: 0.75rem;
+  --reveal-stagger: 90ms;
+  --reveal-rise: 0.75rem;
+  --marquee-duration: 72s;
+  --flow-pulse-duration: 6.5s;
+
   font-family:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto,
     "Helvetica Neue", Arial, sans-serif;
@@ -133,7 +155,7 @@ a {
   box-shadow: 0 12px 34px rgb(0 0 0 / 28%);
   font-size: 0.875rem;
   font-weight: 600;
-  transition: transform 160ms ease;
+  transition: transform var(--duration-control) var(--ease-settle);
 }
 
 .skip-link:focus-visible {
@@ -144,6 +166,24 @@ a {
 
 section[id] {
   scroll-margin-top: 5rem;
+}
+
+/* Every interactive surface animates the same properties on the same curve, so
+   hover and focus feel identical wherever they happen. */
+.platform-chip,
+.content-carousel__arrow,
+.content-carousel__tab,
+.content-carousel__toggle,
+.hero-headline-carousel__arrow,
+.disclosure__trigger,
+.workflow-card,
+.flow-diagram__stage {
+  transition:
+    background-color var(--duration-control) var(--ease-standard),
+    border-color var(--duration-control) var(--ease-standard),
+    box-shadow var(--duration-control) var(--ease-standard),
+    color var(--duration-control) var(--ease-standard),
+    transform var(--duration-control) var(--ease-settle);
 }
 
 .signal-field {
@@ -184,9 +224,9 @@ section[id] {
   color: var(--action);
   box-shadow: var(--control-shadow);
   transition:
-    background-color 180ms ease,
-    color 180ms ease,
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color var(--duration-control) var(--ease-standard),
+    color var(--duration-control) var(--ease-standard),
+    transform var(--duration-control) var(--ease-settle);
 }
 
 .arcade-header a[aria-label="Ahzi home"]:is(:hover, :focus-visible) > span > span:first-child {
@@ -210,13 +250,13 @@ section[id] {
 }
 
 .hero-headline-carousel {
-  --headline-enter-delay: 200ms;
-  --headline-enter-duration: 400ms;
-  --headline-enter-easing: cubic-bezier(0.22, 1, 0.36, 1);
-  --headline-enter-shift: 0.75rem;
-  --headline-exit-duration: 360ms;
-  --headline-exit-easing: cubic-bezier(0.4, 0, 0.2, 1);
-  --headline-exit-shift: 0.5rem;
+  --headline-enter-delay: var(--crossfade-overlap);
+  --headline-enter-duration: var(--duration-crossfade-in);
+  --headline-enter-easing: var(--ease-entrance);
+  --headline-enter-shift: var(--crossfade-shift);
+  --headline-exit-duration: var(--duration-crossfade-out);
+  --headline-exit-easing: var(--ease-standard);
+  --headline-exit-shift: var(--crossfade-shift);
 }
 
 .hero-headline-carousel__stage {
@@ -273,29 +313,31 @@ section[id] {
 }
 
 .hero-headline-carousel__headline-layer[data-active="true"][data-animated="true"][data-direction="forward"] {
-  animation: hero-headline-enter-forward var(--headline-enter-duration)
+  animation: layer-enter-forward var(--headline-enter-duration)
     var(--headline-enter-easing) var(--headline-enter-delay) both;
 }
 
 .hero-headline-carousel__headline-layer[data-active="true"][data-animated="true"][data-direction="backward"] {
-  animation: hero-headline-enter-backward var(--headline-enter-duration)
+  animation: layer-enter-backward var(--headline-enter-duration)
     var(--headline-enter-easing) var(--headline-enter-delay) both;
 }
 
 .hero-headline-carousel__headline-layer[data-exiting="true"][data-direction="forward"] {
-  animation: hero-headline-exit-forward var(--headline-exit-duration)
+  animation: layer-exit-forward var(--headline-exit-duration)
     var(--headline-exit-easing) both;
 }
 
 .hero-headline-carousel__headline-layer[data-exiting="true"][data-direction="backward"] {
-  animation: hero-headline-exit-backward var(--headline-exit-duration)
+  animation: layer-exit-backward var(--headline-exit-duration)
     var(--headline-exit-easing) both;
 }
 
-@keyframes hero-headline-enter-forward {
+/* Shared cross-fade pair. The hero headline and every content carousel slide
+   animate with the same four keyframes so one timing change moves both. */
+@keyframes layer-enter-forward {
   from {
     opacity: 0;
-    transform: translate3d(var(--headline-enter-shift), 0, 0);
+    transform: translate3d(var(--crossfade-shift), 0, 0);
   }
 
   to {
@@ -304,22 +346,22 @@ section[id] {
   }
 }
 
-@keyframes hero-headline-exit-forward {
+@keyframes layer-exit-forward {
   from {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 
   to {
     opacity: 0;
-    transform: translate3d(calc(-1 * var(--headline-exit-shift)), 0, 0);
+    transform: translate3d(calc(-1 * var(--crossfade-shift)), 0, 0);
   }
 }
 
-@keyframes hero-headline-enter-backward {
+@keyframes layer-enter-backward {
   from {
     opacity: 0;
-    transform: translate3d(calc(-1 * var(--headline-enter-shift)), 0, 0);
+    transform: translate3d(calc(-1 * var(--crossfade-shift)), 0, 0);
   }
 
   to {
@@ -328,15 +370,15 @@ section[id] {
   }
 }
 
-@keyframes hero-headline-exit-backward {
+@keyframes layer-exit-backward {
   from {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 
   to {
     opacity: 0;
-    transform: translate3d(var(--headline-exit-shift), 0, 0);
+    transform: translate3d(var(--crossfade-shift), 0, 0);
   }
 }
 
@@ -379,10 +421,10 @@ section[id] {
   font: inherit;
   cursor: pointer;
   transition:
-    border-color 160ms ease,
-    background-color 160ms ease,
-    box-shadow 160ms ease,
-    color 160ms ease;
+    border-color var(--duration-control) var(--ease-standard),
+    background-color var(--duration-control) var(--ease-standard),
+    box-shadow var(--duration-control) var(--ease-standard),
+    color var(--duration-control) var(--ease-standard);
 }
 
 .hero-headline-carousel__arrow:not([aria-disabled="true"]):is(:hover, :focus-visible) {
@@ -393,7 +435,7 @@ section[id] {
 }
 
 .hero-headline-carousel__arrow svg {
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--duration-control) var(--ease-settle);
 }
 
 .hero-headline-carousel__arrow[data-direction="backward"]:not([aria-disabled="true"]):is(:hover, :focus-visible) svg {
@@ -460,9 +502,9 @@ section[id] {
   position: relative;
   overflow: hidden;
   transition:
-    background 180ms ease,
-    box-shadow 180ms ease,
-    transform 180ms ease;
+    background var(--duration-surface) var(--ease-standard),
+    box-shadow var(--duration-surface) var(--ease-standard),
+    transform var(--duration-surface) var(--ease-settle);
 }
 
 .arcade-shell article:is(:hover, :focus-within) {
@@ -477,10 +519,10 @@ section[id] {
   font-weight: 600;
   letter-spacing: 0.01em;
   transition:
-    translate 140ms ease,
-    box-shadow 140ms ease,
-    background-color 140ms ease,
-    color 140ms ease;
+    translate var(--duration-control) var(--ease-settle),
+    box-shadow var(--duration-control) var(--ease-standard),
+    background-color var(--duration-control) var(--ease-standard),
+    color var(--duration-control) var(--ease-standard);
 }
 
 .arcade-shell [data-slot="button"]:hover {
@@ -655,25 +697,57 @@ section[id] {
   gap: 0.35rem;
 }
 
+/* The hero rail drifts continuously so the page reads as live before anyone
+   interacts with it. It is ambient, not a control: nothing inside is clickable,
+   motion pauses on hover and focus, and reduced motion turns it back into a
+   plain scrollable list. */
+.platform-marquee {
+  --marquee-gap: 0.55rem;
+
+  position: relative;
+  overflow: hidden;
+  margin-top: 0.75rem;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 3.5rem,
+    #000 calc(100% - 3.5rem),
+    transparent 100%
+  );
+}
+
+.platform-marquee__track {
+  display: flex;
+  width: max-content;
+  gap: var(--marquee-gap);
+  padding: 0.125rem 0 0.375rem;
+  animation: platform-marquee var(--marquee-duration) linear infinite;
+}
+
+.platform-marquee:is(:hover, :focus-within) .platform-marquee__track {
+  animation-play-state: paused;
+}
+
+/* Half the track is one chip group plus one gap, so the loop point is exact
+   and the rail never visibly jumps. */
+@keyframes platform-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(calc(-50% - var(--marquee-gap) / 2), 0, 0);
+  }
+}
+
 .arcade-hero .platform-chip-list {
   display: flex;
-  width: 100%;
-  max-width: 100%;
+  width: max-content;
   min-width: 0;
   flex-wrap: nowrap;
-  gap: 0.55rem;
-  overflow-x: auto;
-  overflow-y: hidden;
-  margin-top: 0.75rem;
-  padding: 0.125rem 0.125rem 0.65rem;
-  overscroll-behavior-inline: contain;
-  scroll-padding-inline: 0.125rem;
-  scroll-snap-type: x proximity;
-  scroll-behavior: smooth;
-  scrollbar-color: var(--proof-muted) rgb(255 255 255 / 6%);
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
+  gap: var(--marquee-gap);
+  margin: 0;
+  padding: 0;
 }
 
 .arcade-hero .platform-chip-list:focus-visible {
@@ -701,7 +775,6 @@ section[id] {
   flex: 0 0 auto;
   min-height: 2.35rem;
   padding: 0.4rem 0.75rem 0.4rem 0.45rem;
-  scroll-snap-align: start;
 }
 
 .arcade-hero .platform-cluster > p:last-child {
@@ -753,11 +826,6 @@ section[id] {
   font-size: 0.76rem;
   font-weight: 650;
   white-space: nowrap;
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease,
-    transform 160ms ease;
 }
 
 .platform-chip:is(:hover, :focus-within) {
@@ -808,12 +876,31 @@ section[id] {
   visibility: visible;
 }
 
+/* The outgoing slide stays painted while it fades, so a change reads as a
+   dissolve rather than the previous panel disappearing in one frame. */
+.content-carousel__slide[data-leaving="true"] {
+  z-index: 0;
+  opacity: 1;
+  pointer-events: none;
+  visibility: visible;
+}
+
 .content-carousel__slide[data-active="true"][data-direction="forward"] {
-  animation: carousel-forward 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: layer-enter-forward var(--duration-crossfade-in) var(--ease-entrance)
+    var(--crossfade-overlap) both;
 }
 
 .content-carousel__slide[data-active="true"][data-direction="backward"] {
-  animation: carousel-backward 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: layer-enter-backward var(--duration-crossfade-in) var(--ease-entrance)
+    var(--crossfade-overlap) both;
+}
+
+.content-carousel__slide[data-leaving="true"][data-direction="forward"] {
+  animation: layer-exit-forward var(--duration-crossfade-out) var(--ease-standard) both;
+}
+
+.content-carousel__slide[data-leaving="true"][data-direction="backward"] {
+  animation: layer-exit-backward var(--duration-crossfade-out) var(--ease-standard) both;
 }
 
 .content-carousel__summary {
@@ -861,11 +948,6 @@ section[id] {
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    box-shadow 160ms ease,
-    color 160ms ease,
-    transform 160ms ease;
 }
 
 .content-carousel__arrow--next {
@@ -920,11 +1002,6 @@ section[id] {
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    box-shadow 160ms ease,
-    color 160ms ease,
-    transform 160ms ease;
 }
 
 .content-carousel__tab-index {
@@ -991,11 +1068,6 @@ section[id] {
   font-size: 0.72rem;
   font-weight: 650;
   cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    box-shadow 160ms ease,
-    color 160ms ease,
-    transform 160ms ease;
 }
 
 .content-carousel__toggle:not(:disabled):is(:hover, :focus-visible) {
@@ -1010,77 +1082,299 @@ section[id] {
   opacity: 0.64;
 }
 
-@keyframes carousel-forward {
-  from {
-    opacity: 0;
-    transform: translateX(24px) rotateY(-4deg) scale(0.985);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0) rotateY(0) scale(1);
-  }
-}
-
-@keyframes carousel-backward {
-  from {
-    opacity: 0;
-    transform: translateX(-24px) rotateY(4deg) scale(0.985);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0) rotateY(0) scale(1);
-  }
-}
-
-.evidence-chain {
+/* Agent flow diagram. The rail, its nodes, and the travelling pulse are one
+   inline SVG; the labels below are real list markup so the sequence is
+   available to assistive technology and to search engines. Node centres sit at
+   the centre of each label column, so the two layers stay aligned at any
+   width without measurement. */
+.flow-diagram {
   display: grid;
-  gap: 0.75rem;
+  gap: 0;
 }
 
-.evidence-chain li {
-  position: relative;
+.flow-diagram__rail {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.flow-diagram__track {
+  stroke: var(--line-strong);
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.flow-diagram__pulse {
+  stroke: var(--proof);
+  stroke-dasharray: var(--flow-pulse-length) var(--flow-track-length);
+  stroke-linecap: round;
+  stroke-width: 2.5;
+  animation: flow-pulse var(--flow-pulse-duration) linear infinite;
+  opacity: 0.85;
+}
+
+.flow-diagram__node-halo {
+  fill: var(--proof);
+  opacity: 0;
+  animation: flow-node-halo var(--flow-pulse-duration) var(--ease-standard) infinite;
+  animation-delay: calc(
+    var(--flow-stage-index) * var(--flow-pulse-duration) / var(--flow-stage-count)
+  );
+}
+
+.flow-diagram__node-face {
+  fill: var(--surface-raised);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.flow-diagram__node-glyph {
+  fill: none;
+  stroke: var(--proof);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.9;
+}
+
+.flow-diagram__stages {
   display: grid;
-  min-height: 8.75rem;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-diagram__stage {
+  display: grid;
   align-content: start;
-  gap: 0.55rem;
-  border-radius: 0.8rem;
-  background: rgb(255 255 255 / 3%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 4%);
-  padding: 1rem;
+  justify-items: center;
+  gap: 0.3rem;
+  border-radius: 0.7rem;
+  padding: 0.7rem 0.4rem 0.5rem;
+  text-align: center;
 }
 
-.evidence-chain li > span {
-  color: var(--proof);
+.flow-diagram__stage:hover {
+  background: rgb(255 255 255 / 3.5%);
+}
+
+.flow-diagram__step {
+  color: var(--foreground-subtle);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.7rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
 
-.evidence-chain li > strong {
+.flow-diagram__label {
   color: var(--foreground);
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.flow-diagram__detail {
+  color: var(--foreground-muted);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.flow-diagram__proof {
+  margin-top: 0.15rem;
+  border-radius: 999px;
+  background: var(--proof-wash);
+  color: var(--proof-strong);
+  padding: 0.15rem 0.5rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.flow-diagram[data-variant="feature"] .flow-diagram__label {
   font-size: 0.92rem;
 }
 
-.evidence-chain li > small {
-  color: var(--foreground-muted);
-  font-size: 0.78rem;
-  line-height: 1.5;
+@keyframes flow-pulse {
+  from {
+    stroke-dashoffset: calc(var(--flow-pulse-length) + var(--flow-track-length));
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
-#agent-lab .photo-card {
+@keyframes flow-node-halo {
+  0%,
+  70%,
+  100% {
+    opacity: 0;
+    r: 17;
+  }
+
+  12% {
+    opacity: 0.26;
+    r: 23;
+  }
+}
+
+/* Stacked rail for narrow screens: the horizontal SVG is replaced by a vertical
+   connector drawn on the list itself. */
+@media (max-width: 767px) {
+  .flow-diagram__rail {
+    display: none;
+  }
+
+  .flow-diagram__stages {
+    grid-auto-flow: row;
+    gap: 0.25rem;
+  }
+
+  .flow-diagram__stage {
+    position: relative;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    column-gap: 0.75rem;
+    padding-left: 0;
+    text-align: left;
+  }
+
+  .flow-diagram__step {
+    grid-row: 1 / span 3;
+    display: grid;
+    width: 1.85rem;
+    height: 1.85rem;
+    place-items: center;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface-raised);
+    color: var(--proof);
+  }
+
+  .flow-diagram__stage:not(:last-child)::after {
+    position: absolute;
+    top: 2.55rem;
+    left: 0.92rem;
+    width: 1px;
+    height: calc(100% - 1.85rem);
+    background: var(--line-strong);
+    content: "";
+  }
+}
+
+/* Progressive disclosure. Collapsed panels stay in the document for crawlers
+   and prerendered HTML, and animate open on the shared surface timing. */
+.disclosure {
+  overflow: hidden;
+  border-radius: 0.8rem;
+  background: rgb(255 255 255 / 2.5%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 4%);
+}
+
+.disclosure__trigger {
+  display: grid;
+  width: 100%;
+  min-height: 2.9rem;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.65rem;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  padding: 0.75rem 1rem;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+
+.disclosure__trigger:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 5%);
+  color: var(--foreground);
+}
+
+.disclosure__trigger:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.disclosure__meta {
+  color: var(--foreground-subtle);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.disclosure__chevron {
+  color: var(--proof);
+  transition: transform var(--duration-control) var(--ease-settle);
+}
+
+.disclosure[data-open="true"] .disclosure__chevron {
+  transform: rotate(180deg);
+}
+
+.disclosure__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-surface) var(--ease-standard);
+}
+
+.disclosure[data-open="true"] .disclosure__panel {
+  grid-template-rows: 1fr;
+}
+
+.disclosure__panel-inner {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translate3d(0, calc(-1 * var(--crossfade-shift) / 2), 0);
+  transition:
+    opacity var(--duration-surface) var(--ease-standard),
+    transform var(--duration-surface) var(--ease-standard);
+}
+
+.disclosure[data-open="true"] .disclosure__panel-inner {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.workflow-card {
+  display: grid;
+  align-content: start;
+}
+
+.workflow-card__label {
+  color: var(--proof);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.workflow-card__meta {
+  white-space: nowrap;
+}
+
+/* Cards on an ink surface carry the ink gradient, driven by the component tone
+   rather than by a section id. */
+.photo-card--ink {
   background: var(--photo-card-ink-surface);
 }
 
-#agent-lab .section-photo {
+#schedule .section-photo {
   --section-photo-brightness: 0.5;
   --section-photo-opacity: 0.18;
   --section-photo-overlay-alpha: 58%;
 }
 
-#agent-lab .section-photo::after {
+#schedule .section-photo::after {
   background: linear-gradient(
     180deg,
     var(--ink) 0%,
@@ -1088,10 +1382,6 @@ section[id] {
     rgb(10 10 10 / var(--section-photo-overlay-alpha)) 72%,
     var(--ink) 100%
   );
-}
-
-#engagement .section-photo img {
-  object-position: center 42%;
 }
 
 #contact .section-photo img {
@@ -1127,13 +1417,11 @@ section[id] {
 .reveal-pending:not(.reveal-in) {
   opacity: 0;
   pointer-events: none;
-  transform: perspective(1200px) translateY(30px) rotateX(-8deg) scale(0.985);
-  transform-origin: 50% 0%;
+  transform: translate3d(0, var(--reveal-rise), 0);
 }
 
 .reveal-pending:not(.reveal-in)[data-reveal-from="top"] {
-  transform: perspective(1200px) translateY(-30px) rotateX(8deg) scale(0.985);
-  transform-origin: 50% 100%;
+  transform: translate3d(0, calc(-1 * var(--reveal-rise)), 0);
 }
 
 .reveal-focus-visible {
@@ -1145,7 +1433,7 @@ section[id] {
 }
 
 .reveal-pending.reveal-in {
-  animation: content-card-reveal 680ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: content-card-reveal var(--duration-reveal) var(--ease-entrance) backwards;
   animation-delay: var(--reveal-delay, 0ms);
 }
 
@@ -1156,24 +1444,24 @@ section[id] {
 @keyframes content-card-reveal {
   from {
     opacity: 0;
-    transform: perspective(1200px) translateY(30px) rotateX(-8deg) scale(0.985);
+    transform: translate3d(0, var(--reveal-rise), 0);
   }
 
   to {
     opacity: 1;
-    transform: perspective(1200px) translateY(0) rotateX(0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes content-card-reveal-from-top {
   from {
     opacity: 0;
-    transform: perspective(1200px) translateY(-30px) rotateX(8deg) scale(0.985);
+    transform: translate3d(0, calc(-1 * var(--reveal-rise)), 0);
   }
 
   to {
     opacity: 1;
-    transform: perspective(1200px) translateY(0) rotateX(0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -1193,11 +1481,11 @@ section[id] {
   height: 100%;
   background: linear-gradient(90deg, var(--action), var(--proof));
   transform-origin: left;
-  transition: transform 80ms linear;
+  transition: transform var(--duration-tracking) linear;
 }
 
 .status-enter {
-  animation: status-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: status-enter var(--duration-surface) var(--ease-settle) both;
 }
 
 @keyframes status-enter {
@@ -1212,25 +1500,15 @@ section[id] {
   }
 }
 
-@media (min-width: 768px) {
-  .evidence-chain {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .evidence-chain li:not(:last-child)::after {
-    position: absolute;
-    top: 50%;
-    right: -0.76rem;
-    width: 0.76rem;
-    height: 1px;
-    background: var(--line-strong);
-    content: "";
-  }
-}
-
 @media (min-width: 1024px) {
-  .engagement-inset img {
+  .how-it-works-inset img {
     height: 100%;
+    min-height: 8rem;
+  }
+
+  .offerings-inset img,
+  .workflow-inset img {
+    height: 8.5rem;
   }
 }
 
@@ -1270,8 +1548,54 @@ section[id] {
     transform: none !important;
   }
 
+  .flow-diagram__pulse,
+  .flow-diagram__node-halo {
+    animation: none !important;
+  }
+
+  /* The rail keeps its full length instead of a travelling segment. */
+  .flow-diagram__pulse {
+    stroke-dasharray: none;
+    opacity: 0.5;
+  }
+
+  .flow-diagram__node-halo {
+    opacity: 0;
+  }
+
+  .disclosure__panel,
+  .disclosure__panel-inner {
+    transition: none !important;
+  }
+
+  .disclosure__panel-inner {
+    transform: none !important;
+  }
+
+  .platform-marquee {
+    overflow: visible;
+    mask-image: none;
+  }
+
+  .platform-marquee__track {
+    display: block;
+    width: 100%;
+    animation: none !important;
+  }
+
+  /* Matches the specificity of the hero rail rule below, otherwise the
+     decorative copy stays on screen and every platform appears twice. */
+  .arcade-hero .platform-chip-list--echo {
+    display: none;
+  }
+
   .arcade-hero .platform-chip-list {
-    scroll-snap-type: none;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 0.65rem;
+    scrollbar-color: var(--proof-muted) rgb(255 255 255 / 6%);
+    scrollbar-width: thin;
   }
 
   .arcade-hero .platform-chip {
