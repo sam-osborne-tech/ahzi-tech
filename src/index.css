@@ -210,10 +210,10 @@ section[id] {
 }
 
 .hero-headline-carousel {
-  --headline-enter-delay: 70ms;
-  --headline-enter-duration: 480ms;
+  --headline-enter-delay: 180ms;
+  --headline-enter-duration: 450ms;
   --headline-enter-shift: 0.875rem;
-  --headline-exit-duration: 260ms;
+  --headline-exit-duration: 180ms;
   --headline-exit-shift: 0.5rem;
 }
 
