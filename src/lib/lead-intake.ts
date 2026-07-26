@@ -246,16 +246,35 @@ function attributionLines(attribution: LeadAttribution) {
   return lines
 }
 
+export type NormalizedLead = {
+  company: string
+  email: string
+  name: string
+  system: string
+  timing: string
+  workflow: string
+}
+
+/**
+ * Single source of truth for the sanitized field values. Both the posted payload
+ * and the mailto fallback build from this so the two paths can never drift.
+ */
+export function normalizeLeadValues(values: LeadIntakeValues): NormalizedLead {
+  return {
+    company: cleanSingleLine(values.company, maximumCompanyLength),
+    email: cleanSingleLine(values.email, maximumEmailLength),
+    name: cleanSingleLine(values.name, maximumNameLength),
+    system: cleanSingleLine(values.system, maximumAttributionLength),
+    timing: cleanSingleLine(values.timing, maximumAttributionLength),
+    workflow: cleanText(values.workflow, maximumWorkflowLength),
+  }
+}
+
 export function buildLeadMailTo(
   values: LeadIntakeValues,
   attribution: LeadAttribution,
 ) {
-  const name = cleanSingleLine(values.name, maximumNameLength)
-  const company = cleanSingleLine(values.company, maximumCompanyLength)
-  const email = cleanSingleLine(values.email, maximumEmailLength)
-  const workflow = cleanText(values.workflow, maximumWorkflowLength)
-  const system = cleanSingleLine(values.system, maximumAttributionLength)
-  const timing = cleanSingleLine(values.timing, maximumAttributionLength)
+  const { company, email, name, system, timing, workflow } = normalizeLeadValues(values)
   const subject = company
     ? `Workflow fit review request from ${company}`
     : 'Workflow fit review request'

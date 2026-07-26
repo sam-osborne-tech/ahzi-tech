@@ -10,7 +10,9 @@ import {
   type LeadIntakeField,
   type LeadIntakeValues,
 } from '../lib/lead-intake'
+import { submitLead } from '../lib/lead-submission'
 import { foregroundHoverClass } from '../lib/style-classes'
+import { hasTrustedInteraction } from '../lib/trusted-interaction'
 
 type LeadIntakeFormProps = {
   blockedNotice?: string
@@ -19,7 +21,14 @@ type LeadIntakeFormProps = {
   onPrepareDraft: (mailTo: string) => boolean
 }
 
-type SubmissionState = 'idle' | 'invalid' | 'blocked' | 'prepared'
+type SubmissionState =
+  | 'idle'
+  | 'invalid'
+  | 'blocked'
+  | 'sending'
+  | 'sent'
+  | 'rejected'
+  | 'prepared'
 type FormErrors = Partial<Record<LeadIntakeField, string>>
 type FormChangeEvent = ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
 type UpdateValue = (field: keyof LeadIntakeValues) => (event: FormChangeEvent) => void
@@ -276,6 +285,7 @@ function useLeadIntakeController(
   const [errors, setErrors] = useState<FormErrors>({})
   const [submissionState, setSubmissionState] = useState<SubmissionState>('idle')
   const [preparedMailTo, setPreparedMailTo] = useState('')
+  const [rejectionMessage, setRejectionMessage] = useState('')
   const [attribution] = useState(initialAttribution)
   const startedAtRef = useRef(0)
   const formRef = useRef<HTMLFormElement>(null)
@@ -303,8 +313,17 @@ function useLeadIntakeController(
     })
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  /** Opens the email draft so a lead is never lost when the endpoint cannot confirm receipt. */
+  const fallBackToDraft = () => {
+    const mailTo = buildLeadMailTo(values, attribution)
+    setPreparedMailTo(mailTo)
+    setSubmissionState(onPrepareDraft(mailTo) ? 'prepared' : 'blocked')
+  }
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (submissionState === 'sending') return
+
     const result = validateLeadIntake(values, startedAtRef.current, Date.now())
 
     if (result.isSpam) {
@@ -319,18 +338,49 @@ function useLeadIntakeController(
       return
     }
 
-    const mailTo = buildLeadMailTo(values, attribution)
     setErrors({})
-    setPreparedMailTo(mailTo)
-    setSubmissionState(onPrepareDraft(mailTo) ? 'prepared' : 'blocked')
+    setRejectionMessage('')
+
+    // A submit with no trusted interaction behind it never reaches the network.
+    if (!hasTrustedInteraction()) {
+      fallBackToDraft()
+      return
+    }
+
+    setSubmissionState('sending')
+    const outcome = await submitLead(values, attribution)
+
+    if (outcome.status === 'sent') {
+      setSubmissionState('sent')
+      return
+    }
+    if (outcome.status === 'rejected') {
+      setRejectionMessage(outcome.message)
+      setSubmissionState('rejected')
+      return
+    }
+
+    fallBackToDraft()
   }
 
-  return { errors, formRef, handleSubmit, preparedMailTo, submissionState, updateValue, values }
+  return {
+    errors,
+    formRef,
+    handleSubmit,
+    preparedMailTo,
+    rejectionMessage,
+    submissionState,
+    updateValue,
+    values,
+  }
 }
+
+const alertStates: readonly SubmissionState[] = ['invalid', 'blocked', 'rejected']
 
 function statusMessage(
   submissionState: SubmissionState,
   blockedNotice?: string,
+  rejectionMessage?: string,
 ) {
   if (submissionState === 'invalid') {
     return 'Review the highlighted fields, then prepare the request again.'
@@ -338,8 +388,17 @@ function statusMessage(
   if (submissionState === 'blocked') {
     return blockedNotice || 'The email draft did not open. Use the form controls, then try again.'
   }
+  if (submissionState === 'rejected') {
+    return `${rejectionMessage || 'That submission could not be accepted.'} Adjust the details and try again.`
+  }
+  if (submissionState === 'sending') {
+    return 'Sending your workflow review request.'
+  }
+  if (submissionState === 'sent') {
+    return 'Your request is in. It went straight to the Ahzi inbox, and you will get a specific first reply.'
+  }
   if (submissionState === 'prepared') {
-    return 'Your email draft is ready. Send it to complete the workflow review request.'
+    return 'The request could not be delivered directly, so an email draft is ready instead. Send it to complete the workflow review request.'
   }
   return ''
 }
@@ -347,19 +406,21 @@ function statusMessage(
 function SubmissionFeedback({
   blockedNotice,
   preparedMailTo,
+  rejectionMessage,
   submissionState,
 }: {
   blockedNotice?: string
   preparedMailTo: string
+  rejectionMessage: string
   submissionState: SubmissionState
 }) {
-  const message = statusMessage(submissionState, blockedNotice)
+  const message = statusMessage(submissionState, blockedNotice, rejectionMessage)
   if (!message) return null
 
   return (
     <div
       className="quiet-panel status-enter mt-5 rounded-md p-4 text-sm leading-6 text-[var(--foreground)]"
-      role={submissionState === 'invalid' || submissionState === 'blocked' ? 'alert' : 'status'}
+      role={alertStates.includes(submissionState) ? 'alert' : 'status'}
     >
       {message}
       {submissionState === 'prepared' && preparedMailTo ? (
@@ -378,9 +439,9 @@ function PrivacyNote() {
   return (
     <p className="mt-5 flex items-start gap-2 text-xs leading-5 text-[var(--foreground-subtle)]">
       <ShieldCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-      Your details stay in an email draft on your device until you send it. Sanitized campaign
-      source stays in this browser tab and is added to that draft, with no third-party form or
-      analytics scripts.
+      Your details go directly to Ahzi, with no third-party form service or analytics scripts in
+      between. Sanitized campaign source stays in this browser tab and is sent with the request. If
+      the request cannot be delivered, it falls back to an email draft on your device.
     </p>
   )
 }
@@ -396,16 +457,18 @@ export function LeadIntakeForm({
     formRef,
     handleSubmit,
     preparedMailTo,
+    rejectionMessage,
     submissionState,
     updateValue,
     values,
   } = useLeadIntakeController(onPrepareDraft)
+  const isSending = submissionState === 'sending'
 
   return (
     <form
       className="photo-card surface-frame p-5 sm:p-7"
       noValidate
-      onSubmit={handleSubmit}
+      onSubmit={(event) => void handleSubmit(event)}
       ref={formRef}
     >
       <FormHeader description={formDescription} title={formTitle} />
@@ -427,8 +490,10 @@ export function LeadIntakeForm({
       />
 
       <button
-        className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-transparent bg-[var(--action)] px-6 text-base font-semibold text-[var(--action-foreground)] shadow-[var(--control-shadow)] transition hover:bg-[var(--action-hover)] active:bg-[var(--action-pressed)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] sm:w-auto"
+        aria-busy={isSending}
+        className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-transparent bg-[var(--action)] px-6 text-base font-semibold text-[var(--action-foreground)] shadow-[var(--control-shadow)] transition hover:bg-[var(--action-hover)] active:bg-[var(--action-pressed)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] disabled:opacity-70 sm:w-auto"
         data-slot="button"
+        disabled={isSending}
         type="submit"
       >
         Prepare my review request
@@ -438,6 +503,7 @@ export function LeadIntakeForm({
       <SubmissionFeedback
         blockedNotice={blockedNotice}
         preparedMailTo={preparedMailTo}
+        rejectionMessage={rejectionMessage}
         submissionState={submissionState}
       />
       <PrivacyNote />
