@@ -32,14 +32,12 @@ type AgentFlowDiagramProps = {
   className?: string
   label: string
   stages: readonly FlowDiagramStage[]
-  variant?: 'compact' | 'feature'
 }
 
 export function AgentFlowDiagram({
   className,
   label,
   stages,
-  variant = 'compact',
 }: AgentFlowDiagramProps) {
   if (stages.length === 0) return null
 
@@ -57,7 +55,6 @@ export function AgentFlowDiagram({
   return (
     <div
       className={cn('flow-diagram', className)}
-      data-variant={variant}
       style={
         {
           '--flow-stage-count': stages.length,

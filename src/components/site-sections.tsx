@@ -10,11 +10,11 @@ import {
 import type { LandingContent } from '../content/landing-content'
 import {
   siteContent,
+  type BuildPhaseContent,
   type HeroContent,
   type OfferingContent,
 } from '../content/site-content'
-import { insetPhotos, sectionPhotos } from '../lib/site-assets'
-import { AgentFlowDiagram } from './agent-flow-diagram'
+import { sectionPhotos } from '../lib/site-assets'
 import { ContentCarousel } from './content-carousel'
 import { HeroHeadlineCarousel } from './hero-headline-carousel'
 import { LeadIntakeForm } from './lead-intake-form'
@@ -22,7 +22,6 @@ import { PlatformChips } from './platform-chips'
 import {
   CtaBlock,
   GradientCard,
-  InsetPhoto,
   ProofList,
   SectionHeading,
   SectionPhoto,
@@ -228,10 +227,7 @@ export function OfferingsSection({
   return (
     <SectionShell id="offerings" photo={sectionPhotos.audiences} spacing="compact">
       <div className="mx-auto max-w-7xl">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,0.45fr)] lg:items-end">
-          <SectionHeading icon={Boxes} {...siteContent.offerings.heading} />
-          <InsetPhoto className="offerings-inset" photo={insetPhotos.blueprints} />
-        </div>
+        <SectionHeading icon={Boxes} {...siteContent.offerings.heading} />
         <ContentCarousel
           ariaLabel="Ahzi offerings"
           className="mt-12"
@@ -254,28 +250,57 @@ export function OfferingsSection({
   )
 }
 
-export function HowItWorksSection() {
+function BuildPhaseCard({
+  phase,
+  step,
+}: {
+  phase: BuildPhaseContent
+  step: number
+}) {
+  const { roleLabels } = siteContent.build
+  const rows = [
+    { body: phase.ahzi, label: roleLabels.ahzi },
+    { body: phase.client, label: roleLabels.client },
+    { body: phase.output, label: roleLabels.output },
+  ]
+
+  return (
+    <li className="photo-card build-phase" id={phase.id}>
+      <span aria-hidden="true" className="text-xs font-semibold text-[var(--proof)]">
+        {String(step).padStart(2, '0')}
+      </span>
+      <h3 className="mt-2 font-semibold text-[var(--foreground)]">{phase.title}</h3>
+      <dl className="mt-4 grid gap-3">
+        {rows.map(({ body, label }) => (
+          <div className="detail-surface p-4" key={label}>
+            <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--proof)]">
+              {label}
+            </dt>
+            <dd className="mt-2 text-sm leading-6 text-[var(--foreground-muted)]">
+              {body}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </li>
+  )
+}
+
+export function BuildSection() {
   return (
     <SectionShell
-      id="how-it-works"
+      id="build-plan"
       photo={sectionPhotos.approach}
       spacing="compact"
       surface="soft"
     >
       <div className="mx-auto max-w-7xl">
-        <SectionHeading icon={Route} {...siteContent.howItWorks.heading} />
-        {/* Each stage already carries the evidence it leaves, so nothing here
-            restates it in a second list. */}
-        <div className="mt-10 grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,0.3fr)]">
-          <GradientCard as="div" className="grid content-center p-5 sm:p-7">
-            <AgentFlowDiagram
-              label="Stages of an agent run"
-              stages={siteContent.howItWorks.stages}
-              variant="feature"
-            />
-          </GradientCard>
-          <InsetPhoto className="how-it-works-inset" photo={insetPhotos.firstSprint} />
-        </div>
+        <SectionHeading icon={Route} {...siteContent.build.heading} />
+        <ol aria-label="Build steps in order" className="build-plan mt-10">
+          {siteContent.build.phases.map((phase, index) => (
+            <BuildPhaseCard key={phase.id} phase={phase} step={index + 1} />
+          ))}
+        </ol>
       </div>
     </SectionShell>
   )

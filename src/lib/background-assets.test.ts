@@ -26,7 +26,7 @@ const buildDirectory = mkdtempSync(join(tmpdir(), 'ahzi-assets-'))
 
 const expectedBackgrounds = [
   ['top', sectionPhotos.hero],
-  ['how-it-works', sectionPhotos.approach],
+  ['build-plan', sectionPhotos.approach],
   ['workflows', sectionPhotos.benefits],
   ['offerings', sectionPhotos.audiences],
   ['proof', sectionPhotos.why],
@@ -35,8 +35,9 @@ const expectedBackgrounds = [
 
 const expectedPhotoCardCounts = [
   ['top', 1],
-  ['how-it-works', 1],
-  ['workflows', siteContent.useCases.items.length],
+  ['build-plan', siteContent.build.phases.length],
+  // Six workflow cards plus the one shared stage diagram above them.
+  ['workflows', siteContent.useCases.items.length + 1],
   ['offerings', siteContent.offerings.items.length],
   ['proof', 1],
   ['schedule', 2],
@@ -226,7 +227,7 @@ function cssRule(selector: string) {
 }
 
 function photoCardClassNames(section: string) {
-  return [...section.matchAll(/<(?:article|aside|div|form)\b[^>]*class="([^"]*)"/g)]
+  return [...section.matchAll(/<(?:article|aside|div|form|li)\b[^>]*class="([^"]*)"/g)]
     .map((match) => match[1])
     .filter((className) => className.split(/\s+/).includes('photo-card'))
 }
@@ -249,13 +250,12 @@ describe('stock image backgrounds', () => {
 
     const proof = renderedSection(markup, 'proof')
     const hero = renderedSection(markup, 'top')
-    const howItWorks = renderedSection(markup, 'how-it-works')
-    const workflows = renderedSection(markup, 'workflows')
 
     expect(proof).not.toContain('class="inset-photo')
-    expect(howItWorks).toContain('class="inset-photo how-it-works-inset"')
-    expect(workflows).toContain('class="inset-photo workflow-inset"')
-    expect(markup).toContain('class="inset-photo offerings-inset"')
+    // Replacement photography is pending, so no section carries an inset yet.
+    // The .inset-photo convention stays available for when it lands.
+    expect(markup).not.toContain('class="inset-photo')
+    expect(styles).toContain('.inset-photo {')
     expect(markup).not.toContain('id="use-cases"')
     expect(markup).not.toContain('id="engagement"')
     expect(markup).not.toContain('id="agent-catalog"')
@@ -271,6 +271,24 @@ describe('stock image backgrounds', () => {
         readFileSync(join(publicDirectory, sectionPhotos.hero.file)).length,
       )
     }
+  })
+
+  it('keeps the unbound photo slots declared while replacements are pending', () => {
+    const markup = renderToStaticMarkup(createElement(App))
+    const boundFiles = new Set(expectedBackgrounds.map(([, image]) => image.file))
+    const unbound = Object.entries(sectionPhotos)
+      .filter(([, image]) => !boundFiles.has(image.file))
+      .map(([name]) => name)
+
+    // These slots have no section right now. They stay declared so replacement
+    // photography is a path change in site-assets.ts and not a refactor, and
+    // this assertion fails if a slot is silently added or dropped.
+    expect(unbound.sort()).toEqual(['firstSprint', 'outputs'])
+    expect(Object.keys(insetPhotos)).toEqual(['firstSprint'])
+    for (const name of unbound) {
+      expect(markup).not.toContain(sectionPhotos[name as keyof typeof sectionPhotos].src)
+    }
+    expect(markup).not.toContain(insetPhotos.firstSprint.src)
   })
 
   it('copies every image to the production build with root-relative paths', () => {

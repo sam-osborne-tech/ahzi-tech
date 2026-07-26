@@ -233,7 +233,7 @@ describe('focused route integration', () => {
         offeringCta.target,
       )
       expect(
-        screen.queryByRole('heading', { name: siteContent.howItWorks.heading.title }),
+        screen.queryByRole('heading', { name: siteContent.build.heading.title }),
       ).not.toBeInTheDocument()
       expect(
         screen.queryByRole('heading', { name: siteContent.useCases.heading.title }),
@@ -293,7 +293,7 @@ describe('focused route integration', () => {
 
     const navigation = screen.getByRole('navigation', { name: 'Primary' })
     expect(
-      within(navigation).queryByRole('link', { name: 'How it works' }),
+      within(navigation).queryByRole('link', { name: 'The build' }),
     ).not.toBeInTheDocument()
     expect(
       within(navigation).queryByRole('link', { name: 'Workflows' }),

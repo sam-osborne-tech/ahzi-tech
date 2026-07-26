@@ -15,7 +15,8 @@ function pageHeadings() {
   return [
     siteContent.hero.title,
     ...(siteContent.hero.alternateTitles ?? []),
-    siteContent.howItWorks.heading.title,
+    siteContent.build.heading.title,
+    ...siteContent.build.phases.map(({ title }) => title),
     siteContent.offerings.heading.title,
     siteContent.platforms.heading,
     ...siteContent.offerings.items.map(({ title }) => title),
@@ -60,8 +61,15 @@ function bodyCopy() {
   return [
     siteContent.hero.body,
     ...siteContent.hero.reviewOutputs,
-    siteContent.howItWorks.heading.body,
-    ...siteContent.howItWorks.stages.flatMap(({ detail, label, proof }) => [
+    siteContent.build.heading.body,
+    ...siteContent.build.phases.flatMap(({ ahzi, client, output }) => [
+      ahzi,
+      client,
+      output,
+    ]),
+    ...Object.values(siteContent.build.roleLabels),
+    siteContent.useCases.stagesNote,
+    ...siteContent.flowStages.flatMap(({ detail, label, proof }) => [
       label,
       detail,
       proof,
@@ -239,7 +247,7 @@ describe('site content', () => {
   })
 
   it('describes one canonical run as five stages that each leave evidence', () => {
-    const { stages } = siteContent.howItWorks
+    const stages = siteContent.flowStages
 
     expect(stages).toHaveLength(flowStageKinds.length)
     for (const stage of stages) {
@@ -254,6 +262,38 @@ describe('site content', () => {
   it('gives every workflow the same stage count as the canonical run', () => {
     for (const useCase of siteContent.useCases.items) {
       expect(useCase.flow).toHaveLength(flowStageKinds.length)
+    }
+  })
+
+  it('states the build as ordered steps that name who does what', () => {
+    const { phases, roleLabels } = siteContent.build
+
+    expect(phases.length).toBeGreaterThanOrEqual(3)
+    expect(new Set(phases.map(({ id }) => id)).size).toBe(phases.length)
+    for (const phase of phases) {
+      expect(phase.id).toMatch(/^build-[a-z]+$/)
+      expect(phase.title).toBeTruthy()
+      // Each step says what Ahzi builds, what the client owes, and what lands.
+      expect(phase.ahzi).toBeTruthy()
+      expect(phase.client).toBeTruthy()
+      expect(phase.output).toBeTruthy()
+    }
+    expect(Object.keys(roleLabels).sort()).toEqual(['ahzi', 'client', 'output'])
+
+    // The section is about the engagement, not about run mechanics, so the
+    // canonical stage vocabulary must not leak back into it.
+    const buildCopy = [
+      siteContent.build.heading.title,
+      siteContent.build.heading.body,
+      ...phases.flatMap(({ ahzi, client, output, title }) => [
+        title,
+        ahzi,
+        client,
+        output,
+      ]),
+    ].join('\n')
+    for (const { label } of siteContent.flowStages) {
+      expect(buildCopy).not.toContain(label)
     }
   })
 
@@ -283,6 +323,13 @@ describe('site content', () => {
     }
     expect(markup).not.toContain('aria-pressed')
     expect(markup.match(/class="disclosure /g)).toHaveLength(
+      siteContent.useCases.items.length,
+    )
+
+    // One diagram on the page. The shared stage shape is drawn once; each
+    // workflow lists its own steps as text instead of repeating the drawing.
+    expect(markup.match(/class="flow-diagram[ "]/g)).toHaveLength(1)
+    expect(markup.match(/class="workflow-steps"/g)).toHaveLength(
       siteContent.useCases.items.length,
     )
   })
@@ -319,14 +366,15 @@ describe('site content', () => {
     const markup = renderToStaticMarkup(createElement(App))
     const renderedInventory = [
       siteContent.hero.title,
-      siteContent.howItWorks.heading.title,
+      siteContent.build.heading.title,
       siteContent.useCases.heading.title,
       siteContent.offerings.heading.title,
       siteContent.platforms.heading,
       siteContent.proof.heading.title,
       siteContent.booking.heading.title,
       siteContent.conversion.heading.title,
-      ...siteContent.howItWorks.stages.map(({ label }) => label),
+      ...siteContent.build.phases.map(({ title }) => title),
+      ...siteContent.flowStages.map(({ label }) => label),
       ...siteContent.offerings.items.map(({ title }) => title),
       ...siteContent.useCases.items.map(({ title }) => title),
     ]

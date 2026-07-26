@@ -70,6 +70,14 @@ export type FlowStageContent = {
   proof: string
 }
 
+export type BuildPhaseContent = {
+  ahzi: string
+  client: string
+  id: string
+  output: string
+  title: string
+}
+
 export type UseCaseContent = {
   agentBehavior: string
   decisionEvidence: string
@@ -90,8 +98,8 @@ const callsToAction = {
     target: '#schedule',
   },
   heroSecondary: {
-    label: 'See how a run works',
-    target: '#how-it-works',
+    label: 'See the build steps',
+    target: '#build-plan',
   },
   footer: {
     label: 'Book a workflow review',
@@ -311,7 +319,7 @@ export const siteContent = {
   // workflows it runs, what you can buy, the evidence behind it, how to start.
   narrativeOrder: [
     'top',
-    'how-it-works',
+    'build-plan',
     'workflows',
     'offerings',
     'proof',
@@ -319,7 +327,7 @@ export const siteContent = {
     'contact',
   ],
   nav: [
-    { label: 'How it works', target: '#how-it-works' },
+    { label: 'The build', target: '#build-plan' },
     { label: 'Workflows', target: '#workflows' },
     { label: 'Offerings', target: '#offerings' },
     { label: 'Proof', target: '#proof' },
@@ -346,41 +354,78 @@ export const siteContent = {
     title:
       'Turn one manual workflow into an agent your team can inspect, approve, and operate.',
   },
-  howItWorks: {
+  build: {
     heading: {
-      badge: 'How a run works',
+      badge: 'The build',
       body:
-        'Every workflow moves through the same five stages, and each stage leaves something a reviewer can open.',
-      title: 'Five stages from business event to recorded outcome.',
+        'Four steps, run in order. You bring the workflow and hold the decisions; Ahzi builds the agent, its controls, and the evidence around it.',
+      title: 'From one named workflow to a system your team operates.',
     },
-    stages: [
+    phases: [
       {
-        detail: 'A named business event starts the run.',
-        label: 'Trigger',
-        proof: 'Event source',
+        ahzi: 'Trace one workflow from its trigger to the decision it ends in.',
+        client: 'Name the workflow owner and open representative records.',
+        id: 'build-scope',
+        output: 'A written boundary: the trigger, the records, the allowed actions.',
+        title: 'Scope one workflow',
       },
       {
-        detail: 'The agent reads only the records you approved.',
-        label: 'Context',
-        proof: 'Source links',
+        ahzi: 'Test the assumption most likely to break before any build starts.',
+        client: 'Confirm which actions need approval and which stay forbidden.',
+        id: 'build-prove',
+        output: 'A build, fix-a-prerequisite, or stop decision with its evidence.',
+        title: 'Prove the risky part',
       },
       {
-        detail: 'Scoped tools assemble the proposed change.',
-        label: 'Tool work',
-        proof: 'Step trace',
+        ahzi: 'Build the agent, its tools, the approval gate, and the exception route.',
+        client: 'Review the approval interface and sign off on the action list.',
+        id: 'build-agent',
+        output: 'A working agent inside the boundary, with every action traced.',
+        title: 'Build the agent and its controls',
       },
       {
-        detail: 'A named owner approves anything consequential.',
-        label: 'Checkpoint',
-        proof: 'Approver identity',
+        ahzi: 'Wire the evaluation cases, release gate, runbook, and rollback path.',
+        client: 'Take ownership of thresholds, exceptions, and the release call.',
+        id: 'build-handover',
+        output: 'Your engineers run it, extend it, and decide when it ships.',
+        title: 'Hand over the operating system',
       },
-      {
-        detail: 'The write, evidence, and exception route land together.',
-        label: 'Outcome',
-        proof: 'Audit record',
-      },
-    ] satisfies readonly FlowStageContent[],
+    ] satisfies readonly BuildPhaseContent[],
+    roleLabels: {
+      ahzi: 'Ahzi builds',
+      client: 'You provide',
+      output: 'You end up with',
+    },
   },
+  // One canonical shape, shown once. Every workflow below runs these stages in
+  // this order, which is why each workflow lists only its own concrete steps.
+  flowStages: [
+    {
+      detail: 'A named business event starts the run.',
+      label: 'Trigger',
+      proof: 'Event source',
+    },
+    {
+      detail: 'The agent reads only the records you approved.',
+      label: 'Context',
+      proof: 'Source links',
+    },
+    {
+      detail: 'Scoped tools assemble the proposed change.',
+      label: 'Tool work',
+      proof: 'Step trace',
+    },
+    {
+      detail: 'A named owner approves anything consequential.',
+      label: 'Checkpoint',
+      proof: 'Approver identity',
+    },
+    {
+      detail: 'The write, evidence, and exception route land together.',
+      label: 'Outcome',
+      proof: 'Audit record',
+    },
+  ] satisfies readonly FlowStageContent[],
   offerings: {
     heading: {
       badge: 'Core offerings',
@@ -401,9 +446,10 @@ export const siteContent = {
   useCases: {
     heading: {
       badge: 'Workflow walkthroughs',
-      body: 'Each one shows its real sequence, its controls, and the evidence it leaves.',
+      body: 'Each one lists its own steps, its controls, and the evidence it leaves.',
       title: 'Run these workflows from event to accountable action.',
     },
+    stagesNote: 'Every workflow below runs the same five stages in this order.',
     items: [
       {
         agentBehavior:

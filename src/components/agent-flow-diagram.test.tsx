@@ -6,45 +6,22 @@ import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
 import { flowStageKinds, siteContent } from '../content/site-content'
-import { toFlowStages } from '../lib/flow-stages'
 import { AgentFlowDiagram } from './agent-flow-diagram'
 
-const workflow = siteContent.useCases.items[0]
+const stages = siteContent.flowStages
 
 afterEach(cleanup)
 
 describe('agent flow diagram', () => {
-  it('pairs each stage with its canonical kind by position', () => {
-    expect(toFlowStages(workflow.flow)).toEqual(
-      workflow.flow.map((label, index) => ({
-        kind: flowStageKinds[index],
-        label,
-      })),
-    )
-  })
-
-  it('reuses the last kind when a flow runs longer than the canonical stages', () => {
-    const labels = [...flowStageKinds, 'Extra step'].map((_, index) => `Step ${index}`)
-    const kinds = toFlowStages(labels).map(({ kind }) => kind)
-
-    expect(kinds).toHaveLength(labels.length)
-    expect(kinds.at(-1)).toBe(flowStageKinds.at(-1))
-  })
-
   it('exposes the sequence as a labelled ordered list and hides the drawing', () => {
-    render(
-      <AgentFlowDiagram
-        label="Service triage sequence"
-        stages={toFlowStages(workflow.flow)}
-      />,
-    )
+    render(<AgentFlowDiagram label="Stages every workflow runs" stages={stages} />)
 
-    const sequence = screen.getByRole('list', { name: 'Service triage sequence' })
+    const sequence = screen.getByRole('list', { name: 'Stages every workflow runs' })
     const steps = within(sequence).getAllByRole('listitem')
 
     expect(sequence.tagName).toBe('OL')
-    expect(steps).toHaveLength(workflow.flow.length)
-    workflow.flow.forEach((label, index) => {
+    expect(steps).toHaveLength(stages.length)
+    stages.forEach(({ label }, index) => {
       expect(steps[index]).toHaveTextContent(label)
       expect(steps[index]).toHaveAttribute('data-kind', flowStageKinds[index])
     })
@@ -54,38 +31,60 @@ describe('agent flow diagram', () => {
     )
   })
 
+  it('assigns each stage its canonical kind by position', () => {
+    const markup = renderToStaticMarkup(
+      <AgentFlowDiagram label="Five stages" stages={stages} />,
+    )
+    const kinds = [...markup.matchAll(/class="flow-diagram__node" data-kind="([a-z]+)"/g)].map(
+      (match) => match[1],
+    )
+
+    expect(kinds).toEqual([...flowStageKinds])
+  })
+
+  it('reuses the last kind when a flow runs longer than the canonical stages', () => {
+    const longer = [...stages, { label: 'Extra step' }]
+    const markup = renderToStaticMarkup(
+      <AgentFlowDiagram label="Longer flow" stages={longer} />,
+    )
+    const kinds = [...markup.matchAll(/class="flow-diagram__node" data-kind="([a-z]+)"/g)].map(
+      (match) => match[1],
+    )
+
+    expect(kinds).toHaveLength(longer.length)
+    expect(kinds.at(-1)).toBe(flowStageKinds.at(-1))
+  })
+
   it('spaces nodes at the centre of each label column so both layers align', () => {
     const markup = renderToStaticMarkup(
-      <AgentFlowDiagram label="Five stages" stages={toFlowStages(workflow.flow)} />,
+      <AgentFlowDiagram label="Five stages" stages={stages} />,
     )
     const centres = [...markup.matchAll(/class="flow-diagram__node-face" cx="([\d.]+)"/g)].map(
       (match) => Number(match[1]),
     )
-    const step = 1000 / workflow.flow.length
+    const step = 1000 / stages.length
 
-    expect(centres).toEqual(
-      workflow.flow.map((_, index) => (index + 0.5) * step),
-    )
+    expect(centres).toEqual(stages.map((_, index) => (index + 0.5) * step))
   })
 
-  it('renders the optional detail and evidence for a feature diagram', () => {
-    render(
-      <AgentFlowDiagram
-        label="Stages of an agent run"
-        stages={siteContent.howItWorks.stages}
-        variant="feature"
-      />,
-    )
+  it('renders the detail and the evidence each stage leaves', () => {
+    render(<AgentFlowDiagram label="Stages every workflow runs" stages={stages} />)
 
-    for (const { detail, label, proof } of siteContent.howItWorks.stages) {
+    for (const { detail, label, proof } of stages) {
       expect(screen.getByText(label)).toBeInTheDocument()
       expect(screen.getByText(detail)).toBeInTheDocument()
       expect(screen.getByText(proof)).toBeInTheDocument()
     }
-    expect(document.querySelector('.flow-diagram')).toHaveAttribute(
-      'data-variant',
-      'feature',
+  })
+
+  it('omits the detail and evidence slots when a stage has only a label', () => {
+    const { container } = render(
+      <AgentFlowDiagram label="Bare flow" stages={[{ label: 'Trigger' }]} />,
     )
+
+    expect(screen.getByText('Trigger')).toBeInTheDocument()
+    expect(container.querySelector('.flow-diagram__detail')).toBeNull()
+    expect(container.querySelector('.flow-diagram__proof')).toBeNull()
   })
 
   it('renders nothing without stages', () => {

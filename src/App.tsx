@@ -2,8 +2,8 @@ import { ScrollProgress } from './components/scroll-progress'
 import {
   AhziWordmark,
   BookingSection,
+  BuildSection,
   HeroSection,
-  HowItWorksSection,
   LandingFocusSection,
   OfferingsSection,
   ProofSection,
@@ -19,7 +19,7 @@ import { footerLinkClass, foregroundHoverClass } from './lib/style-classes'
 
 function SiteHeader({ focused = false }: { focused?: boolean }) {
   // A landing route drops the homepage-only sections, so their links go too.
-  const focusedHiddenTargets = new Set(['#how-it-works', '#workflows'])
+  const focusedHiddenTargets = new Set(['#build-plan', '#workflows'])
   const headerLinks = siteContent.nav.filter(
     ({ target }) =>
       target !== '#schedule' &&
@@ -105,7 +105,7 @@ function App({ pathname }: AppProps = {}) {
         {landing ? <LandingFocusSection landing={landing} /> : null}
         {landing ? null : (
           <>
-            <HowItWorksSection />
+            <BuildSection />
             <WorkflowGallery />
           </>
         )}

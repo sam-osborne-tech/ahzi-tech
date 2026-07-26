@@ -11,17 +11,48 @@ import { WorkflowGallery } from './workflow-gallery'
 afterEach(cleanup)
 
 describe('workflow gallery', () => {
-  it('shows every workflow at once with its own flow diagram', () => {
+  it('shows every workflow at once with its own concrete steps', () => {
     render(<WorkflowGallery />)
 
     for (const useCase of siteContent.useCases.items) {
       expect(
         screen.getByRole('heading', { level: 3, name: useCase.title }),
       ).toBeInTheDocument()
-      const sequence = screen.getByRole('list', { name: `${useCase.title} sequence` })
-      expect(within(sequence).getAllByRole('listitem')).toHaveLength(
-        useCase.flow.length,
-      )
+      const steps = screen.getByRole('list', { name: `${useCase.title} steps` })
+      const items = within(steps).getAllByRole('listitem')
+
+      expect(items).toHaveLength(useCase.flow.length)
+      useCase.flow.forEach((step, index) => {
+        expect(items[index]).toHaveTextContent(step)
+      })
+    }
+  })
+
+  it('draws the shared stage shape once instead of per workflow', () => {
+    const { container } = render(<WorkflowGallery />)
+
+    expect(container.querySelectorAll('.flow-diagram')).toHaveLength(1)
+    expect(
+      screen.getByRole('list', { name: 'Stages every workflow runs' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(siteContent.useCases.stagesNote)).toBeInTheDocument()
+
+    // The workflow cards carry text steps, never a second copy of the drawing.
+    for (const card of container.querySelectorAll('.workflow-card')) {
+      expect(card.querySelector('.flow-diagram')).toBeNull()
+      expect(card.querySelector('.workflow-steps')).not.toBeNull()
+    }
+  })
+
+  it('adds no imagery while replacement photography is pending', () => {
+    const { container } = render(<WorkflowGallery />)
+    const backgrounds = container.querySelectorAll('.section-photo img')
+
+    // Only the section backdrop, which follows the existing asset convention.
+    expect(backgrounds).toHaveLength(1)
+    expect(container.querySelectorAll('.inset-photo')).toHaveLength(0)
+    for (const image of container.querySelectorAll('img')) {
+      expect(image.getAttribute('src')).toMatch(/^\/photos\//)
     }
   })
 

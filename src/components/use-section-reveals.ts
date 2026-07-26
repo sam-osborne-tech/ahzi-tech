@@ -12,7 +12,11 @@ const revealTargetSelector = [
   '.arcade-shell > main > section:not(.arcade-hero) .inset-photo',
 ].join(', ')
 
-const disclosurePanelClass = 'disclosure__panel'
+// Surfaces inside these containers are not revealed individually. A collapsed
+// disclosure has no rendered area, so an observer would never report it and it
+// would stay hidden after opening; a workflow step list is a single row of small
+// chips that already arrives with its card, so animating each one is noise.
+const unrevealedAncestorSelector = '.disclosure__panel, .workflow-steps'
 const revealPendingClass = 'reveal-pending'
 const revealInClass = 'reveal-in'
 const revealFocusVisibleClass = 'reveal-focus-visible'
@@ -24,24 +28,20 @@ function revealDirection(rect: DOMRect | DOMRectReadOnly) {
   return rect.top < 0 ? 'top' : 'bottom'
 }
 
-// Content inside a collapsed disclosure has no rendered area, so an
-// IntersectionObserver would never report it and it would stay hidden after the
-// panel opens. Those surfaces are excluded and simply inherit the panel's own
-// open transition.
-function insideCollapsedPanel(element: Element) {
-  return element.closest(`.${disclosurePanelClass}`) !== null
+function individuallyRevealed(element: Element) {
+  return element.closest(unrevealedAncestorSelector) === null
 }
 
 function matchingTargets(node: Node) {
   if (!(node instanceof Element)) return []
 
   const targets: HTMLElement[] = []
-  if (node.matches(revealTargetSelector) && !insideCollapsedPanel(node)) {
+  if (node.matches(revealTargetSelector) && individuallyRevealed(node)) {
     targets.push(node as HTMLElement)
   }
   targets.push(
     ...[...node.querySelectorAll<HTMLElement>(revealTargetSelector)].filter(
-      (target) => !insideCollapsedPanel(target),
+      individuallyRevealed,
     ),
   )
   return targets
