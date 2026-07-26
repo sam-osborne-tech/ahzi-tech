@@ -164,6 +164,30 @@ describe('marketing components', () => {
     expect(styles).toContain('.arcade-hero .platform-chip-list:focus-visible')
   })
 
+  it('sequences the hero headline exit and entry without a full-strength double exposure', () => {
+    const styles = readFileSync('src/index.css', 'utf8')
+    const heroMotionTokens = styles.match(
+      /\.hero-headline-carousel\s*\{([^}]+)\}/,
+    )?.[1]
+    const activeForward = styles.match(
+      /\.hero-headline-carousel__headline-layer\[data-active="true"\]\[data-animated="true"\]\[data-direction="forward"\]\s*\{([^}]+)\}/,
+    )?.[1]
+    const exitingForward = styles.match(
+      /\.hero-headline-carousel__headline-layer\[data-exiting="true"\]\[data-direction="forward"\]\s*\{([^}]+)\}/,
+    )?.[1]
+
+    expect(heroMotionTokens).toContain('--headline-enter-delay: 200ms')
+    expect(heroMotionTokens).toContain('--headline-enter-duration: 400ms')
+    expect(heroMotionTokens).toContain('--headline-exit-duration: 360ms')
+    expect(activeForward).toContain('var(--headline-enter-duration)')
+    expect(activeForward).toContain('var(--headline-enter-easing)')
+    expect(activeForward).toContain('var(--headline-enter-delay) both')
+    expect(exitingForward).toContain('var(--headline-exit-duration)')
+    expect(exitingForward).toContain('var(--headline-exit-easing) both')
+    expect(styles).toContain('@keyframes hero-headline-enter-forward')
+    expect(styles).toContain('@keyframes hero-headline-exit-forward')
+  })
+
   it('uses tonal hierarchy with accessible functional boundaries', () => {
     const styles = readFileSync('src/index.css', 'utf8')
     const leadForm = readFileSync('src/components/lead-intake-form.tsx', 'utf8')

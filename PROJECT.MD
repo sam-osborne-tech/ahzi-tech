@@ -23,7 +23,7 @@ Vite + React 19 + TypeScript + Tailwind 4 (via `@tailwindcss/vite`), with native
 - `src/components/agent-lab.tsx`: manual synthetic run trace with scenario tabs, approval policy, human decision branch, evaluation evidence, keyboard navigation, and reduced-motion handling.
 - `src/components/agent-catalog.tsx`: accessible business-function filters and detailed buildable agent pattern carousel.
 - `src/components/content-carousel.tsx`: named slide picker, wrapping previous and next controls, 3-second autoplay, deep links, keyboard navigation, touch swipes, and reduced-motion behavior shared by the offerings and agent catalog.
-- `src/components/hero-headline-carousel.tsx`: six-message homepage H1 carousel with a stable shared frame, direct selectors, pause control, hover and focus pausing, and reduced-motion opt-out.
+- `src/components/hero-headline-carousel.tsx`: six-message homepage H1 carousel with a stable shared frame, 10-second autoplay, directional arrow controls, sequenced fade and horizontal slide motion, interaction pausing, and reduced-motion opt-out.
 - `src/components/platform-chips.tsx`: compact implementation-target chips for the ten restored AI, CRM, cloud, and open-model platforms.
 - `src/components/marketing-components.tsx`: shared section shells, headings, grids, gradient cards, workflow step flows, use-case flows, proof lists, CTA blocks, and image treatments.
 - `src/components/site-sections.tsx`: focused business sections for the promise, productized offerings, deep use cases, public proof, a source-to-release evidence chain, booking, and conversion.

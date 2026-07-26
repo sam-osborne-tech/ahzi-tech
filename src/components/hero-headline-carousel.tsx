@@ -1,10 +1,9 @@
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
-import type { FocusEvent } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useHydratedReducedMotion } from '../lib/use-hydrated-reduced-motion'
 import { cn } from '../lib/utils'
 
-const rotationIntervalMs = 3000
+const rotationDelayMs = 10_000
 const transitionFallbackMs = 700
 const autoplayIntersectionRatio = 0.5
 const headlineLayerClassName = 'hero-headline-carousel__headline-layer'
@@ -26,7 +25,6 @@ export function HeroHeadlineCarousel({
   const [transitionLocked, setTransitionLocked] = useState(false)
   const [playing, setPlaying] = useState(true)
   const [pointerInside, setPointerInside] = useState(false)
-  const [focusInside, setFocusInside] = useState(false)
   const [pageVisible, setPageVisible] = useState(
     () => typeof document === 'undefined' || document.visibilityState !== 'hidden',
   )
@@ -81,7 +79,6 @@ export function HeroHeadlineCarousel({
       setActiveIndex(wrappedIndex)
 
       if (manual) {
-        setPlaying(false)
         setAnnouncement(nextHeadline)
       }
     },
@@ -124,26 +121,27 @@ export function HeroHeadlineCarousel({
       !playing ||
       !pageVisible ||
       !inViewport ||
-      pointerInside ||
-      focusInside
+      transitionLocked ||
+      pointerInside
     ) {
       return
     }
 
-    const intervalId = window.setInterval(() => {
-      changeHeadline(activeIndexRef.current + 1, 'forward', false)
-    }, rotationIntervalMs)
+    const timeoutId = window.setTimeout(() => {
+      changeHeadline(activeIndex + 1, 'forward', false)
+    }, rotationDelayMs)
 
-    return () => window.clearInterval(intervalId)
+    return () => window.clearTimeout(timeoutId)
   }, [
+    activeIndex,
     canRotate,
     changeHeadline,
-    focusInside,
     inViewport,
     pageVisible,
     playing,
     pointerInside,
     reducedMotion,
+    transitionLocked,
   ])
 
   useEffect(() => {
@@ -158,19 +156,13 @@ export function HeroHeadlineCarousel({
 
   if (!activeHeadline) return null
 
-  const leaveFocus = (event: FocusEvent<HTMLDivElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) {
-      setFocusInside(false)
-    }
-  }
-
   return (
     <div
       className="hero-headline-carousel mt-8"
-      onBlurCapture={leaveFocus}
-      onFocusCapture={() => {
-        setFocusInside(true)
-        setPlaying(false)
+      onFocusCapture={(event) => {
+        if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) {
+          setPlaying(false)
+        }
       }}
       onMouseEnter={() => setPointerInside(true)}
       onMouseLeave={() => setPointerInside(false)}

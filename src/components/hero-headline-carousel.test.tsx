@@ -105,7 +105,7 @@ describe('HeroHeadlineCarousel', () => {
       .not.toBeInTheDocument()
   })
 
-  it('rotates every three seconds with a forward fade and slide transition', () => {
+  it('holds each headline for ten seconds before a forward fade and slide transition', () => {
     vi.useFakeTimers()
     const { container } = render(
       <HeroHeadlineCarousel headlines={headlines} />,
@@ -113,7 +113,7 @@ describe('HeroHeadlineCarousel', () => {
     const stage = container.querySelector('.hero-headline-carousel__stage')
     const heading = container.querySelector('h1')
 
-    advance(2999)
+    advance(9999)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
@@ -164,7 +164,7 @@ describe('HeroHeadlineCarousel', () => {
       <HeroHeadlineCarousel headlines={headlines} />,
     )
 
-    advance(3000)
+    advance(10_000)
     advance(699)
     expect(
       container.querySelector(
@@ -180,7 +180,7 @@ describe('HeroHeadlineCarousel', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('uses bidirectional arrows, wraps, and stops autoplay after manual use', () => {
+  it('uses bidirectional arrows, wraps, and restarts the full autoplay delay after manual use', () => {
     vi.useFakeTimers()
     const { container } = render(
       <HeroHeadlineCarousel headlines={headlines} />,
@@ -196,10 +196,8 @@ describe('HeroHeadlineCarousel', () => {
       ),
     ).toHaveAttribute('data-direction', 'backward')
     expect(container.querySelector('.sr-only')).toHaveTextContent(headlines[5])
-    expect(screen.getByRole('button', { name: resumeLabel }))
-      .toBeInTheDocument()
-
     advance(700)
+    advance(5000)
     fireEvent.click(screen.getByRole('button', { name: nextLabel }))
 
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
@@ -210,8 +208,12 @@ describe('HeroHeadlineCarousel', () => {
       ),
     ).toHaveAttribute('data-direction', 'forward')
     expect(container.querySelector('.sr-only')).toHaveTextContent(headlines[0])
-    advance(6700)
+    advance(700)
+    advance(9999)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
+      .toBeInTheDocument()
+    advance(1)
+    expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
       .toBeInTheDocument()
   })
 
@@ -222,14 +224,14 @@ describe('HeroHeadlineCarousel', () => {
     fireEvent.click(screen.getByRole('button', { name: pauseLabel }))
     expect(screen.getByRole('button', { name: resumeLabel }))
       .toBeInTheDocument()
-    advance(6000)
+    advance(20_000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: resumeLabel }))
     expect(screen.getByRole('button', { name: pauseLabel }))
       .toBeInTheDocument()
-    advance(2999)
+    advance(9999)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
     advance(1)
@@ -246,33 +248,59 @@ describe('HeroHeadlineCarousel', () => {
 
     expect(carousel).not.toBeNull()
     fireEvent.mouseEnter(carousel!)
-    advance(6000)
+    advance(20_000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
     fireEvent.mouseLeave(carousel!)
-    advance(3000)
+    advance(9999)
+    expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
+      .toBeInTheDocument()
+    advance(1)
     expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
       .toBeInTheDocument()
   })
 
-  it('stops autoplay after keyboard focus until it is explicitly resumed', () => {
+  it('restarts autoplay after a pointer-focused arrow changes the headline', () => {
     vi.useFakeTimers()
     render(<HeroHeadlineCarousel headlines={headlines} />)
     const nextButton = screen.getByRole('button', { name: nextLabel })
+    const originalMatches = nextButton.matches.bind(nextButton)
+    vi.spyOn(nextButton, 'matches').mockImplementation((selector) =>
+      selector === ':focus-visible' ? false : originalMatches(selector),
+    )
 
     fireEvent.focus(nextButton)
-    advance(6000)
+    fireEvent.click(nextButton)
+    expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
+      .toBeInTheDocument()
+    advance(700)
+    advance(9999)
+    expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
+      .toBeInTheDocument()
+    advance(1)
+    expect(screen.getByRole('heading', { level: 1, name: headlines[2] }))
+      .toBeInTheDocument()
+  })
+
+  it('stops autoplay when keyboard focus enters until rotation is resumed', () => {
+    vi.useFakeTimers()
+    render(<HeroHeadlineCarousel headlines={headlines} />)
+    const nextButton = screen.getByRole('button', { name: nextLabel })
+    const originalMatches = nextButton.matches.bind(nextButton)
+    vi.spyOn(nextButton, 'matches').mockImplementation((selector) =>
+      selector === ':focus-visible' ? true : originalMatches(selector),
+    )
+
+    fireEvent.focus(nextButton)
+    advance(20_000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
-
-    fireEvent.blur(nextButton, { relatedTarget: document.body })
-    advance(3000)
-    expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
+    expect(screen.getByRole('button', { name: resumeLabel }))
       .toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: resumeLabel }))
-    advance(3000)
+    advance(10_000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
       .toBeInTheDocument()
   })
@@ -284,7 +312,7 @@ describe('HeroHeadlineCarousel', () => {
       <HeroHeadlineCarousel headlines={headlines} />,
     )
 
-    advance(6000)
+    advance(20_000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
     expect(screen.getByRole('button', { name: reducedMotionLabel }))
@@ -305,7 +333,7 @@ describe('HeroHeadlineCarousel', () => {
     render(<HeroHeadlineCarousel headlines={headlines} />)
 
     for (let index = 1; index <= headlines.length; index += 1) {
-      advance(3000)
+      advance(10_000)
       expect(
         screen.getByRole('heading', {
           level: 1,
@@ -316,7 +344,7 @@ describe('HeroHeadlineCarousel', () => {
     }
   })
 
-  it('leaves one active interval in StrictMode and clears it on unmount', () => {
+  it('leaves one active autoplay timer in StrictMode and clears it on unmount', () => {
     vi.useFakeTimers()
     const { unmount } = render(
       <StrictMode>
@@ -340,7 +368,7 @@ describe('HeroHeadlineCarousel', () => {
     act(() => {
       document.dispatchEvent(new Event('visibilitychange'))
     })
-    advance(6000)
+    advance(20_000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
@@ -351,7 +379,10 @@ describe('HeroHeadlineCarousel', () => {
     act(() => {
       document.dispatchEvent(new Event('visibilitychange'))
     })
-    advance(3000)
+    advance(9999)
+    expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
+      .toBeInTheDocument()
+    advance(1)
     expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
       .toBeInTheDocument()
   })
@@ -377,7 +408,7 @@ describe('HeroHeadlineCarousel', () => {
       <HeroHeadlineCarousel headlines={headlines} />,
     )
 
-    advance(6000)
+    advance(20_000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
@@ -392,7 +423,7 @@ describe('HeroHeadlineCarousel', () => {
         {} as IntersectionObserver,
       )
     })
-    advance(3000)
+    advance(20_000)
     expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
       .toBeInTheDocument()
 
@@ -407,7 +438,10 @@ describe('HeroHeadlineCarousel', () => {
         {} as IntersectionObserver,
       )
     })
-    advance(3000)
+    advance(9999)
+    expect(screen.getByRole('heading', { level: 1, name: headlines[0] }))
+      .toBeInTheDocument()
+    advance(1)
     expect(screen.getByRole('heading', { level: 1, name: headlines[1] }))
       .toBeInTheDocument()
     expect(observe).toHaveBeenCalledOnce()
