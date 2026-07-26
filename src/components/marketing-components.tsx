@@ -45,7 +45,9 @@ type SectionShellProps = {
 }
 
 export function SectionPhoto({
+  alt,
   height,
+  position,
   priority = false,
   sizes,
   src,
@@ -58,10 +60,13 @@ export function SectionPhoto({
       .join(', ')
     : undefined
 
+  // A photograph that describes people and their work is content, so it stays
+  // in the accessibility tree with its own description. An abstract backdrop
+  // has nothing to announce and remains hidden.
   return (
-    <figure aria-hidden="true" className="section-photo">
+    <figure aria-hidden={alt ? undefined : 'true'} className="section-photo">
       <img
-        alt=""
+        alt={alt ?? ''}
         decoding="async"
         fetchPriority={priority ? 'high' : undefined}
         height={height}
@@ -69,6 +74,7 @@ export function SectionPhoto({
         sizes={srcSet ? sizes : undefined}
         src={src}
         srcSet={srcSet}
+        style={position ? { objectPosition: position } : undefined}
         width={width}
       />
     </figure>

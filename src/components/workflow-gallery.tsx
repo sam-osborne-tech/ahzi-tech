@@ -66,7 +66,7 @@ function WorkflowCard({ useCase }: { useCase: UseCaseContent }) {
 
 export function WorkflowGallery() {
   return (
-    <SectionShell id="workflows" photo={sectionPhotos.benefits} spacing="compact">
+    <SectionShell id="workflows" photo={sectionPhotos.runReview} spacing="compact">
       <div className="mx-auto max-w-7xl">
         <SectionHeading icon={FileCheck2} {...siteContent.useCases.heading} />
         {/* The one diagram on the page. Every workflow shares this shape, and a

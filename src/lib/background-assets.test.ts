@@ -24,12 +24,14 @@ const styles = readFileSync(join(repoRoot, 'src/index.css'), 'utf8')
 const publicDirectory = join(repoRoot, 'public')
 const buildDirectory = mkdtempSync(join(tmpdir(), 'ahzi-assets-'))
 
+// Bound by what the section says: designing the flow, reviewing what a run
+// produced, and watching shipped work run under a person's control.
 const expectedBackgrounds = [
   ['top', sectionPhotos.hero],
-  ['build-plan', sectionPhotos.approach],
-  ['workflows', sectionPhotos.benefits],
+  ['build-plan', sectionPhotos.designSession],
+  ['workflows', sectionPhotos.runReview],
   ['offerings', sectionPhotos.audiences],
-  ['proof', sectionPhotos.why],
+  ['proof', sectionPhotos.oversight],
   ['schedule', sectionPhotos.contact],
 ] as const
 
@@ -273,22 +275,71 @@ describe('stock image backgrounds', () => {
     }
   })
 
-  it('keeps the unbound photo slots declared while replacements are pending', () => {
+  it('keeps displaced photo slots declared so a swap back stays one line', () => {
     const markup = renderToStaticMarkup(createElement(App))
     const boundFiles = new Set(expectedBackgrounds.map(([, image]) => image.file))
     const unbound = Object.entries(sectionPhotos)
       .filter(([, image]) => !boundFiles.has(image.file))
       .map(([name]) => name)
 
-    // These slots have no section right now. They stay declared so replacement
-    // photography is a path change in site-assets.ts and not a refactor, and
-    // this assertion fails if a slot is silently added or dropped.
-    expect(unbound.sort()).toEqual(['firstSprint', 'outputs'])
+    // Abstract backdrops displaced by the photography of people, plus the two
+    // slots left over from removed sections. The files stay on disk and stay
+    // declared, so restoring one is a single binding change. This fails if a
+    // slot is silently added or dropped.
+    expect(unbound.sort()).toEqual([
+      'approach',
+      'benefits',
+      'firstSprint',
+      'outputs',
+      'why',
+    ])
     expect(Object.keys(insetPhotos)).toEqual(['firstSprint'])
     for (const name of unbound) {
       expect(markup).not.toContain(sectionPhotos[name as keyof typeof sectionPhotos].src)
     }
     expect(markup).not.toContain(insetPhotos.firstSprint.src)
+  })
+
+  it('describes the photography of people and leaves backdrops decorative', () => {
+    const markup = renderToStaticMarkup(createElement(App))
+    const described = ['designSession', 'runReview', 'oversight'] as const
+    const decorative = ['hero', 'audiences', 'contact'] as const
+
+    for (const name of described) {
+      const image = sectionPhotos[name]
+
+      // Real description of the photo, not the section heading and not a pitch.
+      expect(image.alt, `${name} needs alt text`).toBeTruthy()
+      expect(image.alt!.length).toBeGreaterThan(40)
+      expect(image.alt).toMatch(/colleagues|person/i)
+      expect(markup).toContain(`alt="${image.alt}"`)
+      // Cover crops these hard, so each one states the subject to keep.
+      expect(image.position, `${name} needs a crop position`).toBeTruthy()
+      expect(markup).toContain(`object-position:${image.position}`)
+    }
+
+    for (const name of decorative) {
+      expect(sectionPhotos[name].alt).toBeUndefined()
+    }
+
+    // A described photo stays in the accessibility tree; a backdrop does not.
+    const figures = [...markup.matchAll(/<figure([^>]*)class="section-photo"/g)].map(
+      (match) => match[1],
+    )
+    expect(figures).toHaveLength(expectedBackgrounds.length)
+    expect(figures.filter((attrs) => attrs.includes('aria-hidden'))).toHaveLength(
+      decorative.length,
+    )
+
+    // No section heading is reused as alt text.
+    const headings = [
+      siteContent.build.heading.title,
+      siteContent.useCases.heading.title,
+      siteContent.proof.heading.title,
+    ]
+    for (const name of described) {
+      expect(headings).not.toContain(sectionPhotos[name].alt)
+    }
   })
 
   it('copies every image to the production build with root-relative paths', () => {

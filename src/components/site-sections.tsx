@@ -290,7 +290,7 @@ export function BuildSection() {
   return (
     <SectionShell
       id="build-plan"
-      photo={sectionPhotos.approach}
+      photo={sectionPhotos.designSession}
       spacing="compact"
       surface="soft"
     >
@@ -308,7 +308,12 @@ export function BuildSection() {
 
 export function ProofSection() {
   return (
-    <SectionShell id="proof" photo={sectionPhotos.why} spacing="compact" surface="soft">
+    <SectionShell
+      id="proof"
+      photo={sectionPhotos.oversight}
+      spacing="compact"
+      surface="soft"
+    >
       <div className="mx-auto max-w-7xl">
         <SectionHeading icon={ShieldCheck} {...siteContent.proof.heading} />
         <GradientCard as="div" className="mt-10 grid gap-8 p-6 lg:grid-cols-2">
