@@ -18,6 +18,12 @@ const expectedTitles = [
   ['agentic-engineering-training/index.html', 'Agentic Engineering Training for Teams | Ahzi'],
   ['agent-evaluation/index.html', 'AI Agent Evaluation and Operations | Ahzi'],
 ] as const
+const routeSocialImages = new Map<string, string>([
+  [
+    'business-ai-harness/index.html',
+    'ahzi-business-ai-harness-social.png',
+  ],
+])
 
 function htmlFor(relativePath: string) {
   return readFileSync(new URL(`../../${relativePath}`, import.meta.url), 'utf8')
@@ -57,10 +63,20 @@ describe('SEO metadata', () => {
     expect(descriptions).not.toContain(undefined)
     for (const [file, title] of expectedTitles) {
       const html = htmlFor(file)
+      const socialImage = routeSocialImages.get(file) ?? 'ahzi-social-v2.png'
+      const openGraphImage = html.match(
+        /<meta\s+property="og:image"\s+content="([^"]+)"/s,
+      )?.[1]
+      const twitterImage = html.match(
+        /<meta\s+name="twitter:image"\s+content="([^"]+)"/s,
+      )?.[1]
 
       expect(html).toContain(`<title>${title}</title>`)
       expect(html).toContain(`<meta property="og:title" content="${title}"`)
       expect(html).toContain(`<meta name="twitter:title" content="${title}"`)
+      expect(openGraphImage).toBe(`${siteOrigin}/${socialImage}`)
+      expect(twitterImage).toBe(`${siteOrigin}/${socialImage}`)
+      expect(() => htmlFor(`public/${socialImage}`)).not.toThrow()
     }
     for (const html of sourcePages) {
       const openGraphImageAlt = html.match(
@@ -71,12 +87,6 @@ describe('SEO metadata', () => {
       )?.[1]
 
       expect(html).toContain('<meta name="theme-color" content="#050505"')
-      expect(html).toContain(
-        `<meta property="og:image" content="${siteOrigin}/ahzi-social-v2.png"`,
-      )
-      expect(html).toContain(
-        `<meta name="twitter:image" content="${siteOrigin}/ahzi-social-v2.png"`,
-      )
       expect(openGraphImageAlt).toBeTruthy()
       expect(twitterImageAlt).toBe(openGraphImageAlt)
     }
