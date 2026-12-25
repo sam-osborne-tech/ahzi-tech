@@ -17,9 +17,10 @@ for (const { outputPath, pathname } of prerenderRoutes) {
     throw new Error(`Missing root placeholder in ${outputPath}`)
   }
 
+  // A function, because replace() reads a dollar sign in a plain string as a pattern.
   const html = template.replace(
     rootPlaceholder,
-    `<div id="root">${render(pathname)}</div>`,
+    () => `<div id="root">${render(pathname)}</div>`,
   )
 
   await writeFile(htmlPath, html)

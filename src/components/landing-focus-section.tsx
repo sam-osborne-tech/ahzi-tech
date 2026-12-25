@@ -1,10 +1,12 @@
 import {
   salesforcePractice,
+  type LandingCode,
   type LandingLink,
   type LandingPage,
   type LandingPoint,
   type LandingRow,
 } from '../content/landing-content'
+import { exampleText } from '../content/examples'
 import { ArrowGlyph } from './arrow-glyph'
 import { Engraving } from './engraving'
 import { WrittenTitle } from './written-title'
@@ -19,6 +21,17 @@ function PointRows({ rows }: { rows: readonly LandingRow[] }) {
         </div>
       ))}
     </dl>
+  )
+}
+
+function PointCode({ code }: { code: LandingCode }) {
+  return (
+    <figure className="focus__code">
+      <figcaption>{code.name}</figcaption>
+      <pre>
+        <code>{exampleText(code.file)}</code>
+      </pre>
+    </figure>
   )
 }
 
@@ -38,13 +51,14 @@ function PointLinks({ links }: { links: readonly LandingLink[] }) {
 }
 
 function FocusPoint({ point }: { point: LandingPoint }) {
-  const { body, links, rows, title } = point
+  const { body, code, links, rows, title } = point
 
   return (
     <li data-reveal>
       <h3>{title}</h3>
       <p>{body}</p>
       {rows ? <PointRows rows={rows} /> : null}
+      {code?.map((file) => <PointCode code={file} key={file.name} />)}
       {links ? <PointLinks links={links} /> : null}
     </li>
   )

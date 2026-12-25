@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": ["Bash(./billing list)", "Bash(./billing show *)"],
+    "ask": ["Bash(./billing remind *)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/no-disputed-invoice.sh",
+            "args": [],
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+prefix_rule(
+    pattern = ["./billing", "remind"],
+    decision = "prompt",
+)

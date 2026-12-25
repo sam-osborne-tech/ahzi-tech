@@ -1,0 +1,8 @@
+{
+  "strictPluginOnlyCustomization": ["skills", "hooks"],
+  "strictKnownMarketplaces": [
+    { "source": "github", "repo": "your-company/approved-plugins" }
+  ],
+  "disableSkillShellExecution": true,
+  "disableSideloadFlags": true
+}

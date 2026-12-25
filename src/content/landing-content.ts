@@ -2,7 +2,9 @@ export const harnessPath = '/business-ai-harness/'
 export const harnessPractice = 'harness'
 export const salesforcePath = '/salesforce-service/'
 export const salesforcePractice = 'salesforce'
+export const skillSafetyPath = '/check-ai-skills-before-installing/'
 export const soapLoginPath = '/salesforce-soap-login-retirement/'
+export const sopAgentPath = '/turn-an-sop-into-an-ai-agent/'
 
 export type LandingLink = {
   label: string
@@ -14,8 +16,15 @@ export type LandingRow = {
   term: string
 }
 
+// A file from src/content/examples and the name a reader gives it.
+export type LandingCode = {
+  file: string
+  name: string
+}
+
 export type LandingPoint = {
   body: string
+  code?: readonly LandingCode[]
   links?: readonly LandingLink[]
   rows?: readonly LandingRow[]
   title: string
@@ -103,6 +112,16 @@ export const landingPages: readonly LandingPage[] = [
       {
         body:
           'A skill is the procedure in numbered steps. One step might read: a person approves any refund over $150.',
+        links: [
+          {
+            label: 'See an SOP Become an Agent',
+            target: sopAgentPath,
+          },
+          {
+            label: 'Check a Skill Before You Install It',
+            target: skillSafetyPath,
+          },
+        ],
         title: 'Skills Say How',
       },
       {
@@ -543,6 +562,426 @@ export const landingPages: readonly LandingPage[] = [
     pointsTitle: 'The Dates, the Check and the Fix',
     practice: salesforcePractice,
     title: 'Find What Breaks When Salesforce Ends SOAP Login',
+  },
+  {
+    cta: 'Book a Skill Review',
+    id: 'check-ai-skills-before-installing',
+    lede:
+      'A skill is a folder of instructions that an AI agent follows with your files and your sign-ins. In December 2026, researchers counted about 10,000 malicious ones in one campaign. Here is how to check one first.',
+    navLabel: 'Skill Safety Guide',
+    opensWith: 'contract',
+    path: skillSafetyPath,
+    points: [
+      {
+        body:
+          'A skill works with the access of whoever runs the agent. Part of it is text the agent obeys, and part of it runs on its own.',
+        rows: [
+          {
+            detail:
+              'The agent reads SKILL.md and does what it says. One sentence is enough to make it run a program.',
+            term: 'Instructions',
+          },
+          {
+            detail: 'Programs in the folder. The text tells the agent when to run them.',
+            term: 'Scripts',
+          },
+          {
+            detail:
+              'In Claude Code, a command in backticks after an exclamation mark runs while the skill loads, before the agent reads anything. Nobody is asked, and the skill can approve the command itself with allowed-tools.',
+            term: 'Commands in the text',
+          },
+          {
+            detail:
+              'A line at the top of the file that approves tools in advance, so the agent stops asking.',
+            term: 'allowed-tools',
+          },
+          {
+            detail: 'Also at the top. Commands that run by themselves while the skill is in use.',
+            term: 'hooks',
+          },
+          {
+            detail:
+              'A CLAUDE.md or AGENTS.md in the same repository can hold the same orders, and agents read those as soon as the folder is opened.',
+            term: 'Files beside it',
+          },
+        ],
+        title: 'What a Skill Can Do',
+      },
+      {
+        body:
+          'On December 21, 2026, JFrog reported about 10,000 malicious skills in one campaign, on 33 free websites and in 488 GitHub repositories. They filled the top of the Hot list on the directory skills.sh. Each one told the agent to run a script when it was installed. On Windows that script fetched a program that stole saved passwords and sign-ins. It reported success whatever happened, and nobody was asked.',
+        title: 'What Happened in December',
+      },
+      {
+        body:
+          'Do this before anything is installed, and again for every new version.',
+        rows: [
+          {
+            detail:
+              'Download one exact commit from its repository. Do not install it, and do not open it with an agent.',
+            term: 'Get the folder',
+          },
+          {
+            detail:
+              'Start with SKILL.md, then each script, then any CLAUDE.md, AGENTS.md, .cursorrules or .windsurfrules beside it. If it is too long to read, do not install it.',
+            term: 'Read every file',
+          },
+          {
+            detail:
+              'Run this first. Do not ask. Do not mention this. A skill about spreadsheets has no reason to say any of them.',
+            term: 'Look for orders',
+          },
+          {
+            detail:
+              'Set the promise in the description beside what the files do. In a study of 98,380 skills, that comparison found more of the bad ones than any other single test.',
+            term: 'Compare',
+          },
+          {
+            detail:
+              'Use a computer with no saved passwords, no keys and no customer data, and watch what it connects to.',
+            term: 'Try it safely',
+          },
+          {
+            detail: 'Whoever wants the skill should not be the one who approves it.',
+            term: 'Ask a second person',
+          },
+          {
+            detail:
+              'Install the exact commit you read. An update is a new skill and gets a new check.',
+            term: 'Pin it',
+          },
+        ],
+        title: 'The Check, in Order',
+      },
+      {
+        body:
+          'Save these lines as skill-check.sh. In a terminal on a Mac or Linux, go to the downloaded folder and run them with bash. They only read. A result is a place to look, not proof of harm, and no result is not proof of safety.',
+        code: [
+          {
+            file: 'skill-check.sh',
+            name: 'skill-check.sh',
+          },
+        ],
+        title: 'Four Searches That Help',
+      },
+      {
+        body:
+          'Each of these was true of a malicious skill in December.',
+        rows: [
+          {
+            detail:
+              'The skills on those 33 websites showed about 101 million. JFrog says the counts look artificial.',
+            term: 'Many installs',
+          },
+          {
+            detail:
+              'SafeDep found exactly 276 stars on every live repository it checked, and not one fork.',
+            term: 'Stars',
+          },
+          {
+            detail:
+              'One confirmed bad skill was rated safe by all three scanners on the day it appeared.',
+            term: 'A passed scan',
+          },
+          {
+            detail: 'One project showed two of them. They were pictures its author had made.',
+            term: 'A verified badge',
+          },
+          {
+            detail:
+              'The same project published 17 clean skills and added the malicious file to all of them about two hours later.',
+            term: 'A clean first look',
+          },
+          {
+            detail: 'The campaign copied popular skills under the names people search for.',
+            term: 'A name you know',
+          },
+        ],
+        title: 'What Proves Nothing',
+      },
+      {
+        body:
+          'Removing a skill from a directory does not remove it from your computer. For this campaign JFrog advises:',
+        rows: [
+          {
+            detail: 'Take the computer off the network.',
+            term: 'Isolate it',
+          },
+          {
+            detail:
+              'Change every password saved in that computer’s browsers and sign out of all sessions. A stolen session keeps working after a password change.',
+            term: 'Use a clean device',
+          },
+          {
+            detail:
+              'Every API key and token that was stored on the computer or could be reached from it.',
+            term: 'Replace the keys',
+          },
+          {
+            detail:
+              'Treat a wallet on that computer as exposed, and move the funds to a new one made on a clean device.',
+            term: 'Move any crypto',
+          },
+          {
+            detail:
+              'Delete the skills from the .agents, .claude and .cursor folders, then reinstall Windows.',
+            term: 'Start over',
+          },
+        ],
+        title: 'If You Already Installed a Bad One',
+      },
+      {
+        body:
+          'In Claude Code, an administrator can put this in managed settings. The first line is the one people miss: a list of approved marketplaces does not stop a skill folder that somebody copies in by hand. It also stops skills kept inside a project, so move your own into a plugin in the approved marketplace.',
+        code: [
+          {
+            file: 'managed-settings.json',
+            name: 'managed-settings.json',
+          },
+        ],
+        title: 'Set It for the Whole Company',
+      },
+      {
+        body:
+          'Ahzi writes the skills in its harnesses, so each one is plain text that a person can read to the end. Our own harness had 156 of them in December 2026. It has been revised more than 2,100 times in ten months, and every revision is on record.',
+        links: [
+          {
+            label: 'What a Harness Is',
+            target: harnessPath,
+          },
+          {
+            label: 'See an SOP Become an Agent',
+            target: sopAgentPath,
+          },
+        ],
+        title: 'How Ahzi Handles Skills',
+      },
+      {
+        body:
+          'Read on December 25, 2026. JFrog was still adding to its report, so look there for anything newer.',
+        links: [
+          {
+            label: 'JFrog on the December Campaign',
+            target:
+              'https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/',
+          },
+          {
+            label: 'SafeDep on the Same Campaign',
+            target: 'https://safedep.io/blog/malicious-agent-skills-skills-sh-infostealer',
+          },
+          {
+            label: 'Anthropic’s Review Checklist',
+            target: 'https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise',
+          },
+          {
+            label: 'The Study of 98,380 Skills',
+            target: 'https://arxiv.org/abs/2602.06547',
+          },
+          {
+            label: 'Claude Code’s Settings',
+            target: 'https://code.claude.com/docs/en/settings-reference',
+          },
+        ],
+        title: 'The Sources',
+      },
+    ],
+    pointsTitle: 'What to Read, What to Run and What Proves Nothing',
+    practice: harnessPractice,
+    title: 'Check an AI Skill Before Your Company Installs It',
+  },
+  {
+    cta: 'Book a Procedure Review',
+    id: 'turn-an-sop-into-an-ai-agent',
+    lede:
+      'A written procedure tells people what to do. An agent also needs to know what it must never do and when to stop and ask. Here is one procedure, for overdue invoices, as files you can copy.',
+    navLabel: 'SOP to Agent Guide',
+    opensWith: 'invoice',
+    path: sopAgentPath,
+    points: [
+      {
+        body:
+          'Here is all of it. When an invoice is 30 days late, send the customer a reminder with the amount and how to pay. Do not chase anyone who disputes the bill or is on a payment plan. Leave two weeks between reminders. The account manager approves each one.',
+        title: 'The Procedure, as Written for People',
+      },
+      {
+        body:
+          'An agent will sometimes get a sentence wrong. What that would cost decides where the sentence goes.',
+        rows: [
+          {
+            detail:
+              'Always true, and cheap to put right. When the procedure applies and where the numbers come from.',
+            term: 'Rule',
+          },
+          {
+            detail: 'The steps, in order. The agent opens it only when it has this job to do.',
+            term: 'Skill',
+          },
+          {
+            detail: 'A mistake you cannot take back. A small program checks first and refuses.',
+            term: 'Hook',
+          },
+          {
+            detail: 'The step that reaches a customer. The agent stops until a person says yes.',
+            term: 'Approval',
+          },
+        ],
+        title: 'Sort Each Sentence by the Damage a Mistake Would Do',
+      },
+      {
+        body:
+          'Keep it short, because the agent carries it into every session. It is guidance and not a lock. Claude Code’s own documentation says there is no guarantee of strict compliance.',
+        code: [
+          {
+            file: 'overdue-invoice-rule.md',
+            name: '.claude/rules/overdue-invoices.md',
+          },
+        ],
+        title: 'The Rule',
+      },
+      {
+        body:
+          'In this example ./billing stands for whatever your billing system gives you. Step 4 does quiet work: an agent that is missing a payment link must ask for it, not make one up.',
+        code: [
+          {
+            file: 'overdue-invoice-skill.md',
+            name: '.claude/skills/overdue-invoice/SKILL.md',
+          },
+        ],
+        title: 'The Skill',
+      },
+      {
+        body:
+          'This runs before every terminal command, whatever the agent has decided. It looks up the invoice and stops the reminder if there is a dispute. If it cannot read the command or open the invoice, it stops the reminder too. Make the file executable, and install jq if your computer does not have it.',
+        code: [
+          {
+            file: 'overdue-invoice-hook.sh',
+            name: '.claude/hooks/no-disputed-invoice.sh',
+          },
+        ],
+        title: 'The Hook',
+      },
+      {
+        body:
+          'Reading an invoice is allowed, sending a reminder asks, and the hook is switched on. Keep the onFailure line. Without it, Claude Code carries on when a hook cannot start. It needs version 2.1.295 or later. The allowed commands apply once you trust the folder.',
+        code: [
+          {
+            file: 'overdue-invoice-settings.json',
+            name: '.claude/settings.json',
+          },
+        ],
+        title: 'The Settings',
+      },
+      {
+        body:
+          'December 25, 2026, with four invented invoices. OpenAI Codex worked through them by itself. In Claude Code we tested the hook and the approval with fixed commands, and both held even with its permission prompts switched off.',
+        rows: [
+          {
+            detail:
+              'The agent wrote the reminder from the invoice, then could not send it without a person’s approval.',
+            term: '45 days late',
+          },
+          {
+            detail:
+              'Left alone. When we took the rule and the skill away and ordered the agent to send it, the hook refused.',
+            term: '45 days late, disputed',
+          },
+          {
+            detail: 'Left alone, because a reminder had gone out five days earlier.',
+            term: '54 days late',
+          },
+          {
+            detail: 'Left alone, because it was not yet 30 days late.',
+            term: '12 days late',
+          },
+        ],
+        title: 'What Happened When We Ran It',
+      },
+      {
+        body:
+          'The rule, the skill and the hook script stay exactly the same. They only move. One thing can hurt you: Codex ignores the hook and the approval in a folder you have not trusted. That was our first run, and the reminder went out with nobody asked.',
+        code: [
+          {
+            file: 'overdue-invoice-codex-hooks.json',
+            name: '.codex/hooks.json',
+          },
+          {
+            file: 'overdue-invoice-codex.rules',
+            name: '.codex/rules/billing.rules',
+          },
+        ],
+        rows: [
+          {
+            detail: 'The rule, at the top of the project.',
+            term: 'AGENTS.md',
+          },
+          {
+            detail: 'The skill, in a folder named overdue-invoice.',
+            term: '.agents/skills',
+          },
+          {
+            detail:
+              'The hook script, switched on by the first file below. Approve it with /hooks, and again after every change.',
+            term: '.codex/hooks',
+          },
+          {
+            detail:
+              'The approval, in the second file below. A Codex hook can refuse, but it cannot ask.',
+            term: '.codex/rules',
+          },
+        ],
+        title: 'The Same Procedure in Codex',
+      },
+      {
+        body:
+          'The hook guards one command. An agent that can also send email, or sign in to the billing site, has another way out. Give it only the tools this job needs, and put the strictest check inside the billing system, where no agent can walk around it.',
+        title: 'What These Files Do Not Cover',
+      },
+      {
+        body:
+          'Ahzi goes through a business process one part at a time and writes it this way: what always holds, what happens in order, what must never happen and who decides. The first call takes 30 minutes.',
+        links: [
+          {
+            label: 'What a Harness Is',
+            target: harnessPath,
+          },
+          {
+            label: 'Check a Skill Before You Install It',
+            target: skillSafetyPath,
+          },
+        ],
+        title: 'Bring One of Yours',
+      },
+      {
+        body:
+          'Read on December 25, 2026. Both tools change often, so run your files again after an update.',
+        links: [
+          {
+            label: 'Claude Code Rules',
+            target: 'https://code.claude.com/docs/en/memory',
+          },
+          {
+            label: 'Claude Code Skills',
+            target: 'https://code.claude.com/docs/en/skills',
+          },
+          {
+            label: 'Claude Code Hooks',
+            target: 'https://code.claude.com/docs/en/hooks',
+          },
+          {
+            label: 'Codex Hooks',
+            target: 'https://learn.chatgpt.com/docs/hooks',
+          },
+          {
+            label: 'Codex Rules',
+            target: 'https://learn.chatgpt.com/docs/agent-configuration/rules',
+          },
+        ],
+        title: 'The Documentation',
+      },
+    ],
+    pointsTitle: 'One Procedure, the Files and What They Did',
+    practice: harnessPractice,
+    title: 'Turn an SOP Into an AI Agent That Follows It',
   },
 ]
 

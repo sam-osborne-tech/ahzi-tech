@@ -13,14 +13,15 @@ The public website of Ahzi. It sells two things: Salesforce development and cust
 
 - `src/App.tsx`: the page shell. The home page shows every section. A focused page shows its own points and then keeps to its practice: Salesforce pages show the team, harness pages show the method and Ahzi's own harness.
 - `src/content/site-content.ts`: all home page copy, links and the example document in the method section.
-- `src/content/landing-content.ts`: the nine focused pages. `vite.config.ts` builds one HTML entry for each. One of them, `/salesforce-soap-login-retirement/`, is a guide: its points also carry dated rows and links to the sources.
+- `src/content/landing-content.ts`: the eleven focused pages. `vite.config.ts` builds one HTML entry for each. The last three are guides: their points also carry rows, links to the sources and files to copy.
+- `src/content/examples/`: the files that the guides show. Run a file again in the program it is for before you change it or what the page says about it.
 - `src/content/harness-steps.ts`: the number of steps in each document of Ahzi's own harness. The page draws one mark for each step, so update the counts, the copy and the date together.
 - `src/components/`: one file for each section, plus the hooks that drive motion.
 - `src/lib/engraving.ts`: draws a surface as parallel engraved lines. The surfaces are the curtain (`surfaces.ts`), the harness on the first screen (`harness.ts`, laid out by `harness-layout.ts`), the cloud (`cloud.ts`), the rings (`rings.ts`) and the globe (`globe.ts`, with the coastlines in `land.ts`). `plates.ts` says how each one is printed, and `clearing.ts` thins the lines out around words.
 - `src/lib/run.ts` and `src/lib/turns.ts`: the timetables that keep the drawings and the words beside them in step. `src/lib/motion.ts` is the pause switch.
 - `src/styles/`: one plain CSS file for each section. `tokens.css` holds the colours, type and timing.
-- `index.html` and the nine `<route>/index.html` files: titles, descriptions, social cards and structured data.
-- `src/entry-server.tsx` and `scripts/prerender.mjs`: render all ten pages to HTML during the build.
+- `index.html` and the eleven `<route>/index.html` files: titles, descriptions, social cards and structured data.
+- `src/entry-server.tsx` and `scripts/prerender.mjs`: render all twelve pages to HTML during the build.
 - `public/404.html`: the page GitHub Pages serves for an unknown address. It stands alone and uses no script.
 - `public/sitemap.xml`: change a page's `lastmod` only when its content changes.
 
@@ -35,7 +36,7 @@ Near-black pages, off-white words, and pictures cut from light lines the way a b
   - Do not swap the two roles or spread either colour across every surface. Salesforce is drawn in teal and harnesses in apricot. The logo, and the harness drawn from it, blend the two.
   - Add no other accent. No electric blue, neon, magenta or bright green.
 - Logo: `src/lib/logo.ts` holds its shape and `src/components/ahzi-logo.tsx` draws it in the blended palette: the traces run from apricot at the foot into teal at the rings, and the name is off-white. It is the owner's original logo, traced as a vector. The owner asked for the fifth end and for colours that are easy to see, and the lines are a little bolder for the same reason. Do not redraw it or replace it with set type.
-- Type: Newsreader for everything. No second family.
+- Type: Newsreader for everything. Only the files that a guide shows use the system’s fixed-width face.
 - Pictures: only engravings drawn in code. On the first screen the lines of the logo are the cables of a harness, held by three collars. The cloud stands for Salesforce, the interlaced rings stand for harnesses, and the globe stands for the team. The lights on the globe are an illustration, not addresses. The blend in the logo and in its harness is the only gradient. No photos, stock icons, cards, pills or shadows.
 - The curtain behind the first screen is a faint background, in the colour of the hairlines (`--line`). The harness in front of it is what moves and what is looked at.
 - Do not add small labels above headings, section numbers, or an italic word inside a headline.
@@ -93,6 +94,8 @@ rsvg-convert -w 1200 -h 630 brand/social.svg -o public/ahzi-social-v2.png
 rsvg-convert -w 1200 -h 630 brand/harness-social.svg -o public/ahzi-business-ai-harness-social.png
 rsvg-convert -w 1200 -h 630 brand/salesforce-social.svg -o public/ahzi-salesforce-social.png
 rsvg-convert -w 1200 -h 630 brand/soap-login-social.svg -o public/ahzi-soap-login-social.png
+rsvg-convert -w 1200 -h 630 brand/skill-safety-social.svg -o public/ahzi-skill-safety-social.png
+rsvg-convert -w 1200 -h 630 brand/sop-agent-social.svg -o public/ahzi-sop-agent-social.png
 rsvg-convert -w 180 -h 180 brand/touch-icon.svg -o public/apple-touch-icon.png
 rsvg-convert -w 1200 -h 1200 brand/logo.svg -o public/ahzi-logo.png
 ```
