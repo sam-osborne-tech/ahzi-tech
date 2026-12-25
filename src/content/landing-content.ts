@@ -2,9 +2,22 @@ export const harnessPath = '/business-ai-harness/'
 export const harnessPractice = 'harness'
 export const salesforcePath = '/salesforce-service/'
 export const salesforcePractice = 'salesforce'
+export const soapLoginPath = '/salesforce-soap-login-retirement/'
+
+export type LandingLink = {
+  label: string
+  target: string
+}
+
+export type LandingRow = {
+  detail: string
+  term: string
+}
 
 export type LandingPoint = {
   body: string
+  links?: readonly LandingLink[]
+  rows?: readonly LandingRow[]
   title: string
 }
 
@@ -46,6 +59,7 @@ export const landingPages: readonly LandingPage[] = [
       {
         body:
           'Customer, order and billing records that agree inside and outside Salesforce, with one system in charge of each field. Connections that still sign in with SOAP login() move to OAuth before Salesforce retires that call in June 2027.',
+        links: [{ label: 'Read the SOAP Login Guide', target: soapLoginPath }],
         title: 'Integrations With Your Other Systems',
       },
       {
@@ -371,6 +385,164 @@ export const landingPages: readonly LandingPage[] = [
     pointsTitle: 'Every Failure Ends as a Changed Line',
     practice: harnessPractice,
     title: 'AI Agent Evaluation From Real Sessions',
+  },
+  {
+    cta: 'Book an Integration Check',
+    id: 'salesforce-soap-login-retirement',
+    lede:
+      'Salesforce is switching off login(), the call that many older integrations use to sign in. Some of them can stop on January 31, 2027, and the rest stop with the June 2027 upgrade. Here is how to find yours and what to move each one to.',
+    navLabel: 'SOAP Login Guide',
+    opensWith: 'invoice',
+    path: soapLoginPath,
+    points: [
+      {
+        body:
+          'An older integration signs in by sending a username and password to a SOAP call named login(). Salesforce is retiring that call in API versions 31.0 to 64.0. Versions 65.0 and later never had it. Once the call is gone the integration cannot sign in, so everything it does afterwards fails too. The other SOAP calls stay, and they accept a JWT access token from OAuth in the sessionId header.',
+        title: 'What Is Ending',
+      },
+      {
+        body:
+          'Salesforce closes the call in steps, and each step stops different integrations.',
+        rows: [
+          {
+            detail:
+              'Every org. The user an integration signs in as needs the permission Use Any API Auth. Without it the sign-in fails.',
+            term: 'December 1, 2026',
+          },
+          {
+            detail: 'Sandboxes. The two January checks start here first.',
+            term: 'December 15, 2026',
+          },
+          {
+            detail:
+              'Production. An org with no login() call in the last six months loses it. Where the allowed login range is wider than 16,777,216 IPv4 addresses, the call also needs the user’s security token.',
+            term: 'January 31, 2027',
+          },
+          {
+            detail: 'Every org. The Summer ’27 upgrade ends the call.',
+            term: 'June 2027',
+          },
+        ],
+        title: 'The Dates',
+      },
+      {
+        body:
+          'The six-month check happens once. If the only thing that still uses login() is a year-end billing run or a recovery drill, your org can look unused and lose the call before that job runs again. Ask the people who own rare jobs before January 31.',
+        title: 'The Job That Runs Once a Year',
+      },
+      {
+        body:
+          'Open Login History in Setup, download it and keep the rows with these values.',
+        rows: [
+          {
+            detail: 'Other Apex API, or Partner Product',
+            term: 'Login Type',
+          },
+          {
+            detail: 'SOAP API',
+            term: 'Login Subtype',
+          },
+          {
+            detail: 'SOAP Enterprise, SOAP Partner or SOAP Tooling',
+            term: 'API Type',
+          },
+          {
+            detail: 'N/A. That is expected, because these sign-ins belong to no connected app.',
+            term: 'Application',
+          },
+          {
+            detail: 'The account the integration uses. Ask its owner what runs there.',
+            term: 'Username',
+          },
+        ],
+        title: 'Find Them in Login History',
+      },
+      {
+        body:
+          'Login History shows the account, not the program behind it. The API Total Usage event log can narrow it down. Look for SOAP in API_FAMILY and login in API_RESOURCE, then read CLIENT_NAME, which some programs fill in. Every org can read the last 24 hours. With Event Monitoring, which Salesforce sells separately, it is 30 days or more.',
+        title: 'Put a Name on Every Row',
+      },
+      {
+        body:
+          'The replacement is an external client app that signs in with OAuth. The right flow depends on who is signing in.',
+        rows: [
+          {
+            detail: 'JWT bearer flow, with a user created for that integration.',
+            term: 'Scheduled job, middleware',
+          },
+          {
+            detail: 'Client credentials flow. Salesforce prefers JWT bearer where you can use it.',
+            term: 'One service, one org',
+          },
+          {
+            detail: 'Web server flow with PKCE.',
+            term: 'A person at a screen',
+          },
+          {
+            detail: 'Nothing to change if you already log in with OAuth.',
+            term: 'Data Loader on screen',
+          },
+          {
+            detail:
+              'Its command line has no OAuth yet. Salesforce promises it for the next Data Loader release, with new credentials. Until then its user needs Use Any API Auth.',
+            term: 'Data Loader on a schedule',
+          },
+          {
+            detail:
+              'Ask the vendor which version signs in with OAuth. Salesforce names Informatica, Boomi, DocuSign and Simba as ones to check.',
+            term: 'A vendor’s connector',
+          },
+        ],
+        title: 'What to Move Each One To',
+      },
+      {
+        body:
+          'The OAuth username-password flow looks like the easy swap, because it takes the same username and password. Salesforce stops supporting it for connected apps on February 20, 2027, months before login() itself ends.',
+        title: 'The Shortcut That Ends Sooner',
+      },
+      {
+        body:
+          'In a sandbox, go to Release Updates in Setup, open SOAP API login() Retirement and choose Enable Test Run. Every login() call then fails the way it will in June, until you choose Disable Test Run. Do not try it in production first. It stops every integration that has not moved.',
+        title: 'Test With the Call Switched Off',
+      },
+      {
+        body:
+          'For the January check on wide login ranges there are two stopgaps. Add the user’s security token to the end of the password, or narrow the range. Neither one outlasts June.',
+        title: 'If You Need More Time',
+      },
+      {
+        body:
+          'Ahzi reads your Login History with you, puts a name on every row and tells you what each fix takes. Then you can do the work yourself or have the team do it.',
+        title: 'If You Want It Done for You',
+      },
+      {
+        body:
+          'Checked on December 25, 2026. The release notes give December 15 for both January checks and no later date for production, so look at Release Updates in your own org as well.',
+        links: [
+          {
+            label: 'SOAP API Login Retirement',
+            target: 'https://help.salesforce.com/s/articleView?id=005132110&type=1',
+          },
+          {
+            label: 'The Security Token Rule',
+            target: 'https://help.salesforce.com/s/articleView?id=005462347&type=1',
+          },
+          {
+            label: 'Retirement Dates for Every Product',
+            target: 'https://help.salesforce.com/s/articleView?id=000381744&type=1',
+          },
+          {
+            label: 'The End of the Username-Password Flow',
+            target:
+              'https://help.salesforce.com/s/articleView?id=release-notes.rn_security_oauth_unpw.htm&release=264&type=5',
+          },
+        ],
+        title: 'Salesforce’s Own Pages',
+      },
+    ],
+    pointsTitle: 'The Dates, the Check and the Fix',
+    practice: salesforcePractice,
+    title: 'Find What Breaks When Salesforce Ends SOAP Login',
   },
 ]
 

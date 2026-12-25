@@ -1,15 +1,60 @@
-import { salesforcePractice, type LandingPage } from '../content/landing-content'
+import {
+  salesforcePractice,
+  type LandingLink,
+  type LandingPage,
+  type LandingPoint,
+  type LandingRow,
+} from '../content/landing-content'
+import { ArrowGlyph } from './arrow-glyph'
 import { Engraving } from './engraving'
 import { WrittenTitle } from './written-title'
+
+function PointRows({ rows }: { rows: readonly LandingRow[] }) {
+  return (
+    <dl className="focus__rows">
+      {rows.map(({ detail, term }) => (
+        <div key={term}>
+          <dt>{term}</dt>
+          <dd>{detail}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function PointLinks({ links }: { links: readonly LandingLink[] }) {
+  return (
+    <ul className="focus__links">
+      {links.map(({ label, target }) => (
+        <li key={target}>
+          <a className="arrow-link" href={target}>
+            {label}
+            <ArrowGlyph />
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function FocusPoint({ point }: { point: LandingPoint }) {
+  const { body, links, rows, title } = point
+
+  return (
+    <li data-reveal>
+      <h3>{title}</h3>
+      <p>{body}</p>
+      {rows ? <PointRows rows={rows} /> : null}
+      {links ? <PointLinks links={links} /> : null}
+    </li>
+  )
+}
 
 function FocusPoints({ points }: Pick<LandingPage, 'points'>) {
   return (
     <ul className="focus__points">
-      {points.map(({ body, title }) => (
-        <li data-reveal key={title}>
-          <h3>{title}</h3>
-          <p>{body}</p>
-        </li>
+      {points.map((point) => (
+        <FocusPoint key={point.title} point={point} />
       ))}
     </ul>
   )

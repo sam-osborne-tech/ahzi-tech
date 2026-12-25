@@ -13,14 +13,14 @@ The public website of Ahzi. It sells two things: Salesforce development and cust
 
 - `src/App.tsx`: the page shell. The home page shows every section. A focused page shows its own points and then keeps to its practice: Salesforce pages show the team, harness pages show the method and Ahzi's own harness.
 - `src/content/site-content.ts`: all home page copy, links and the example document in the method section.
-- `src/content/landing-content.ts`: the eight focused pages. `vite.config.ts` builds one HTML entry for each.
+- `src/content/landing-content.ts`: the nine focused pages. `vite.config.ts` builds one HTML entry for each. One of them, `/salesforce-soap-login-retirement/`, is a guide: its points also carry dated rows and links to the sources.
 - `src/content/harness-steps.ts`: the number of steps in each document of Ahzi's own harness. The page draws one mark for each step, so update the counts, the copy and the date together.
 - `src/components/`: one file for each section, plus the hooks that drive motion.
 - `src/lib/engraving.ts`: draws a surface as parallel engraved lines. The surfaces are the curtain (`surfaces.ts`), the harness on the first screen (`harness.ts`, laid out by `harness-layout.ts`), the cloud (`cloud.ts`), the rings (`rings.ts`) and the globe (`globe.ts`, with the coastlines in `land.ts`). `plates.ts` says how each one is printed, and `clearing.ts` thins the lines out around words.
 - `src/lib/run.ts` and `src/lib/turns.ts`: the timetables that keep the drawings and the words beside them in step. `src/lib/motion.ts` is the pause switch.
 - `src/styles/`: one plain CSS file for each section. `tokens.css` holds the colours, type and timing.
-- `index.html` and the eight `<route>/index.html` files: titles, descriptions, social cards and structured data.
-- `src/entry-server.tsx` and `scripts/prerender.mjs`: render all nine pages to HTML during the build.
+- `index.html` and the nine `<route>/index.html` files: titles, descriptions, social cards and structured data.
+- `src/entry-server.tsx` and `scripts/prerender.mjs`: render all ten pages to HTML during the build.
 - `public/404.html`: the page GitHub Pages serves for an unknown address. It stands alone and uses no script.
 - `public/sitemap.xml`: change a page's `lastmod` only when its content changes.
 
@@ -72,12 +72,13 @@ Near-black pages, off-white words, and pictures cut from light lines the way a b
 - If the endpoint cannot confirm receipt, the form opens an email draft with the same details.
 - A submission with no real pointer or key event behind it, or one sent within a moment of loading, is refused. That is intended.
 - The first page a visitor opened, the referring site and any campaign tags stay in that browser tab and are sent with the form. Tag every link you share with `utm_source`, `utm_medium` and `utm_campaign`.
-- Booking uses one Google Calendar address. It is in `src/content/site-content.ts` and in the structured data of all nine `index.html` files, so change them together.
+- Booking uses one Google Calendar address. It is in `src/content/site-content.ts` and in the structured data of the nine `index.html` files that describe a service, so change them together.
 
 ## Search engines
 
 - After every deploy the workflow tells Bing and the other search engines that take IndexNow to read the pages in the sitemap again. The key is the repository secret `INDEXNOW_KEY`. The build writes it to a file of that name at the root of the site.
 - Google does not take IndexNow. It reads the sitemap that is submitted in Search Console.
+- A guide states dates and rules that belong to someone else. Read its sources again before you change it, and change `lastmod` and `dateModified` together.
 
 ## Counting visits
 
@@ -91,6 +92,7 @@ Umami counts visits without cookies. The deploy reads its site id from the repos
 rsvg-convert -w 1200 -h 630 brand/social.svg -o public/ahzi-social-v2.png
 rsvg-convert -w 1200 -h 630 brand/harness-social.svg -o public/ahzi-business-ai-harness-social.png
 rsvg-convert -w 1200 -h 630 brand/salesforce-social.svg -o public/ahzi-salesforce-social.png
+rsvg-convert -w 1200 -h 630 brand/soap-login-social.svg -o public/ahzi-soap-login-social.png
 rsvg-convert -w 180 -h 180 brand/touch-icon.svg -o public/apple-touch-icon.png
 rsvg-convert -w 1200 -h 1200 brand/logo.svg -o public/ahzi-logo.png
 ```
