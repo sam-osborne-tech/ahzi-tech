@@ -1,0 +1,29 @@
+/* Headlines are written on from left to right. */
+.written-title {
+  display: block;
+}
+
+/* Without script, on paper, or with reduced motion, nothing here applies and every
+   block is simply visible. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .reveal-pending {
+    transition: opacity var(--dur-3) var(--ease-out);
+  }
+
+  .reveal-pending:not(.reveal-in) {
+    opacity: 0;
+  }
+
+  .reveal-pending[data-reveal='write'] {
+    opacity: 1;
+  }
+
+  .reveal-pending > .written-title {
+    clip-path: inset(-0.2em -0.1em -0.3em);
+    transition: clip-path 1.3s var(--ease-in-out);
+  }
+
+  .reveal-pending:not(.reveal-in) > .written-title {
+    clip-path: inset(-0.2em 100% -0.3em -0.1em);
+  }
+}

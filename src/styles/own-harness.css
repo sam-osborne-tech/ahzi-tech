@@ -1,0 +1,48 @@
+.own-harness {
+  padding: 0 var(--gutter) var(--section);
+}
+
+.marks {
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.marks__figure {
+  display: inline-block;
+  font-size: clamp(3rem, 5.4vw, 6.25rem);
+  font-variant-numeric: lining-nums tabular-nums;
+  margin-left: -0.045em;
+}
+
+.marks__board {
+  margin-top: 1.5rem;
+  width: 100%;
+}
+
+.marks__readout {
+  color: var(--foreground-muted);
+  font-variant-numeric: lining-nums tabular-nums;
+  margin-top: 1rem;
+}
+
+.own-harness__excerpt {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.own-harness__excerpt .clauses {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  max-width: 44em;
+}
+
+@media (min-width: 900px) {
+  .own-harness__excerpt {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  .own-harness__excerpt .clauses {
+    margin-top: 0;
+  }
+}

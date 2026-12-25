@@ -1,0 +1,187 @@
+/* Contact form. */
+.lead-form {
+  container-type: inline-size;
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lead-form__title {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.lead-form__intro {
+  color: var(--foreground-muted);
+  font-size: 1rem;
+  margin-top: 0.75rem;
+}
+
+.lead-form__grid {
+  display: grid;
+  gap: 2rem 2.5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lead-form__field {
+  align-content: start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lead-form__field--wide {
+  grid-column: 1 / -1;
+}
+
+.lead-form__label {
+  color: var(--foreground-muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  margin-bottom: 0.5rem;
+}
+
+.lead-form__control {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--field-border);
+  border-radius: 0;
+  font-size: 1.0625rem;
+  padding: 0.65rem 0;
+  transition: border-color var(--dur-1);
+  width: 100%;
+}
+
+.lead-form__control::placeholder {
+  color: var(--foreground-muted);
+  opacity: 1;
+}
+
+.lead-form__control:focus {
+  border-bottom-color: var(--proof);
+  box-shadow: 0 1px 0 var(--proof);
+}
+
+/* A field that is wrong stays marked while it has focus. The outline still
+   shows where the keyboard is. */
+.lead-form__control[aria-invalid='true'] {
+  border-bottom-color: var(--action);
+}
+
+.lead-form__control[aria-invalid='true']:focus {
+  box-shadow: 0 1px 0 var(--action);
+}
+
+/* Browsers paint their own fill behind an autofilled value. Clipping it to the
+   letters keeps the field open like the others. */
+input.lead-form__control:autofill {
+  background-clip: text;
+  -webkit-text-fill-color: var(--foreground);
+}
+
+/* The chevron is two 1px strokes that meet at the bottom, softened by half a
+   pixel on each side so the diagonals stay smooth. */
+.lead-form__control--select {
+  --chevron-stroke:
+    transparent calc(50% - 1px), var(--foreground) calc(50% - 0.5px) calc(50% + 0.5px),
+    transparent calc(50% + 1px);
+
+  background-image:
+    linear-gradient(45deg, var(--chevron-stroke)),
+    linear-gradient(-45deg, var(--chevron-stroke));
+  background-position:
+    right 0.375rem center,
+    right center;
+  background-repeat: no-repeat;
+  background-size: 0.375rem 0.375rem;
+  padding-right: 1.75rem;
+  text-overflow: ellipsis;
+}
+
+.lead-form__control--textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.lead-form__hint,
+.lead-form__error {
+  color: var(--foreground-muted);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  margin-top: 0.5rem;
+}
+
+.lead-form__error {
+  color: var(--action);
+}
+
+.lead-form__submit {
+  background: var(--action);
+  border: 0;
+  border-radius: 0;
+  color: var(--action-foreground);
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  justify-self: start;
+  line-height: 1.25;
+  padding: 1.1rem 1.75rem 0.9rem;
+  transition: background-color var(--dur-1);
+}
+
+.lead-form__submit:is(:hover, :focus-visible) {
+  background: var(--action-hover);
+}
+
+.lead-form__submit:is(:disabled, [aria-busy='true']) {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.lead-form__status {
+  border-top: 1px solid var(--line);
+  font-size: 1rem;
+  padding-top: 1.5rem;
+}
+
+.lead-form__status[role='alert'] {
+  color: var(--action);
+}
+
+.lead-form__link {
+  text-underline-offset: 0.2em;
+}
+
+.lead-form__link:hover {
+  color: var(--action);
+}
+
+.lead-form__privacy {
+  color: var(--foreground-muted);
+  font-size: 0.875rem;
+  max-width: 36rem;
+}
+
+@media (min-width: 720px) {
+  .lead-form__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Where the form gets only half a laptop screen, a paired select is too narrow
+   for its longest option, so the two selects stack. */
+@container (max-width: 37.5rem) {
+  .lead-form__field:has(select) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lead-form__control,
+  .lead-form__submit {
+    transition: none;
+  }
+}

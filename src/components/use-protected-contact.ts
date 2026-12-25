@@ -4,7 +4,7 @@ import {
   startTrustedInteractionWatch,
 } from '../lib/trusted-interaction'
 
-const retryNotice = 'Give the page a moment, then use the contact button again.'
+const retryNotice = 'Not sent yet. Give the page a moment, then send it again.'
 
 export function useProtectedContact() {
   const [contactNotice, setContactNotice] = useState('')

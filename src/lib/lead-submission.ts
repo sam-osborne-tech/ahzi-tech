@@ -35,11 +35,6 @@ export type LeadPayload = {
   workflow: string
 }
 
-type SubmitLeadOptions = {
-  endpoint?: string
-  fetchImpl?: typeof fetch
-}
-
 export function buildLeadPayload(
   values: LeadIntakeValues,
   attribution: LeadAttribution,
@@ -75,11 +70,8 @@ function outcomeFromBody(body: unknown): LeadSubmissionOutcome {
 export async function submitLead(
   values: LeadIntakeValues,
   attribution: LeadAttribution,
-  options: SubmitLeadOptions = {},
 ): Promise<LeadSubmissionOutcome> {
-  const endpoint = options.endpoint ?? leadEndpoint
-  const fetchImpl = options.fetchImpl ?? (typeof fetch === 'function' ? fetch : undefined)
-  if (!endpoint || !fetchImpl) return { status: 'unreachable' }
+  if (!leadEndpoint) return { status: 'unreachable' }
 
   const controller = typeof AbortController === 'function' ? new AbortController() : undefined
   const timeout = controller
@@ -87,7 +79,7 @@ export async function submitLead(
     : undefined
 
   try {
-    const response = await fetchImpl(endpoint, {
+    const response = await fetch(leadEndpoint, {
       body: JSON.stringify(buildLeadPayload(values, attribution)),
       headers: { 'Content-Type': simpleContentType },
       method: 'POST',

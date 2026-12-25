@@ -5,5 +5,6 @@ export function buildMailTo(subject: string, body?: string) {
 
   if (body) params.set('body', body)
 
-  return `mailto:${contactEmailParts.join('@')}?${params.toString()}`
+  // Mail programs show a plus sign as it is, so spaces have to be written as %20.
+  return `mailto:${contactEmailParts.join('@')}?${params.toString().replaceAll('+', '%20')}`
 }

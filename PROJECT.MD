@@ -1,121 +1,104 @@
 # ahzi.tech
 
-Handoff doc for any agent or engineer picking up this repo cold. Everything here is verified against the current source.
+Handoff notes for anyone picking up this repository cold. Everything here describes the current source.
 
 ## What this is
 
-Public marketing site for Ahzi LLC (Sam's Georgia LLC, S-Corp election) at https://ahzi.tech.
+The public website of Ahzi. It sells two things: Salesforce development and custom AI harnesses for businesses. The first screen has to say that in plain words.
 
-- Repo: `sam-osborne-tech/ahzi-tech` on Sam's personal GitHub (never the Wand identity; pushes as `so-wandai` get 403).
-- Deploy: GitHub Pages via `.github/workflows/pages.yml`, triggered by every push to `main`. There is no staging: push equals production about 60 seconds later.
-- Custom domain: `public/CNAME` (`ahzi.tech`). DNS lives at Squarespace Domains (Google Cloud DNS nameservers), A records to GitHub Pages, Google Workspace MX/SPF/DKIM/DMARC. Do not touch DNS from this repo.
+- Deploy: GitHub Pages through `.github/workflows/pages.yml` on every push to `main`. There is no staging, so a push to `main` is live about a minute later.
+- Domain: `public/CNAME` holds `ahzi.tech`. DNS lives at Squarespace Domains. Do not touch it from this repository.
 
-## Stack and layout
+## Layout
 
-Vite + React 19 + TypeScript + Tailwind 4 (via `@tailwindcss/vite`), with native React and CSS state transitions plus `react-icons` for the restored platform chip marks.
+- `src/App.tsx`: the page shell. The home page shows every section. A focused page shows its own points and then keeps to its practice: Salesforce pages show the team, harness pages show the method and Ahzi's own harness.
+- `src/content/site-content.ts`: all home page copy, links and the example document in the method section.
+- `src/content/landing-content.ts`: the eight focused pages. `vite.config.ts` builds one HTML entry for each.
+- `src/content/harness-steps.ts`: the number of steps in each document of Ahzi's own harness. The page draws one mark for each step, so update the counts, the copy and the date together.
+- `src/components/`: one file for each section, plus the hooks that drive motion.
+- `src/lib/engraving.ts`: draws a surface as parallel engraved lines. The surfaces are the curtain (`surfaces.ts`), the harness on the first screen (`harness.ts`, laid out by `harness-layout.ts`), the cloud (`cloud.ts`), the rings (`rings.ts`) and the globe (`globe.ts`, with the coastlines in `land.ts`). `plates.ts` says how each one is printed, and `clearing.ts` thins the lines out around words.
+- `src/lib/run.ts` and `src/lib/turns.ts`: the timetables that keep the drawings and the words beside them in step. `src/lib/motion.ts` is the pause switch.
+- `src/styles/`: one plain CSS file for each section. `tokens.css` holds the colours, type and timing.
+- `index.html` and the eight `<route>/index.html` files: titles, descriptions, social cards and structured data.
+- `src/entry-server.tsx` and `scripts/prerender.mjs`: render all nine pages to HTML during the build.
+- `public/404.html`: the page GitHub Pages serves for an unknown address. It stands alone and uses no script.
+- `public/sitemap.xml`: change a page's `lastmod` only when its content changes.
 
-- `src/App.tsx`: page composition for the header, focused narrative, lead funnel, and scroll progress.
-- `src/main.tsx`: hydrates prerendered HTML in the browser and retains a client-render fallback for development.
-- `src/entry-server.tsx`: renders the nine canonical routes to HTML during the production build.
-- `scripts/prerender.mjs`: injects each server render into its matching Vite HTML entry and removes the temporary server bundle.
-- `src/content/site-content.ts`: typed offerings, agent patterns, Agent Lab scenarios, deep use cases, proof, controls, booking, and CTA routes.
-- `src/content/landing-content.ts`: buyer-specific entry content, selected offering, and path mapping for workflow rescue, Salesforce service, field service operations, contract intelligence, revenue operations, business AI harnesses, agentic engineering training, and agent evaluation.
-- `src/components/agent-lab.tsx`: manual synthetic run trace with scenario tabs, approval policy, human decision branch, evaluation evidence, keyboard navigation, and reduced-motion handling.
-- `src/components/agent-catalog.tsx`: accessible business-function filters and detailed buildable agent pattern carousel.
-- `src/components/content-carousel.tsx`: named slide picker, wrapping previous and next controls, 3-second autoplay, deep links, keyboard navigation, touch swipes, and reduced-motion behavior shared by the offerings and agent catalog.
-- `src/components/hero-headline-carousel.tsx`: six-message homepage H1 carousel with a stable shared frame, 10-second autoplay, directional arrow controls, sequenced fade and horizontal slide motion, interaction pausing, and reduced-motion opt-out.
-- `src/components/platform-chips.tsx`: compact implementation-target chips for the ten restored AI, CRM, cloud, and open-model platforms.
-- `src/components/marketing-components.tsx`: shared section shells, headings, grids, gradient cards, workflow step flows, use-case flows, proof lists, CTA blocks, and image treatments.
-- `src/components/site-sections.tsx`: focused business sections for the promise, productized offerings, deep use cases, public proof, a source-to-release evidence chain, booking, and conversion.
-- `src/index.css`: theme variables, reveal state machine CSS, photo treatment, all custom styling.
-- `src/components/`: `scroll-progress.tsx` provides the top progress bar; the header provides section links from 1024px upward; `use-section-reveals.ts` owns the reveal state machine.
-- `public/photos/`: self-hosted webp photography. `public/ahzi-social-v2.png` is the OG card, `public/ahzi-logo.png` + `ahzi_logo_source.svg` the logo.
+## Design
 
-Commands: `npm run test` (Vitest), `npm run build` (tsc, client build, server build, and static prerender), `npm run lint` (ESLint), `npm run preview -- --port 4173 --strictPort` for local preview of `dist/`. Tests, lint, and build must be green before any commit.
+Near-black pages, off-white words, and pictures cut from light lines the way a banknote is engraved.
 
-## Design system
+- Colour: the tokens in `src/styles/tokens.css` are the owner's own scheme, and every colour comes from them. The drawings read theirs from the same place.
+  - The ground is near-black. The middle sections lie on a softer charcoal, with a hairline where the ground changes.
+  - Warm apricot (`--action`) is for primary calls to action, approval and other points a person decides, and invalid fields.
+  - Mineral teal (`--proof`) is for evidence, step numbers, what the system does by itself, and keyboard focus.
+  - Do not swap the two roles or spread either colour across every surface. Salesforce is drawn in teal and harnesses in apricot. The logo, and the harness drawn from it, blend the two.
+  - Add no other accent. No electric blue, neon, magenta or bright green.
+- Logo: `src/lib/logo.ts` holds its shape and `src/components/ahzi-logo.tsx` draws it in the blended palette: the traces run from apricot at the foot into teal at the rings, and the name is off-white. It is the owner's original logo, traced as a vector. The owner asked for the fifth end and for colours that are easy to see, and the lines are a little bolder for the same reason. Do not redraw it or replace it with set type.
+- Type: Newsreader for everything. No second family.
+- Pictures: only engravings drawn in code. On the first screen the lines of the logo are the cables of a harness, held by three collars. The cloud stands for Salesforce, the interlaced rings stand for harnesses, and the globe stands for the team. The lights on the globe are an illustration, not addresses. The blend in the logo and in its harness is the only gradient. No photos, stock icons, cards, pills or shadows.
+- The curtain behind the first screen is a faint background, in the colour of the hairlines (`--line`). The harness in front of it is what moves and what is looked at.
+- Do not add small labels above headings, section numbers, or an italic word inside a headline.
 
-Calm charcoal foundation with restrained complementary accents in `src/index.css` `:root`. Warm apricot `--action` tokens are reserved for primary calls to action, approval, active headline selection, and invalid-state attention. Mineral teal `--proof` tokens identify evidence, completed steps, platform context, selected system state, and focus visibility. Do not swap these semantic roles or spread either color across every surface. Tonal black and gray surfaces, low-contrast inset highlights, restrained shadow, strong type hierarchy, and product-native evidence flows remain the visual structure. No electric blue, neon, magenta, bright green, glow shadows, rainbow card treatments, or arcade styling. Shared action, proof, line, wash, and border tokens drive all color usage; do not hardcode new interface accents. Content cards over photography use the shared opaque neutral `--photo-card-*` gradients, never a flat color fill or translucent glass surface; grayscale photography stays visible around the card bounds.
+## Motion
 
-## Reveal state machine (do not regress this)
+- First screen: the cables hang loose, then the collars Rules, Skills and Hooks close around them. After that one example after another runs down its cable. Each collar holds it for a moment while the words beside it say what happened there. The cables give way to the pointer and swing back.
+- Practices: signals cross the cloud and the rings light up one after another. The list item beside them lights up in the same moment.
+- Team: the globe turns once in 96 seconds. Three lights go from place to place, and a ring spreads where one of them arrives.
+- Method: the example document is written step by step as the reader scrolls, from 1024px wide.
+- Step marks: written as they scroll into view, and then a light reads through them. Point at one to see which document it belongs to.
+- Logo: the one in the header draws itself when the page opens, and a signal runs down its lines when it is pointed at.
+- Pause: the button beside the example stops everything that moves by itself. Words that change by themselves must be stoppable, so keep it.
+- A plate starts once a third of it is in view.
+- A canvas only draws while it is on screen.
+- Reduced motion gets finished, still versions of everything. Without script all the words are visible, and the drawings and the form are left out. A printed page shows all the words, black on white, and the step marks. The engravings stay out, because they are light on dark.
+- Hidden states are applied by script just before it starts watching an element, and keyboard focus reveals its block at once. Keep both, or content can get stuck hidden.
+- Never animate an element's own clip if an observer watches that element. A fully clipped element counts as off screen, so clip a child instead.
 
-Single mechanism: IntersectionObserver class toggles in `src/components/use-section-reveals.ts`. There is deliberately NO `animation-timeline: view()` anywhere.
+## Copy
 
-- One observer marks meaningful content surfaces visible when they approach either viewport edge. Once revealed, a surface stays visible for the rest of the page session.
-- Each surface uses one restrained perspective transition with a maximum 8 degree rotation and no blur.
-- Keyboard focus immediately reveals any pending surface without waiting for the transition, which keeps tab navigation reliable.
-- `prefers-reduced-motion` disables reveal transforms and transitions.
-- No-JS and unknown engines: content is visible by default; the hidden state is applied by JS right before observing.
+- Plain words and concrete claims: what Ahzi builds, for whom, and what they end up with.
+- The site speaks about the team, never about one person.
+- Headings, page titles, menu items, links that name a page, and buttons are in title case, with no full stop at the end. Small stay a, an, and, as, at, but, by, for, if, in, nor, of, off, on, or, per, so, the, to, up, via and yet, except as the first or last word or after a colon. Everything else is in sentence case.
+- Never name clients or employers.
+- No em dashes or en dashes anywhere, including commits and this file.
+- The harness counts are real and dated. Do not round them up.
+- The examples on the first screen are not client work, so the note below them keeps the word example. There is one for each end of the logo. Keep each line short enough for two rows beside the drawing at 320 pixels wide, or the drawing jumps from one example to the next.
 
-Past defects this design exists to prevent (all shipped and hit by Sam before being fixed):
+## Contact
 
-1. `animation-timeline: view()` left the last sections frozen mid-animation (contact stuck at opacity 0.25, 3px blur) because the document ends before the animation-range completes.
-2. Resetting already revealed content made keyboard navigation and scroll reversal unreliable.
-3. Un-revealing at bare viewport exit reset sections while still visible, piling mid-transition content into neighboring sections.
-4. Re-revealing at one-pixel entry made scroll-up animation finish before the section was visible, so users saw nothing.
+- The form posts to a Google Apps Script web app (`apps-script/Code.gs`), which adds a row to a sheet and sends an email. The live address is in `src/lib/lead-endpoint.ts`, and `VITE_LEAD_ENDPOINT` replaces it for local work.
+- The script checks required fields but not the wording of the answers, so the options in `src/lib/lead-intake.ts` can change without a new script deployment.
+- If the endpoint cannot confirm receipt, the form opens an email draft with the same details.
+- A submission with no real pointer or key event behind it, or one sent within a moment of loading, is refused. That is intended.
+- The first page a visitor opened, the referring site and any campaign tags stay in that browser tab and are sent with the form. Tag every link you share with `utm_source`, `utm_medium` and `utm_campaign`.
+- Booking uses one Google Calendar address. It is in `src/content/site-content.ts` and in the structured data of all nine `index.html` files, so change them together.
 
-## Content rules
+## Counting visits
 
-- Concrete claims only: what Ahzi builds, for whom, with what stack, and the proof. No interchangeable consulting phrases ("unlock value", "workflows people actually use", "operating rhythm"). Sam calls that slop and has rejected it once already.
-- Never name clients or employers. Engagements are described concretely but anonymously ("a contract-intelligence run over 5,000+ agreements with population-level verification", "AI delivery inside a utility-scale enterprise").
-- No em dashes or en dashes anywhere, including site copy, commits, and this file.
-- The Agent Lab uses sample records, requires manual progression, and keeps approval and exception branches inspectable. Describe the sample inputs directly; do not add defensive disclaimers about models, customer data, or production execution.
-- Core offerings preserve the productized engagement IDs used by focused routes while covering AI transformation engineering, Salesforce and cross-stack systems, custom agent harnesses, agentic engineering enablement, business-specific model and memory systems, document intelligence, and evaluation operations.
-- The platform strip contains the recovered ten implementation targets in historical order. It describes systems Ahzi builds with, not a certification or reseller relationship.
+Umami counts visits without cookies. The deploy reads its site id from the repository variable `UMAMI_WEBSITE_ID`. While that variable is empty, no analytics code is on any page and the note under the form does not mention any. Two events are recorded: the booking page opened and the form sent.
 
-## Contact wiring
+## Brand images
 
-- Email: built at submit time from protected parts in `src/lib/contact.ts`. `src/components/use-protected-contact.ts` requires a trusted user event plus a 900ms page-settle before `mailto:` fires; synthetic submissions show a retry notice instead. That guard blocking automation is correct behavior, not a bug.
-- The lead form validates and prepares a local email draft. Sanitized first-touch campaign source stays in the current browser tab across internal navigation and is added to the local email draft only when the visitor prepares it. The form sends no network request and loads no analytics or third-party form script.
-- Live scheduling opens the Ahzi Google Calendar appointment schedule from the single booking URL in `src/content/site-content.ts`.
-- Marketing CTAs route to section anchors, the lead form, or the booking page. Marketing routes are single-sourced in `src/content/site-content.ts`.
+`brand/` holds the vector sources and `public/` holds the rendered files. If the logo, a colour or the headline changes, change the source and render it again:
 
-## Focused buyer pages
+```bash
+rsvg-convert -w 1200 -h 630 brand/social.svg -o public/ahzi-social-v2.png
+rsvg-convert -w 1200 -h 630 brand/harness-social.svg -o public/ahzi-business-ai-harness-social.png
+rsvg-convert -w 1200 -h 630 brand/salesforce-social.svg -o public/ahzi-salesforce-social.png
+rsvg-convert -w 180 -h 180 brand/touch-icon.svg -o public/apple-touch-icon.png
+rsvg-convert -w 1200 -h 1200 brand/logo.svg -o public/ahzi-logo.png
+```
 
-Vite builds and prerenders nine HTML entry points so GitHub Pages serves each route directly with crawlable content and no single-page fallback:
+`public/ahzi-logo.png` is the logo on near-black, for search engines. `public/favicon.svg` is the mark without the name, drawn again on a grid of 16, because the logo's own lines run together at the size of a browser tab. `public/favicon.ico` holds the same drawing at 16, 32 and 48 pixels.
 
-- `/`: full Ahzi funnel
-- `/workflow-rescue/`: one spreadsheet-bound handoff mapped into a governed agent workflow
-- `/salesforce-service/`: Salesforce case triage and governed action
-- `/field-service-operations/`: work-order and dispatch coordination across field service systems
-- `/contract-intelligence/`: source-linked contract data and exception review
-- `/revenue-operations/`: source-linked forecast, renewal, territory, and capacity decisions
-- `/business-ai-harness/`: business ontology, controlled memory, custom harnessing, and evaluated model adaptation
-- `/agentic-engineering-training/`: hands-on agent engineering, evaluation, release, and incident operations
-- `/agent-evaluation/`: trace-based evaluation, release gates, and rollback
+## Checking a change
 
-Each focused page supplies its own canonical URL, social metadata, Service structured data, hero, buyer brief, selected offering, and booking language. Focused pages omit Agent Lab, the broad agent catalog, general workflow material, and the engagement explainer so they keep a shorter buying path without repeating the homepage. Every prerendered route includes plain internal links to all focused solutions, and the header wordmark links back to the homepage.
+There are no unit tests. Check the built site in a real browser with Playwright.
 
-## Photography
-
-Current images in `public/photos/` (self-hosted WebP, lazy loaded, explicit width/height, converted to grayscale by `.section-photo`/`.inset-photo` CSS behind a black readability gradient):
-
-- `hero-san-francisco.webp`: backdrop, hero
-- `operations-containers.webp`: backdrop, `#offerings`
-- `document-archive.webp`: backdrop, `#use-cases`
-- `pipeline-circuit.webp`: subdued backdrop, `#agent-lab`
-- `enterprise-racks.webp`: backdrop, `#proof`
-- `outputs-linotype.webp`: backdrop, `#agent-catalog`
-- `first-sprint-blueprints.webp`: backdrop, `#engagement`
-- `build-terminal.webp`: inset card, `#engagement`
-- `contact-cranes.webp`: backdrop, `#contact`
-
-Sourcing: Unsplash and Pexels block automated access (401/Cloudflare). Openverse (`api.openverse.org/v1/images/?q=...&license=cc0,pdm,by`) works; view every candidate before use, reject anything branded, dated, or cliche (handshakes, robot hands, masked-era shots). Licenses are credited in `README.md` under Photography; keep that section updated. CC BY needs the credit; avoid by-sa/nc/nd.
-
-## Verification protocol (hard requirement)
-
-After every change, on the LIVE deployed site (not just preview):
-
-1. Wheel-cadence scrolling, not `scrollTo` jumps: step in small deltas (about 140px/30ms slow, 700px/16ms flick). Programmatic jumps teleport past intermediate states and have hidden every scroll defect so far.
-2. Full page DOWN and back UP at three viewports (about 1024x900, 1440x900, and a narrow mobile width; headless Chrome clamps below 500px wide).
-3. Visually inspect frames (read the screenshots, do not just save them). Any overlap, clipped text, blur residue, or a section stuck hidden is a failure.
-4. Verify reveals re-fire in BOTH directions (sample `reveal-in` class state and mid-transition opacities per section).
-5. Deploy is done only after live validation passes. Wait for the Pages run to complete, confirm the served bundle hash changed, and hard-reload (stale tabs have produced false readings).
-
-Use the Codex in-app Browser plugin for local and production visual verification. Reuse the current tab and session. If it is unavailable, keep implementation and deterministic checks moving, do not open another browser context, and report the pixel-level visual gap.
-
-## History pointers
-
-Recent commit themes, newest first: photography + contact audit (`ab07cf6`), concrete copy rewrite (`9f72b24`), scroll-up pile-up fix (`46d60fb`), scroll-up visibility + spacing + stronger motion (`63d5842`), direction-aware reveals (`243caac`), re-triggerable reveals + customer-outcome hero (`5e7c4ba`), hero overlap fix (`63e1e37`), IntersectionObserver migration (`73932e8`), calm-blue palette (`902cf9e` and `c24fac5`), professional restyle (`4655fba`), initial scroll experience (`2b36e4f`).
-
-If the palette ever changes, regenerate BOTH `public/ahzi-logo.png` (from `ahzi_logo_source.svg`, render at 1024x1024) and `public/ahzi-social-v2.png` (from `ahzi_social_source.svg`, render at 1200x630), or the brand assets drift from the site.
+1. Run `npm run lint` and `npm run build`, then check `npm run preview`.
+2. Scroll with a real wheel, in small and large steps, down and back up. A jump with `scrollTo` skips the states in between and has hidden defects before.
+3. Look at every section at 1440, 1024 and 390 pixels wide, with reduced motion, and with script turned off.
+4. Stay on the first screen until all five examples have run, which takes about 50 seconds.
+5. Intercept requests to `script.google.com` whenever the form is sent. The live endpoint sends real email.
+6. After a deploy, hard-reload the live site and look again.

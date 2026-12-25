@@ -1,0 +1,71 @@
+.practices {
+  display: grid;
+}
+
+.practice {
+  --practice-ink: var(--proof-strong);
+
+  display: grid;
+  grid-template-rows: auto 1fr;
+  position: relative;
+}
+
+.practice__engraving {
+  height: clamp(19rem, 56svh, 40rem);
+  width: 100%;
+}
+
+.practice__copy {
+  align-content: start;
+  display: grid;
+  gap: 1.75rem;
+  justify-items: start;
+  padding: clamp(2rem, 4vw, 3.5rem) var(--gutter) clamp(4rem, 8vw, 7rem);
+}
+
+.practice__title {
+  font-size: clamp(2.6rem, 5.1vw, 6rem);
+}
+
+.practice__body {
+  max-width: 27em;
+}
+
+.practice__items {
+  color: var(--foreground-muted);
+  display: grid;
+  gap: 0.4rem;
+  max-width: 27em;
+}
+
+.practice__items li {
+  transition: color var(--dur-3) var(--ease-out);
+}
+
+.practice__items [data-lit] {
+  color: var(--practice-ink);
+  transition-duration: var(--dur-1);
+}
+
+.practice + .practice {
+  --practice-ink: var(--action-hover);
+}
+
+@media (min-width: 900px) {
+  .practices {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .practice__copy {
+    padding-right: clamp(2rem, 4vw, 4rem);
+  }
+
+  .practice + .practice {
+    border-left: 1px solid var(--line-strong);
+  }
+
+  .practice + .practice .practice__copy {
+    padding-left: clamp(2rem, 4vw, 4rem);
+    padding-right: var(--gutter);
+  }
+}

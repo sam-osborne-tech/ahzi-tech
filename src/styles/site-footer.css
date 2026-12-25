@@ -1,0 +1,37 @@
+.site-footer {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 2.5rem clamp(2rem, 7vw, 8rem);
+  padding: clamp(3rem, 6vw, 5rem) var(--gutter) 2rem;
+}
+
+.site-footer__name p,
+.site-footer__legal {
+  color: var(--foreground-muted);
+}
+
+.site-footer__name p {
+  margin-top: 1.25rem;
+}
+
+.site-footer .logo {
+  height: 8rem;
+}
+
+.site-footer__pages {
+  display: grid;
+  gap: 0.6rem 2rem;
+  justify-items: start;
+}
+
+@media (min-width: 640px) {
+  .site-footer__pages {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-footer {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

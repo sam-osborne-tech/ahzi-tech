@@ -11,18 +11,18 @@ const attributionStorageKey = 'ahzi.first-touch-attribution.v1'
 const attributionStorageOrigin = 'https://ahzi.tech'
 
 export const systemOptions = [
-  'Salesforce or another CRM',
-  'Document or contract repository',
-  'Internal operations system',
-  'Customer-facing product',
-  'Multiple systems',
+  'Salesforce',
+  'Another CRM or ERP',
+  'Spreadsheets, email and documents',
+  'Custom software',
+  'Several systems',
   'Not sure yet',
 ] as const
 
 export const timingOptions = [
-  'Ready to scope now',
-  'Planning this quarter',
-  'Exploring a future initiative',
+  'Ready to start',
+  'In the next three months',
+  'Exploring',
 ] as const
 
 const campaignKeys = [
@@ -100,15 +100,14 @@ function isOneOf(value: string, options: readonly string[]) {
 
 export function validateLeadIntake(
   values: LeadIntakeValues,
-  startedAt: number,
-  submittedAt: number,
+  pageOpenMs: number,
 ): LeadValidationResult {
   const errors: LeadValidationResult['errors'] = {}
   const name = cleanSingleLine(values.name, maximumNameLength)
   const email = cleanSingleLine(values.email, maximumEmailLength)
   const workflow = cleanText(values.workflow, maximumWorkflowLength)
   const isSpam =
-    Boolean(values.website.trim()) || submittedAt - startedAt < minimumSubmissionTimeMs
+    Boolean(values.website.trim()) || pageOpenMs < minimumSubmissionTimeMs
 
   if (values.name.length > maximumNameLength) {
     errors.name = 'Keep your name under 80 characters.'
@@ -124,13 +123,13 @@ export function validateLeadIntake(
     errors.company = 'Keep the company name under 120 characters.'
   }
   if (workflow.length < minimumWorkflowLength) {
-    errors.workflow = 'Describe the workflow in at least 20 characters.'
+    errors.workflow = 'Describe what you need in at least 20 characters.'
   }
   if (values.workflow.length > maximumWorkflowLength) {
-    errors.workflow = 'Keep the workflow description under 1,500 characters.'
+    errors.workflow = 'Keep the description under 1,500 characters.'
   }
-  if (!isOneOf(values.system, systemOptions)) errors.system = 'Select the current system.'
-  if (!isOneOf(values.timing, timingOptions)) errors.timing = 'Select your timing.'
+  if (!isOneOf(values.system, systemOptions)) errors.system = 'Select where the work lives today.'
+  if (!isOneOf(values.timing, timingOptions)) errors.timing = 'Select when you want to start.'
 
   return { errors, isSpam }
 }
@@ -275,20 +274,18 @@ export function buildLeadMailTo(
   attribution: LeadAttribution,
 ) {
   const { company, email, name, system, timing, workflow } = normalizeLeadValues(values)
-  const subject = company
-    ? `Workflow fit review request from ${company}`
-    : 'Workflow fit review request'
+  const subject = company ? `Project request from ${company}` : 'Project request'
   const body = [
     `Name: ${name}`,
     `Work email: ${email}`,
     `Company: ${company || 'Not provided'}`,
-    `Current system: ${system}`,
-    `Timing: ${timing}`,
+    `Where the work lives today: ${system}`,
+    `When to start: ${timing}`,
     '',
-    'Workflow to review:',
+    'What is needed:',
     workflow,
     '',
-    'Source attribution:',
+    'How this page was reached:',
     ...attributionLines(attribution),
   ].join('\n')
   return buildMailTo(subject, body)

@@ -1,0 +1,83 @@
+.hero {
+  display: grid;
+  min-height: max(100svh, 40rem);
+  overflow: clip;
+  padding: calc(var(--header) + 1.5rem) var(--gutter) clamp(2.25rem, 6svh, 4rem);
+  position: relative;
+}
+
+.line-field {
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+/* The words lie over the drawing. */
+.hero__title,
+.hero__foot {
+  position: relative;
+  z-index: 1;
+}
+
+.hero__title {
+  font-size: clamp(2.9rem, 7.1vw, 4.5rem);
+  line-height: 1;
+}
+
+.hero__foot {
+  align-self: end;
+  display: grid;
+  gap: clamp(1.75rem, 4svh, 2.75rem);
+}
+
+.hero__lede {
+  font-size: clamp(1.1875rem, 0.7vw + 1rem, 1.5rem);
+  line-height: 1.42;
+  justify-self: start;
+  max-width: 31em;
+}
+
+.hero__actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2.25rem;
+  justify-self: start;
+}
+
+/* Each word rises out of its own clipped box. The clip leaves room for
+   descenders and does not move the baseline. */
+.word {
+  clip-path: inset(-0.15em -0.12em -0.24em);
+  display: inline-block;
+}
+
+.word__in {
+  animation: word-rise 1.15s var(--ease-out) backwards;
+  animation-delay: calc(120ms + var(--i) * 70ms);
+  display: inline-block;
+}
+
+.hero__foot {
+  animation: hero-foot 1.2s var(--ease-out) 780ms backwards;
+}
+
+@keyframes word-rise {
+  from {
+    transform: translateY(125%);
+  }
+}
+
+@keyframes hero-foot {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__foot,
+  .word__in {
+    animation: none;
+  }
+}
