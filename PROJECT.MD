@@ -74,6 +74,11 @@ Near-black pages, off-white words, and pictures cut from light lines the way a b
 - The first page a visitor opened, the referring site and any campaign tags stay in that browser tab and are sent with the form. Tag every link you share with `utm_source`, `utm_medium` and `utm_campaign`.
 - Booking uses one Google Calendar address. It is in `src/content/site-content.ts` and in the structured data of all nine `index.html` files, so change them together.
 
+## Search engines
+
+- After every deploy the workflow tells Bing and the other search engines that take IndexNow to read the pages in the sitemap again. The key is the repository secret `INDEXNOW_KEY`. The build writes it to a file of that name at the root of the site.
+- Google does not take IndexNow. It reads the sitemap that is submitted in Search Console.
+
 ## Counting visits
 
 Umami counts visits without cookies. The deploy reads its site id from the repository variable `UMAMI_WEBSITE_ID`. While that variable is empty, no analytics code is on any page and the note under the form does not mention any. Two events are recorded: the booking page opened and the form sent.

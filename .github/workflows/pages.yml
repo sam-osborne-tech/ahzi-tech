@@ -42,6 +42,13 @@ jobs:
           VITE_UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
         run: npm run build
 
+      # This file shows the search engines that the notice sent after the deploy
+      # comes from the site itself. They ask for the key to stay out of public view.
+      - name: Add the search engine key
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: printf '%s' "$INDEXNOW_KEY" > "dist/$INDEXNOW_KEY.txt"
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
@@ -57,3 +64,15 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      # Bing and the other search engines that take IndexNow read every page again.
+      # A refusal does not undo the deploy.
+      - name: Tell the search engines
+        continue-on-error: true
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          curl -fsS "https://ahzi.tech/sitemap.xml?run=$GITHUB_RUN_ID" |
+            grep -oE 'https://ahzi\.tech/[^<]*' |
+            jq -Rn --arg key "$INDEXNOW_KEY" '{host: "ahzi.tech", key: $key, urlList: [inputs]}' |
+            curl -fsS -w 'IndexNow answered %{http_code}\n' --json @- https://api.indexnow.org/indexnow
