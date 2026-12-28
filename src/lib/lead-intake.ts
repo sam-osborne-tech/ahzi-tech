@@ -134,6 +134,15 @@ export function validateLeadIntake(
   return { errors, isSpam }
 }
 
+// Puts what a tool on the page found below anything the visitor has written.
+export function addLeadDraft(values: LeadIntakeValues, draft: string): LeadIntakeValues {
+  const written = values.workflow.trim()
+  const workflow = written.includes(draft)
+    ? written
+    : [written, draft].filter(Boolean).join('\n\n').slice(0, maximumWorkflowLength)
+  return { ...values, system: systemOptions[0], workflow }
+}
+
 function safeUrl(value: string) {
   try {
     return new URL(value)

@@ -1,0 +1,149 @@
+/* The tool on the checker page. It takes the place of the harness on the first screen. */
+.login-check {
+  display: grid;
+  gap: 1.5rem;
+  margin-block: 2.25rem;
+  position: relative;
+  z-index: 1;
+}
+
+.login-check__box {
+  background: var(--background);
+  border: 1px dashed var(--field-border);
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding: clamp(1.25rem, 2vw, 2rem);
+  transition: border-color var(--dur-1);
+}
+
+.login-check[data-over] .login-check__box {
+  border-color: var(--proof);
+}
+
+.login-check__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 2vw, 2.1rem);
+  font-weight: 380;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.login-check__choose {
+  margin-block: 0.75rem;
+}
+
+.login-check__choose .button {
+  cursor: pointer;
+}
+
+.login-check__choose input:focus-visible + .button {
+  outline: 2px solid var(--proof);
+  outline-offset: 4px;
+}
+
+.login-check__note {
+  color: var(--foreground-muted);
+}
+
+.login-check__fault {
+  color: var(--action);
+}
+
+.login-check__privacy {
+  color: var(--proof);
+}
+
+.login-check__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 2rem;
+}
+
+/* A link and a button that do the same kind of thing look the same. */
+button.arrow-link,
+button.button {
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+button.arrow-link {
+  background-color: transparent;
+}
+
+/* The answer starts right below the header that covers the top of the window. */
+.login-report {
+  border-top: 1px solid var(--line);
+  padding-block: clamp(3rem, 6vw, 5.5rem);
+  scroll-margin-top: -1rem;
+}
+
+.login-report h2:focus {
+  outline: none;
+}
+
+.login-report .focus__lead > p {
+  color: var(--foreground-muted);
+  margin-top: 1.25rem;
+  max-width: 32em;
+}
+
+.login-report .focus__lead > .arrow-link {
+  margin-top: 1.5rem;
+}
+
+.login-report__actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+  margin-top: 2rem;
+}
+
+.login-report h3,
+.login-report dd {
+  overflow-wrap: anywhere;
+}
+
+.login-report .login-report__urgent dt {
+  color: var(--action);
+}
+
+/* A phone has nothing to drag a file from. */
+@media (hover: none) and (pointer: coarse) {
+  .login-check__note[data-state='waiting'] {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero--tool {
+    --tool: clamp(20rem, 34vw, 31rem);
+  }
+
+  .hero--tool .hero__foot {
+    max-width: calc(100% - var(--tool) - 3.5rem);
+  }
+
+  .login-check {
+    align-self: end;
+    grid-area: 1 / 1 / 3 / 2;
+    justify-self: end;
+    margin: 0;
+    width: var(--tool);
+  }
+}
+
+/* A file is read by script, and paper has nothing to choose from. */
+@media (scripting: none) {
+  .login-check {
+    display: none;
+  }
+}
+
+@media print {
+  .login-check {
+    display: none;
+  }
+}

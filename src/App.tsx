@@ -1,6 +1,7 @@
 import { ContactSection } from './components/contact-section'
 import { HeroSection } from './components/hero-section'
 import { LandingFocusSection } from './components/landing-focus-section'
+import { LoginCheck } from './components/login-check'
 import { MethodSection } from './components/method-section'
 import { OwnHarnessSection } from './components/own-harness-section'
 import { PracticesSection } from './components/practices-section'
@@ -52,7 +53,7 @@ function App({ pathname }: AppProps = {}) {
       <a className="skip-link" href="#main-content">Skip to Main Content</a>
       <SiteHeader landing={landing} />
       <main id="main-content" tabIndex={-1}>
-        <HeroSection landing={landing} />
+        {landing?.tool ? <LoginCheck landing={landing} /> : <HeroSection landing={landing} />}
         <PageSections landing={landing} />
         <ContactSection contactNotice={contactNotice} onPrepareDraft={prepareLeadDraft} />
       </main>

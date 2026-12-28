@@ -1,5 +1,7 @@
 export const harnessPath = '/business-ai-harness/'
 export const harnessPractice = 'harness'
+export const loginCheckPath = '/salesforce-login-checker/'
+export const loginErrorPath = '/soap-api-login-is-disabled-by-default/'
 export const salesforcePath = '/salesforce-service/'
 export const salesforcePractice = 'salesforce'
 export const skillSafetyPath = '/check-ai-skills-before-installing/'
@@ -25,6 +27,7 @@ export type LandingCode = {
 export type LandingPoint = {
   body: string
   code?: readonly LandingCode[]
+  id?: string
   links?: readonly LandingLink[]
   rows?: readonly LandingRow[]
   title: string
@@ -46,6 +49,8 @@ export type LandingPage = {
   pointsTitle: string
   practice: LandingPractice
   title: string
+  // The first screen then holds this tool in place of the harness.
+  tool?: 'login-check'
 }
 
 // A page's title and lede are also the Service name and description in that
@@ -68,7 +73,10 @@ export const landingPages: readonly LandingPage[] = [
       {
         body:
           'Customer, order and billing records that agree inside and outside Salesforce, with one system in charge of each field. Connections that still sign in with SOAP login() move to OAuth before Salesforce retires that call in June 2027.',
-        links: [{ label: 'Read the SOAP Login Guide', target: soapLoginPath }],
+        links: [
+          { label: 'Check Your Own Org', target: loginCheckPath },
+          { label: 'Read the SOAP Login Guide', target: soapLoginPath },
+        ],
         title: 'Integrations With Your Other Systems',
       },
       {
@@ -455,7 +463,8 @@ export const landingPages: readonly LandingPage[] = [
       },
       {
         body:
-          'Open Login History in Setup, download it and keep the rows with these values.',
+          'Open Login History in Setup, download it and keep the rows with these values. Or give the file to the checker, which lists them for you without uploading it.',
+        links: [{ label: 'Check Your Login History File', target: loginCheckPath }],
         rows: [
           {
             detail: 'Other Apex API, or Partner Product',
@@ -601,6 +610,260 @@ export const landingPages: readonly LandingPage[] = [
     pointsTitle: 'The Dates, the Check and the Fix',
     practice: salesforcePractice,
     title: 'Find What Breaks When Salesforce Ends SOAP Login',
+  },
+  {
+    cta: 'Book a Salesforce Call',
+    id: 'salesforce-login-checker',
+    lede:
+      'Salesforce is switching off two old ways to sign in. Choose the login history file from your org, and this page lists every account in it that still uses one, how often, and when it stops.',
+    navLabel: 'Salesforce Login Checker',
+    path: loginCheckPath,
+    points: [
+      {
+        body:
+          'You need the permission Monitor Login History or Manage Users. The page in Setup shows 20,000 sign-ins at most, and the download holds all of them for the past six months.',
+        id: 'get-the-file',
+        rows: [
+          {
+            detail: 'Setup, then Login History.',
+            term: 'Open',
+          },
+          {
+            detail: 'GZIP or CSV. This page reads both, and GZIP downloads faster.',
+            term: 'File format',
+          },
+          {
+            detail:
+              'All Logins. That option includes the sign-ins that programs make through the API.',
+            term: 'File contents',
+          },
+          {
+            detail: 'Select Download Now, and choose the file at the top of this page.',
+            term: 'Then',
+          },
+        ],
+        title: 'Get the File',
+      },
+      {
+        body:
+          'Both sign-ins send a username and password from a program to Salesforce. Login Subtype in the file tells them apart.',
+        rows: [
+          {
+            detail:
+              'Login Subtype is SOAP API. The program calls login() with a username and password.',
+            term: 'SOAP login()',
+          },
+          {
+            detail:
+              'Login Subtype is OAuth Username-Password. The program sends the password to a connected app.',
+            term: 'OAuth with a password',
+          },
+        ],
+        title: 'What It Looks For',
+      },
+      {
+        body:
+          'The dates come from Salesforce. The pages that state them are linked below.',
+        rows: [
+          {
+            detail:
+              'SOAP login() goes off in production orgs that have not used it for six months. It also fails from a very wide range of allowed addresses when the program sends no security token.',
+            term: 'January 31, 2027',
+          },
+          {
+            detail:
+              'Salesforce stops supporting the OAuth username-password flow for connected apps.',
+            term: 'February 20, 2027',
+          },
+          {
+            detail: 'The Summer ’27 upgrade ends SOAP login() in every org.',
+            term: 'June 2027',
+          },
+        ],
+        title: 'When They Stop',
+      },
+      {
+        body:
+          'For SOAP login() Salesforce records the account and not the program, so Application says N/A. Ask whoever owns the account, and compare the addresses with your own servers. A job that runs once a year may be missing, because the file goes back six months.',
+        title: 'What the File Cannot Tell You',
+      },
+      {
+        body:
+          'This page reads the file inside your browser and never uploads it. You can test that. Open the page, turn off your internet connection and then choose the file. The list still appears. Ahzi sees it only if you put it in the form and send it.',
+        title: 'Your File Stays With You',
+      },
+      {
+        body:
+          'Open the CSV file as a spreadsheet. Filter Login Subtype for the values that begin with SOAP API and for OAuth Username-Password, then count the rows for each username. The list is the same.',
+        title: 'Check It by Hand Instead',
+      },
+      {
+        body:
+          'Every account on it needs another way to sign in, through an external client app and OAuth. The guide says which one suits a scheduled job, a service or a person, and what to ask a vendor.',
+        links: [
+          { label: 'Read the SOAP Login Guide', target: soapLoginPath },
+          { label: 'Fix the “Disabled by Default” Error', target: loginErrorPath },
+          {
+            label: 'SOAP API Login() Retirement at Salesforce',
+            target: 'https://help.salesforce.com/s/articleView?id=005132110&type=1',
+          },
+          {
+            label: 'The February 20 Release Update',
+            target:
+              'https://help.salesforce.com/s/articleView?id=release-notes.rn_security_oauth_unpw.htm&release=264&type=5',
+          },
+          {
+            label: 'Login History at Salesforce',
+            target:
+              'https://help.salesforce.com/s/articleView?id=platform.users_login_history.htm&type=5',
+          },
+        ],
+        title: 'What to Do With the List',
+      },
+    ],
+    pointsTitle: 'How the Check Works',
+    practice: salesforcePractice,
+    title: 'See Which Salesforce Connections Stop Working in 2027',
+    tool: 'login-check',
+  },
+  {
+    cta: 'Book a Salesforce Call',
+    id: 'soap-api-login-is-disabled-by-default',
+    lede:
+      'Your password may be right. Salesforce has switched off the call that sends it. An admin can switch it back on today, but only until June 2027. After that the program needs another way to sign in.',
+    navLabel: 'SOAP Login Error',
+    opensWith: 'invoice',
+    path: loginErrorPath,
+    points: [
+      {
+        body:
+          'Salesforce answers with this when a program calls login() in an org where the call is off.',
+        code: [{ file: 'soap-login-error.txt', name: 'The error' }],
+        title: 'The Full Message',
+      },
+      {
+        body:
+          'Orgs created since the week of November 3, 2025 start with login() switched off. On January 31, 2027 it also goes off in production orgs that have not used it for six months, so a program that ran fine last summer can stop.',
+        title: 'Why It Appears',
+      },
+      {
+        body:
+          'An admin of the org can do this today. It takes a minute.',
+        rows: [
+          {
+            detail: 'Open User Interface, select Enable SOAP API login() and save.',
+            term: 'Setup',
+          },
+          {
+            detail:
+              'Give the user that the program signs in as the permission Use Any API Auth. Salesforce has asked for it since December 1, 2026.',
+            term: 'The account',
+          },
+          {
+            detail: 'Use API version 64.0 or lower. login() does not exist in 65.0 and later.',
+            term: 'The version',
+          },
+        ],
+        title: 'Turn the Call On',
+      },
+      {
+        body:
+          'The call is on, and something else is missing.',
+        rows: [
+          {
+            detail:
+              'INSUFFICIENT_ACCESS or INVALID_LOGIN. The user does not have Use Any API Auth. A wrong password also gets INVALID_LOGIN.',
+            term: 'No permission',
+          },
+          {
+            detail:
+              'TOKEN_REQUIRED. The org or the user’s profile allows sign-ins from more than 16,777,216 IPv4 addresses. Add the user’s security token to the end of the password, or narrow the range.',
+            term: 'No security token',
+          },
+        ],
+        title: 'If Another Error Follows',
+      },
+      {
+        body:
+          'Look for the place where it signs in with a username and password.',
+        rows: [
+          {
+            detail:
+              'Without OAuth settings, conn.login() calls SOAP login(). Sign in with OAuth first, then give the connection an accessToken and instanceUrl.',
+            term: 'jsforce',
+          },
+          {
+            detail:
+              'A username, password and security_token go to SOAP login(). Give it username, consumer_key and privatekey_file instead, and it signs in with a JWT.',
+            term: 'simple-salesforce',
+          },
+          {
+            detail: 'Choose OAuth when you log in.',
+            term: 'Data Loader on screen',
+          },
+          {
+            detail:
+              'Its command line has no OAuth yet. Salesforce promises it for the next release. Until then keep login() on and give its user Use Any API Auth.',
+            term: 'Data Loader on a schedule',
+          },
+          {
+            detail: 'Ask the vendor which version signs in with OAuth.',
+            term: 'A product you bought',
+          },
+        ],
+        title: 'What to Change in the Program',
+      },
+      {
+        body:
+          'The OAuth username-password flow takes the same username and password, so it looks like the easy way out. Salesforce stops supporting it for connected apps on February 20, 2027, and orgs created in Summer ’26 or later cannot switch it on.',
+        title: 'The Swap to Avoid',
+      },
+      {
+        body:
+          'Create an external client app and sign in with OAuth. The flow depends on who is signing in.',
+        rows: [
+          {
+            detail: 'JWT bearer flow, with a user of its own.',
+            term: 'A scheduled job',
+          },
+          {
+            detail: 'Client credentials flow.',
+            term: 'One service, one org',
+          },
+          {
+            detail: 'Web server flow with PKCE.',
+            term: 'A person at a screen',
+          },
+        ],
+        title: 'The Sign-In That Lasts',
+      },
+      {
+        body:
+          'The program that showed you this error may not be the only one. The checker reads your Login History file and lists every account that still signs in this way.',
+        links: [
+          { label: 'Check Your Login History File', target: loginCheckPath },
+          { label: 'Read the SOAP Login Guide', target: soapLoginPath },
+          {
+            label: 'SOAP API Login() Retirement at Salesforce',
+            target: 'https://help.salesforce.com/s/articleView?id=005132110&type=1',
+          },
+          {
+            label: 'The Release Note for New Orgs',
+            target:
+              'https://help.salesforce.com/s/articleView?id=release-notes.rn_soap_api_login_disabled.htm&release=258&type=5',
+          },
+          {
+            label: 'The Login() Call in the Developer Guide',
+            target:
+              'https://developer.salesforce.com/docs/platform/api/guide/sforce-api-calls-login.html',
+          },
+        ],
+        title: 'Find the Others Before They Fail',
+      },
+    ],
+    pointsTitle: 'The Quick Fix and the One That Lasts',
+    practice: salesforcePractice,
+    title: 'Fix “SOAP API Login() Is Disabled by Default in This Org”',
   },
   {
     cta: 'Book a Skill Review',

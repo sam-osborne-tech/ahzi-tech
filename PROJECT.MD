@@ -13,15 +13,16 @@ The public website of Ahzi. It sells two things: Salesforce development and cust
 
 - `src/App.tsx`: the page shell. The home page shows every section. A focused page shows its own points and then keeps to its practice: Salesforce pages show the team, harness pages show the method and Ahzi's own harness.
 - `src/content/site-content.ts`: all home page copy, links and the example document in the method section.
-- `src/content/landing-content.ts`: the eleven focused pages. `vite.config.ts` builds one HTML entry for each. The last three are guides: their points also carry rows, links to the sources and files to copy.
+- `src/content/landing-content.ts`: the thirteen focused pages. `vite.config.ts` builds one HTML entry for each. The last five are guides, and one of them holds a tool: their points also carry rows, links to the sources and files to copy.
 - `src/content/examples/`: the files that the guides show. Run a file again in the program it is for before you change it or what the page says about it.
+- `src/content/login-check-content.ts`: the words of the login checker. The tool is `src/components/login-check.tsx`. `src/lib/login-history.ts` reads the file, `src/lib/csv.ts` splits it and `src/lib/login-list.ts` writes the answer.
 - `src/content/harness-steps.ts`: the number of steps in each document of Ahzi's own harness. The page draws one mark for each step, so update the counts, the copy and the date together.
 - `src/components/`: one file for each section, plus the hooks that drive motion.
 - `src/lib/engraving.ts`: draws a surface as parallel engraved lines. The surfaces are the curtain (`surfaces.ts`), the harness on the first screen (`harness.ts`, laid out by `harness-layout.ts`), the cloud (`cloud.ts`), the rings (`rings.ts`) and the globe (`globe.ts`, with the coastlines in `land.ts`). `plates.ts` says how each one is printed, and `clearing.ts` thins the lines out around words.
 - `src/lib/run.ts` and `src/lib/turns.ts`: the timetables that keep the drawings and the words beside them in step. `src/lib/motion.ts` is the pause switch.
 - `src/styles/`: one plain CSS file for each section. `tokens.css` holds the colours, type and timing.
-- `index.html` and the eleven `<route>/index.html` files: titles, descriptions, social cards and structured data.
-- `src/entry-server.tsx` and `scripts/prerender.mjs`: render all twelve pages to HTML during the build.
+- `index.html` and the thirteen `<route>/index.html` files: titles, descriptions, social cards and structured data.
+- `src/entry-server.tsx` and `scripts/prerender.mjs`: render all fourteen pages to HTML during the build.
 - `public/404.html`: the page GitHub Pages serves for an unknown address. It stands alone and uses no script.
 - `public/sitemap.xml`: change a page's `lastmod` only when its content changes.
 
@@ -66,6 +67,14 @@ Near-black pages, off-white words, and pictures cut from light lines the way a b
 - The harness counts are real and dated. Do not round them up.
 - The examples on the first screen are not client work, so the note below them keeps the word example. There is one for each end of the logo. Keep each line short enough for two rows beside the drawing at 320 pixels wide, or the drawing jumps from one example to the next.
 
+## Login checker
+
+- It reads the file a visitor chooses inside the browser. Never send that file, or anything from it, anywhere. The page says so, and it tells visitors to turn off their connection and see for themselves.
+- The list reaches Ahzi only when a visitor puts it in the contact form and sends it.
+- Salesforce does not document the exact column names of the download, so columns are found by how their names begin. If a real file is refused, add its spelling to `columnNames` in `src/lib/login-history.ts`.
+- The dates and rules on this page, on the error page and in the guide belong to Salesforce. Read the linked articles again before you change one of them, and change all three together.
+- The sentence about the one-time check disappears by itself after January 31, 2027. The dates in the copy do not.
+
 ## Contact
 
 - The form posts to a Google Apps Script web app (`apps-script/Code.gs`), which adds a row to a sheet and sends an email. The live address is in `src/lib/lead-endpoint.ts`, and `VITE_LEAD_ENDPOINT` replaces it for local work.
@@ -94,6 +103,8 @@ rsvg-convert -w 1200 -h 630 brand/social.svg -o public/ahzi-social-v2.png
 rsvg-convert -w 1200 -h 630 brand/harness-social.svg -o public/ahzi-business-ai-harness-social.png
 rsvg-convert -w 1200 -h 630 brand/salesforce-social.svg -o public/ahzi-salesforce-social.png
 rsvg-convert -w 1200 -h 630 brand/soap-login-social.svg -o public/ahzi-soap-login-social.png
+rsvg-convert -w 1200 -h 630 brand/login-checker-social.svg -o public/ahzi-login-checker-social.png
+rsvg-convert -w 1200 -h 630 brand/login-error-social.svg -o public/ahzi-login-error-social.png
 rsvg-convert -w 1200 -h 630 brand/skill-safety-social.svg -o public/ahzi-skill-safety-social.png
 rsvg-convert -w 1200 -h 630 brand/sop-agent-social.svg -o public/ahzi-sop-agent-social.png
 rsvg-convert -w 180 -h 180 brand/touch-icon.svg -o public/apple-touch-icon.png

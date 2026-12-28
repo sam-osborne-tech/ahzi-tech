@@ -1,6 +1,7 @@
 import type { ChangeEvent, FormEvent } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import {
+  addLeadDraft,
   buildLeadMailTo,
   collectFirstTouchLeadAttribution,
   systemOptions,
@@ -9,6 +10,7 @@ import {
   type LeadIntakeField,
   type LeadIntakeValues,
 } from '../lib/lead-intake'
+import { onLeadDraft } from '../lib/lead-draft'
 import { submitLead } from '../lib/lead-submission'
 import { countsVisits, formSentEvent, recordEvent } from '../lib/measurement'
 import { hasTrustedInteraction } from '../lib/trusted-interaction'
@@ -289,6 +291,16 @@ function useLeadIntakeController(
   useEffect(() => {
     if (formRef.current) setValues(readValues(formRef.current))
   }, [])
+
+  useEffect(
+    () =>
+      onLeadDraft((draft) => {
+        setValues((current) => addLeadDraft(current, draft))
+        setErrors({})
+        setSubmissionState('idle')
+      }),
+    [],
+  )
 
   const updateValue =
     (field: keyof LeadIntakeValues) =>

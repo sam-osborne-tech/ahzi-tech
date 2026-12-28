@@ -51,10 +51,10 @@ function PointLinks({ links }: { links: readonly LandingLink[] }) {
 }
 
 function FocusPoint({ point }: { point: LandingPoint }) {
-  const { body, code, links, rows, title } = point
+  const { body, code, id, links, rows, title } = point
 
   return (
-    <li data-reveal>
+    <li data-reveal id={id}>
       <h3>{title}</h3>
       <p>{body}</p>
       {rows ? <PointRows rows={rows} /> : null}

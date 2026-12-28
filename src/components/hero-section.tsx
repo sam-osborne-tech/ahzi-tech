@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { LandingPage } from '../content/landing-content'
 import { siteContent } from '../content/site-content'
 import { ArrowGlyph } from './arrow-glyph'
@@ -7,6 +8,8 @@ import { SplitWords } from './split-words'
 import { Button } from './ui/button'
 
 type HeroProps = {
+  // A page with a tool shows it here in place of the harness.
+  children?: ReactNode
   landing?: LandingPage
 }
 
@@ -26,7 +29,9 @@ function HeroFoot({ landing }: HeroProps) {
     <div className="hero__foot" data-clears>
       <p className="hero__lede">{landing?.lede ?? hero.lede}</p>
       <div className="hero__actions">
-        <Button href={hero.cta.target}>{landing?.cta ?? hero.cta.label}</Button>
+        <Button href={hero.cta.target} variant={landing?.tool ? 'outline' : 'solid'}>
+          {landing?.cta ?? hero.cta.label}
+        </Button>
         {landing ? null : <HeroLinks />}
       </div>
     </div>
@@ -35,8 +40,9 @@ function HeroFoot({ landing }: HeroProps) {
 
 // The first screen says what Ahzi does. A focused page puts its own statement in
 // the same frame.
-export function HeroSection({ landing }: HeroProps) {
-  const className = landing ? 'hero hero--page' : 'hero'
+export function HeroSection({ children, landing }: HeroProps) {
+  const page = landing ? 'hero hero--page' : 'hero'
+  const className = landing?.tool ? `${page} hero--tool` : page
 
   return (
     <section className={className} data-clear data-engraved id="top">
@@ -44,7 +50,7 @@ export function HeroSection({ landing }: HeroProps) {
       <h1 className="display hero__title" data-clears>
         <SplitWords text={landing?.title ?? hero.title} />
       </h1>
-      <HarnessRun opensWith={landing?.opensWith} />
+      {children ?? <HarnessRun opensWith={landing?.opensWith} />}
       <HeroFoot landing={landing} />
     </section>
   )

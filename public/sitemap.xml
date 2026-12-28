@@ -10,7 +10,7 @@
   </url>
   <url>
     <loc>https://ahzi.tech/salesforce-service/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://ahzi.tech/field-service-operations/</loc>
@@ -38,7 +38,15 @@
   </url>
   <url>
     <loc>https://ahzi.tech/salesforce-soap-login-retirement/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://ahzi.tech/salesforce-login-checker/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://ahzi.tech/soap-api-login-is-disabled-by-default/</loc>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://ahzi.tech/check-ai-skills-before-installing/</loc>
