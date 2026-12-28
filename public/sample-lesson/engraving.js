@@ -8,6 +8,30 @@
 		const t = Math.min(Math.max((value - from) / (to - from), 0), 1);
 		return t * t * (3 - 2 * t);
 	}
+	function createOutline() {
+		let points = new Float32Array(3 * 1024);
+		let size = 0;
+		const keep = (x, y, starts) => {
+			if (size === points.length) {
+				const longer = new Float32Array(size * 2);
+				longer.set(points);
+				points = longer;
+			}
+			points[size] = x;
+			points[size + 1] = y;
+			points[size + 2] = starts;
+			size += 3;
+		};
+		return {
+			drawWith: (pen) => {
+				for (let at = 0; at < size; at += 3) if (points[at + 2] === 1) pen.moveTo(points[at], points[at + 1]);
+				else pen.lineTo(points[at], points[at + 1]);
+				size = 0;
+			},
+			lineTo: (x, y) => keep(x, y, 0),
+			moveTo: (x, y) => keep(x, y, 1)
+		};
+	}
 	function createBuffers(width, sample) {
 		const count = Math.ceil(width / sample) + 2;
 		return {
@@ -15,6 +39,7 @@
 			bright: new Float32Array(count),
 			half: new Float32Array(count),
 			heights: new Float32Array(count),
+			lights: createOutline(),
 			lit: new Float32Array(count),
 			middle: new Float32Array(count),
 			sample,
@@ -77,54 +102,52 @@
 	function isFlat(middle, half, k) {
 		return middle[k] === middle[k - 1] && middle[k] === middle[k + 1] && half[k] === half[k - 1] && half[k] === half[k + 1];
 	}
-	function addStretch(path, { middle, sample }, half, from, to) {
+	function addStretch(pen, { middle, sample }, half, from, to) {
 		const counts = (k) => k === from || k === to || !isFlat(middle, half, k);
-		path.moveTo(from * sample, middle[from] - half[from]);
-		for (let k = from + 1; k <= to; k += 1) if (counts(k)) path.lineTo(k * sample, middle[k] - half[k]);
-		for (let k = to; k >= from; k -= 1) if (counts(k)) path.lineTo(k * sample, middle[k] + half[k]);
+		pen.moveTo(from * sample, middle[from] - half[from]);
+		for (let k = from + 1; k <= to; k += 1) if (counts(k)) pen.lineTo(k * sample, middle[k] - half[k]);
+		for (let k = to; k >= from; k -= 1) if (counts(k)) pen.lineTo(k * sample, middle[k] + half[k]);
 	}
-	function addLine(path, buffers, half, last) {
+	function addLine(pen, buffers, half, last) {
 		let from = 0;
 		while (from <= last) {
 			let to = from;
 			if (half[from] > 0) {
 				while (to < last && half[to + 1] > 0) to += 1;
-				addStretch(path, buffers, half, from, to);
+				addStretch(pen, buffers, half, from, to);
 			}
 			from = to + 1;
 		}
 	}
-	function drawLine(paths, subject, view, y, share) {
+	function drawLine(pen, subject, view, y, share) {
 		const { buffers, surface } = subject;
 		const last = Math.round(buffers.middle.length * staged(view.cut, share)) - 1;
 		surface.fillLine(y, buffers);
 		shapeLine(subject, view, y);
-		addLine(paths.plain, buffers, buffers.half, last);
-		addLine(paths.lit, buffers, buffers.bright, last);
+		addLine(pen, buffers, buffers.half, last);
+		addLine(buffers.lights, buffers, buffers.bright, last);
 		buffers.above.set(buffers.heights);
 	}
-	function engrave(subject, view) {
+	function engrave(pen, subject, view) {
 		const { buffers, plate, surface } = subject;
 		const first = -Math.ceil(plate.overscan / view.gap) * view.gap;
 		const rows = Math.ceil((view.height + plate.overscan - first) / view.gap) + 1;
-		const paths = {
-			lit: new Path2D(),
-			plain: new Path2D()
-		};
 		surface.prepare(view.time, view.touch);
 		surface.fillLine(first - view.gap, buffers);
 		buffers.above.set(buffers.heights);
-		for (let row = 0; row < rows; row += 1) drawLine(paths, subject, view, first + row * view.gap, row / rows);
-		return paths;
+		for (let row = 0; row < rows; row += 1) drawLine(pen, subject, view, first + row * view.gap, row / rows);
 	}
 	function drawEngraving(context, subject, view) {
-		const { inks } = subject;
-		const paths = engrave(subject, view);
+		const { buffers, inks } = subject;
 		context.clearRect(0, 0, view.width, view.height);
+		context.beginPath();
+		engrave(context, subject, view);
 		context.fillStyle = inks.plain;
-		context.fill(paths.plain);
+		context.fill();
+		context.beginPath();
+		buffers.lights.drawWith(context);
 		context.fillStyle = inks.lit;
-		context.fill(paths.lit);
+		context.fill();
 	}
 	const cell = 8;
 	const margin = 12;

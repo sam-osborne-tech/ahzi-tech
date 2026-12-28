@@ -47,10 +47,19 @@ export type Plate = {
   signal: number
 }
 
+// Where the outline of a line is drawn.
+type Pen = Pick<CanvasPath, 'lineTo' | 'moveTo'>
+
+// An outline that is kept until it can be inked.
+type Outline = Pen & {
+  drawWith: (pen: Pen) => void
+}
+
 type LineBuffers = Line & {
   above: Float32Array
   bright: Float32Array
   half: Float32Array
+  lights: Outline
   middle: Float32Array
 }
 
@@ -80,11 +89,6 @@ export type EngravingView = {
   width: number
 }
 
-type Paths = {
-  lit: Path2D
-  plain: Path2D
-}
-
 const breakFrom = 1.2
 const breakTo = 2.4
 const lightZ = 0.62
@@ -96,6 +100,37 @@ export function smooth(from: number, to: number, value: number) {
   return t * t * (3 - 2 * t)
 }
 
+// Keeps an outline in memory that serves every frame. A `Path2D` would hold on to its own
+// until the browser clears out garbage. That comes so late that a new one for every frame
+// took up gigabytes, and the tab crashed.
+function createOutline(): Outline {
+  let points = new Float32Array(3 * 1024)
+  let size = 0
+  const keep = (x: number, y: number, starts: number) => {
+    if (size === points.length) {
+      const longer = new Float32Array(size * 2)
+      longer.set(points)
+      points = longer
+    }
+    points[size] = x
+    points[size + 1] = y
+    points[size + 2] = starts
+    size += 3
+  }
+
+  return {
+    drawWith: (pen) => {
+      for (let at = 0; at < size; at += 3) {
+        if (points[at + 2] === 1) pen.moveTo(points[at], points[at + 1])
+        else pen.lineTo(points[at], points[at + 1])
+      }
+      size = 0
+    },
+    lineTo: (x, y) => keep(x, y, 0),
+    moveTo: (x, y) => keep(x, y, 1),
+  }
+}
+
 export function createBuffers(width: number, sample: number): LineBuffers {
   const count = Math.ceil(width / sample) + 2
   return {
@@ -103,6 +138,7 @@ export function createBuffers(width: number, sample: number): LineBuffers {
     bright: new Float32Array(count),
     half: new Float32Array(count),
     heights: new Float32Array(count),
+    lights: createOutline(),
     lit: new Float32Array(count),
     middle: new Float32Array(count),
     sample,
@@ -209,59 +245,58 @@ function isFlat(middle: Float32Array, half: Float32Array, k: number) {
 // One unbroken stretch of a line, along its upper side and back along its lower side.
 // It is left open, since filling closes it, and closing thousands of them is slow.
 function addStretch(
-  path: Path2D,
+  pen: Pen,
   { middle, sample }: LineBuffers,
   half: Float32Array,
   from: number,
   to: number,
 ) {
   const counts = (k: number) => k === from || k === to || !isFlat(middle, half, k)
-  path.moveTo(from * sample, middle[from] - half[from])
+  pen.moveTo(from * sample, middle[from] - half[from])
   for (let k = from + 1; k <= to; k += 1) {
-    if (counts(k)) path.lineTo(k * sample, middle[k] - half[k])
+    if (counts(k)) pen.lineTo(k * sample, middle[k] - half[k])
   }
   for (let k = to; k >= from; k -= 1) {
-    if (counts(k)) path.lineTo(k * sample, middle[k] + half[k])
+    if (counts(k)) pen.lineTo(k * sample, middle[k] + half[k])
   }
 }
 
 // Draws the line as far as it has been cut.
-function addLine(path: Path2D, buffers: LineBuffers, half: Float32Array, last: number) {
+function addLine(pen: Pen, buffers: LineBuffers, half: Float32Array, last: number) {
   let from = 0
   while (from <= last) {
     let to = from
     if (half[from] > 0) {
       while (to < last && half[to + 1] > 0) to += 1
-      addStretch(path, buffers, half, from, to)
+      addStretch(pen, buffers, half, from, to)
     }
     from = to + 1
   }
 }
 
-function drawLine(paths: Paths, subject: Subject, view: EngravingView, y: number, share: number) {
+// The lights of a line wait until all the plain lines are inked.
+function drawLine(pen: Pen, subject: Subject, view: EngravingView, y: number, share: number) {
   const { buffers, surface } = subject
   const last = Math.round(buffers.middle.length * staged(view.cut, share)) - 1
   surface.fillLine(y, buffers)
   shapeLine(subject, view, y)
-  addLine(paths.plain, buffers, buffers.half, last)
-  addLine(paths.lit, buffers, buffers.bright, last)
+  addLine(pen, buffers, buffers.half, last)
+  addLine(buffers.lights, buffers, buffers.bright, last)
   buffers.above.set(buffers.heights)
 }
 
 // Works out every line of the plate from top to bottom.
-function engrave(subject: Subject, view: EngravingView): Paths {
+function engrave(pen: Pen, subject: Subject, view: EngravingView) {
   const { buffers, plate, surface } = subject
   const first = -Math.ceil(plate.overscan / view.gap) * view.gap
   const rows = Math.ceil((view.height + plate.overscan - first) / view.gap) + 1
-  const paths: Paths = { lit: new Path2D(), plain: new Path2D() }
 
   surface.prepare(view.time, view.touch)
   surface.fillLine(first - view.gap, buffers)
   buffers.above.set(buffers.heights)
   for (let row = 0; row < rows; row += 1) {
-    drawLine(paths, subject, view, first + row * view.gap, row / rows)
+    drawLine(pen, subject, view, first + row * view.gap, row / rows)
   }
-  return paths
 }
 
 export function drawEngraving(
@@ -269,11 +304,14 @@ export function drawEngraving(
   subject: Subject,
   view: EngravingView,
 ) {
-  const { inks } = subject
-  const paths = engrave(subject, view)
+  const { buffers, inks } = subject
   context.clearRect(0, 0, view.width, view.height)
+  context.beginPath()
+  engrave(context, subject, view)
   context.fillStyle = inks.plain
-  context.fill(paths.plain)
+  context.fill()
+  context.beginPath()
+  buffers.lights.drawWith(context)
   context.fillStyle = inks.lit
-  context.fill(paths.lit)
+  context.fill()
 }
