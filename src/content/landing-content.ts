@@ -424,6 +424,10 @@ export const landingPages: readonly LandingPage[] = [
           'Salesforce closes the call in steps, and each step stops different integrations.',
         rows: [
           {
+            detail: 'New orgs. The call is off until an admin turns it on in Setup, under User Interface.',
+            term: 'November 2025',
+          },
+          {
             detail:
               'Every org. The user an integration signs in as needs the permission Use Any API Auth. Without it the sign-in fails.',
             term: 'December 1, 2026',
@@ -531,16 +535,51 @@ export const landingPages: readonly LandingPage[] = [
       },
       {
         body:
+          'Your new customers meet this first. In an org created since November 2025 they can follow your setup page to the letter and still not connect, because the call is off until an admin turns it on. On January 31 it also goes off in older production orgs that have not used it for six months.',
+        rows: [
+          {
+            detail:
+              'Let each customer approve your product once, with the web server flow and PKCE. Keep the refresh token, never the password.',
+            term: 'The sign-in',
+          },
+          {
+            detail:
+              'Since September 2025, most users cannot approve an app that their admin has not installed. Make the install the first step on your setup page.',
+            term: 'The install',
+          },
+          {
+            detail:
+              'Take out the fields for username, password and security token, or new customers will keep trying them.',
+            term: 'The setup page',
+          },
+          {
+            detail: 'List who still connects the old way, and move them before the June upgrade.',
+            term: 'Current customers',
+          },
+        ],
+        title: 'If Your Product Connects to Salesforce',
+      },
+      {
+        body:
           'Ahzi reads your Login History with you, puts a name on every row and tells you what each fix takes. Then you can do the work yourself or have the team do it.',
         title: 'If You Want It Done for You',
       },
       {
         body:
-          'Checked on December 25, 2026. The release notes give December 15 for both January checks and no later date for production, so look at Release Updates in your own org as well.',
+          'Checked between December 25 and 28, 2026. The release notes give December 15 for both January checks and no later date for production, so look at Release Updates in your own org as well.',
         links: [
           {
             label: 'SOAP API Login Retirement',
             target: 'https://help.salesforce.com/s/articleView?id=005132110&type=1',
+          },
+          {
+            label: 'New Orgs Start With It Off',
+            target:
+              'https://help.salesforce.com/s/articleView?id=release-notes.rn_soap_api_login_disabled.htm&release=258&type=5',
+          },
+          {
+            label: 'Apps an Admin Has Not Installed',
+            target: 'https://help.salesforce.com/s/articleView?id=005132365&type=1',
           },
           {
             label: 'The Security Token Rule',
