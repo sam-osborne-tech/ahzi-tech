@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workforce Navigator, a working demonstration</title>
+<meta name="description" content="A working demonstration by Ahzi: say what you need to get working in Charlotte-Mecklenburg and see your next steps.">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffc800'/%3E%3Cpath d='M9 23 22 10M12 9h11v11' fill='none' stroke='%23111' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="name" href="#seek"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path fill="#ffc800" d="M0 0h32v32H0z"/><path d="M9 23 22 10M12 9h11v11" fill="none" stroke="#111" stroke-width="4"/></svg><span>Workforce Navigator</span></a>
+    <nav aria-label="Views">
+      <a href="#seek">My next steps</a><a href="#partners">Partners</a><a href="#employers">Employers</a><a href="#leaders">Leaders</a><a href="#how">How it works</a>
+    </nav>
+  </div>
+</header>
+<p class="notice"><span class="wrap">Working demonstration by Ahzi, made with public data. Not an official service of Charlotte Works, CELC or any organization listed here.</span></p>
+<main id="main" tabindex="-1">
+  <section id="v-seek" class="view">
+    <div class="wrap seek">
+      <div class="ask" id="ask">
+        <h1>What do you need to get working?</h1>
+        <form id="say">
+          <label for="text" id="text-label">Write it the way you would say it. One sentence is enough.</label>
+          <textarea id="text" rows="4" maxlength="1200" autocomplete="off" spellcheck="true"></textarea>
+          <p class="private">What you type stays on this device. No account, no sign-up.</p>
+          <p class="private always">Thinking about suicide? Call or text <a href="tel:988">9-8-8</a>. Hurt or afraid at home? <a href="tel:9807714673">980-771-4673</a>. Emergency: <a href="tel:911">9-1-1</a>.</p>
+          <button class="go" type="submit">Show my next steps</button>
+        </form>
+        <div id="start">
+          <h2 class="small">Or try one of these</h2>
+          <ul class="tries" id="tries"></ul>
+          <details class="pick"><summary>Or pick topics instead of writing</summary><div class="topics" id="topics"></div></details>
+        </div>
+        <div id="question" hidden></div>
+        <div id="heard" hidden></div>
+      </div>
+      <p class="skip" role="status" id="said"></p>
+      <div class="plan" id="plan" hidden></div>
+    </div>
+  </section>
+  <section id="v-partners" class="view" hidden><div class="wrap" id="partners-in"></div></section>
+  <section id="v-employers" class="view" hidden><div class="wrap" id="employers-in"></div></section>
+  <section id="v-leaders" class="view" hidden><div class="wrap" id="leaders-in"></div></section>
+  <section id="v-how" class="view" hidden><div class="wrap" id="how-in"></div></section>
+  <noscript><p class="wrap">This page needs JavaScript. For help by phone, day or night, dial 2-1-1.</p></noscript>
+</main>
+<footer class="foot"><div class="wrap">
+  <p><strong>Need a person now?</strong> Dial <a href="tel:211">2-1-1</a> for local help, day or night, in most languages. In danger, dial <a href="tel:911">9-1-1</a>. For a mental health crisis, call or text <a href="tel:988">9-8-8</a>.</p>
+  <p class="fine">Built by <a href="https://ahzi.tech">Ahzi</a> as a working demonstration. Listings come from each organization's own page and can change; call before you go.</p>
+</div></footer>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
