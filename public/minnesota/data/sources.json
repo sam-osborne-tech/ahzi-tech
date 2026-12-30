@@ -1,0 +1,73 @@
+{
+  "indicators": {
+    "early": {
+      "table": "American Community Survey, 5‑Year Estimates, Table S1401, School Enrollment",
+      "find": "On the Census page, look for the row “3 to 4 year olds enrolled in school”.",
+      "one": "One number covers one place and five years of the survey. It is the share of the children ages 3 and 4 who live there and are enrolled in school.",
+      "published": "January 29, 2026",
+      "publishedNote": "This is the release for the years 2020 to 2024.",
+      "next": "January 21, 2027",
+      "nextNote": "This is the planned date, for the years 2021 to 2025.",
+      "cannot": [
+        "This is a survey, not a count. Each percent has a margin of error. About 9 times in 10, the true share lies within it. In small districts it is wide: in Red Wing it runs from 13.7 to 21.5 points.",
+        "Each release covers five years, and the releases share years. So the charts compare only 2015 to 2019 with 2020 to 2024.",
+        "It counts children where they live, whatever school they go to.",
+        "School means public or private. It includes nursery school, preschool and kindergarten. It does not measure readiness or quality.",
+        "This table gives no figures for these ages by income, race, special education or English learner."
+      ],
+      "links": [
+        ["Open the Census Table", "https://data.census.gov/table/ACSST5Y2024.S1401?g=0400000US27"],
+        ["How the Census Defines Each Word", "https://www2.census.gov/programs-surveys/acs/tech_docs/subject_definitions/2024_ACSSubjectDefinitions.pdf"],
+        ["How the Census Says to Compare Years", "https://www.census.gov/programs-surveys/acs/guidance/comparing-acs-data.html"]
+      ]
+    },
+    "reading": {
+      "table": "Statewide Longitudinal Education Data System (SLEDS), High School Academics report",
+      "find": "On the state’s page, look under “HS Graduates Accountability Test Results” for the row “Reading”.",
+      "one": "One number covers one district, one graduating class and one student group. It is the share of the graduates with a reading result who were proficient on the last state reading test they took.",
+      "published": "August 29, 2026",
+      "publishedNote": "This is the date in the name of the state’s own download file. The report itself prints no date.",
+      "next": "No date found",
+      "nextNote": "",
+      "cannot": [
+        "It is a share of the graduates who have a reading result, not of all graduates. In Minneapolis, 53 percent of the class of 2020 have one, and 18 percent of the class of 2023.",
+        "The class of 2022 has very few results: 4,119 of 62,848 graduates in the state. State law let the commissioner waive the tests in the 2019-20 school year. That is the likely reason.",
+        "Rochester has a result for only 80 of its 1,401 graduates in the class of 2025. Do not read that class as a trend.",
+        "It shows reading near the end of school. It is not grade 3 reading.",
+        "A district figure adds up the district’s own schools. Charter schools have their own lines in the state’s data, and private schools are not in it.",
+        "It counts graduates by the year they finished. The state says these are not the students behind its official graduation rate."
+      ],
+      "links": [
+        ["Open the State Report", "https://sleds.mn.gov/#highSchoolAcademics/orgId--999999000__groupType--state__ECODEVREGION_TYPE--FOC_NONE__LEGDISTRICT--FOC_NONE__SENDISTRICT--FOC_NONE__COHORTID--2025__DISABILITY_TYPE--FOC_NONE__p--3"],
+        ["Read the Law on the 2020 Tests", "https://www.revisor.mn.gov/laws/2020/0/Session+Law/Chapter/116/"]
+      ]
+    },
+    "college": {
+      "table": "Statewide Longitudinal Education Data System (SLEDS), College Enrollment report",
+      "find": "On the state’s page, look under “Time Trends” for the row “Immediate Fall”.",
+      "one": "One number covers one district, one graduating class and one student group. It is the share of all its graduates who were enrolled in a college the fall after they graduated.",
+      "published": "August 29, 2026",
+      "publishedNote": "This is the date in the name of the state’s own download file. The report itself prints no date.",
+      "next": "No date found",
+      "nextNote": "",
+      "cannot": [
+        "It counts colleges in Minnesota and in other states, public and private, two-year and four-year.",
+        "It counts only the first fall. A graduate who starts later is not in it.",
+        "It shows who starts college, not who finishes.",
+        "A district figure adds up the district’s own schools. Charter schools have their own lines in the state’s data, and private schools are not in it.",
+        "It counts graduates by the year they finished. The state says these are not the students behind its official graduation rate."
+      ],
+      "links": [
+        ["Open the State Report", "https://sleds.mn.gov/#collegeActivity/orgId--999999000__groupType--state__ECODEVREGION_TYPE--FOC_NONE__LEGDISTRICT--FOC_NONE__SENDISTRICT--FOC_NONE__COHORTID--2024__DISABILITY_TYPE--FOC_NONE__p--11"]
+      ]
+    }
+  },
+  "meals": "Since July 1, 2023, state law gives all students free meals in schools that take part in the national school lunch program. So this group may not mean the same thing from the class of 2024 on.",
+  "mealsLaw": "https://www.revisor.mn.gov/laws/2023/0/Session+Law/Chapter/18/",
+  "privacy": "https://nces.ed.gov/pubs2011/2011603.pdf",
+  "missing": [
+    ["Grade 3 Reading and Four-Year Graduation", "The state publishes both by district and student group. Its pages first ask visitors to prove that they are human, and a script must not pass that check. A person can download the files once a year."],
+    ["Kindergarten Readiness", "The state’s early childhood site asks for the same check. The coalition can also ask the state for a file."],
+    ["Neighborhoods", "The state’s reports go down to a school or a legislative district, not to a neighborhood. So a whole school district stands in for North Minneapolis and for the three Saint Paul neighborhoods."]
+  ]
+}
