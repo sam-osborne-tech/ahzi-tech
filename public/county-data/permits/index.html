@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Building Permits Near an Address, a Demonstration by Ahzi</title>
+<meta name="description" content="New building permits and plans around an address in the unincorporated areas of Los Angeles County.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b4640">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://public.gis.lacounty.gov; connect-src https://public.gis.lacounty.gov https://geocode.gis.lacounty.gov https://services.arcgis.com; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230b4640' d='M0 0h32v32H0z'/%3E%3Ccircle cx='16' cy='13' r='8' fill='%23ff7d26'/%3E%3Cpath fill='%23ff7d26' d='M9 17h14l-7 11z'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/app.css">
+<script type="module" src="../js/permits.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the Page</a>
+<header>
+<p class="notice">Demonstration by <a href="https://ahzi.tech">Ahzi</a> with public data of the County of Los Angeles. Not made or approved by the County.</p>
+<div class="top"><p class="mark"><a href="../">County Data at Work</a></p><nav aria-label="Pages"><a href="../">Services<span class="wide"> Near You</span></a><a href="../district/"><span class="wide">Your </span>District</a><a href="../budget/"><span class="wide">The </span>Budget</a><a href="../permits/" aria-current="page"><span class="wide">Building </span>Permits</a></nav></div>
+</header>
+<main id="main" tabindex="-1" class="split">
+<noscript><p class="notice">This page reads the County's data with JavaScript, and it is turned off here.</p></noscript>
+<div class="ask"><h1>Building Permits Near an Address</h1><p class="lead">What is being built, repaired and planned around you, in the areas that the County serves directly.</p><form class="find" autocomplete="off">
+      <label for="address">Address in Los Angeles County</label>
+      <div class="field">
+        <input id="address" name="address" type="text" role="combobox" aria-expanded="false" aria-controls="choices" aria-autocomplete="list" aria-describedby="problem" spellcheck="false" autocomplete="off">
+        <ul id="choices" role="listbox" aria-label="Matching addresses" hidden></ul>
+      </div>
+      <div class="go"><button type="submit">Show</button><button type="button" class="plainly" id="locate">Use My Location</button></div>
+      <p id="problem" role="alert"></p>
+      <p id="example">This is an example: the public library in Altadena. Type your own address to change it.</p>
+    </form><fieldset class="set short"><legend>How Far?</legend><div><label><input type="radio" name="within" value="quarter"><span>Quarter Mile</span></label><label><input type="radio" name="within" value="half"><span>Half Mile</span></label><label><input type="radio" name="within" value="mile"><span>One Mile</span></label></div></fieldset><fieldset class="set short"><legend>How Far Back?</legend><div><label><input type="radio" name="days" value="30"><span>30 Days</span></label><label><input type="radio" name="days" value="90"><span>90 Days</span></label><label><input type="radio" name="days" value="180"><span>180 Days</span></label></div></fieldset></div><div class="side"><div class="stay"><div class="map" id="map"></div><p id="dot" role="status"></p></div></div><div class="answer" id="answer"></div>
+</main>
+<section class="how band" aria-labelledby="how"><h2 id="how">How This Page Works</h2><p>The cases come live from the County's <a href="https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/EPIC-LA_Case_History_view/FeatureServer/0">public API for permits and plans</a>. The County lists one case at its address and again at its parcel, so the page counts each case number once.</p><p>The page gives the County's longer names a short one, such as Homes for Unincorporated Building Residential. It leaves out the house number, because a view of a neighborhood does not need it. The case number leads to the full record in <a href="https://epicla.lacounty.gov/">EPIC-LA</a>, the County's own permit portal.</p><p>An address that you type goes only to the County's own services. This page keeps nothing and sets no cookies. Your choices stand in the address of the page, so a link that you share opens the same view.</p><div id="asked"></div></section>
+<footer class="end band"><p>Built by <a href="https://ahzi.tech">Ahzi</a> with HTML, CSS and JavaScript as a working demonstration. For official information, please go to <a href="https://lacounty.gov/">lacounty.gov</a>.</p></footer>
+<p class="hidden" id="say" role="status"></p>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Where the County's Money Goes, a Demonstration by Ahzi</title>
+<meta name="description" content="The budget of Los Angeles County, one step at a time, from the whole County down to one budget unit.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b4640">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://public.gis.lacounty.gov; connect-src https://public.gis.lacounty.gov https://geocode.gis.lacounty.gov https://services.arcgis.com; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230b4640' d='M0 0h32v32H0z'/%3E%3Ccircle cx='16' cy='13' r='8' fill='%23ff7d26'/%3E%3Cpath fill='%23ff7d26' d='M9 17h14l-7 11z'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/app.css">
+<script type="module" src="../js/budget.js"></script>
+</head>
+<body class="centered">
+<a class="skip" href="#main">Skip to the Page</a>
+<header>
+<p class="notice">Demonstration by <a href="https://ahzi.tech">Ahzi</a> with public data of the County of Los Angeles. Not made or approved by the County.</p>
+<div class="top"><p class="mark"><a href="../">County Data at Work</a></p><nav aria-label="Pages"><a href="../">Services<span class="wide"> Near You</span></a><a href="../district/"><span class="wide">Your </span>District</a><a href="../budget/" aria-current="page"><span class="wide">The </span>Budget</a><a href="../permits/"><span class="wide">Building </span>Permits</a></nav></div>
+</header>
+<main id="main" tabindex="-1">
+<noscript><p class="notice">This page reads the County's data with JavaScript, and it is turned off here.</p></noscript>
+<div class="ask band"><div class="money"><div><h1>Where the County's Money Goes</h1><p id="total"></p></div><div class="set-two"><fieldset class="years" id="years"></fieldset><label class="pick" id="pick">Go to a Department<span><select id="department"><option value="">Choose one</option></select></span></label></div></div></div><div class="answer band" id="answer"></div>
+</main>
+<section class="how band" aria-labelledby="how"><h2 id="how">How This Page Works</h2><p>The numbers come live from the County's <a href="https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/Open_Budget_AppropriationI/FeatureServer/0">open budget table</a>, a public API. The page asks for sums, not for rows, so every step is one small question. It shows the budget as the Board adopted it. The file that you can save has the adjusted budget too.</p><p>The table lists every fund by itself, and money that moves from one fund to another stands in both. That is one reason why the sum for 2026-27 is higher than the $50.330 billion in the <a href="https://file.lacounty.gov/SDSInter/lac/1211765_2026-27AdoptedBudgetCharts.pdf">County's printed budget</a>.</p><p>This page keeps nothing and sets no cookies.</p><div id="asked"></div></section>
+<footer class="end band"><p>Built by <a href="https://ahzi.tech">Ahzi</a> with HTML, CSS and JavaScript as a working demonstration. For official information, please go to <a href="https://lacounty.gov/">lacounty.gov</a>.</p></footer>
+<p class="hidden" id="say" role="status"></p>
+</body>
+</html>
