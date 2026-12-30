@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 
 type ButtonProps = ComponentProps<'a'> & {
-  variant?: 'outline' | 'solid'
+  variant?: 'dark' | 'quiet' | 'solid'
 }
 
 export function Button({ variant = 'solid', ...props }: ButtonProps) {

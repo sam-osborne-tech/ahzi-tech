@@ -1,61 +1,40 @@
-import { useCallback, useState } from 'react'
+import { harnessPractice, type LandingPage, type LandingPractice } from '../content/landing-content'
 import { siteContent, type PracticeContent } from '../content/site-content'
-import { cloudTurns, itemAt, ringTurns } from '../lib/turns'
+import { AgentFilm } from '../films/agent-film'
+import { RecordFilm } from '../films/record-film'
 import { ArrowGlyph } from './arrow-glyph'
-import { Engraving } from './engraving'
-import { WrittenTitle } from './written-title'
+import { LineGround } from './line-ground'
+import { SectionTitle } from './section-title'
+import { Button } from './ui/button'
 
-type PracticeCopyProps = PracticeContent & {
-  litItem: number
-}
+type FilmProps = Pick<LandingPage, 'opensWith'> & { practice: LandingPractice }
 
 const { practices } = siteContent
-const turnsOf = { cloud: cloudTurns, rings: ringTurns }
 
-function PracticeCopy({ body, items, link, litItem, title }: PracticeCopyProps) {
-  return (
-    <div className="practice__copy">
-      <WrittenTitle className="practice__title" text={title} />
-      <p className="practice__body">{body}</p>
-      <ul className="practice__items">
-        {items.map((item, index) => (
-          <li data-lit={index === litItem || undefined} key={item}>
-            {item}
-          </li>
-        ))}
-      </ul>
-      <a className="arrow-link" href={link.target}>
-        {link.label}
-        <ArrowGlyph />
-      </a>
-    </div>
-  )
+export function PracticeFilm({ opensWith, practice }: FilmProps) {
+  return practice === harnessPractice ? <AgentFilm opensWith={opensWith} /> : <RecordFilm />
 }
 
-// The items light up one after another, in step with the drawing above them.
-function Practice(practice: PracticeContent) {
-  const { engraving, id } = practice
-  const [litItem, setLitItem] = useState(-1)
-  const follow = useCallback(
-    (time: number) => setLitItem(itemAt(time, turnsOf[engraving])),
-    [engraving],
-  )
-
+function Practice({ body, id, link, practice, title }: PracticeContent) {
   return (
-    <article className="practice" data-engraved id={id}>
-      <Engraving className="practice__engraving" kind={engraving} onTime={follow} />
-      <PracticeCopy {...practice} litItem={litItem} />
-    </article>
-  )
-}
-
-// The two kinds of work, side by side and equal in weight.
-export function PracticesSection() {
-  return (
-    <section aria-label={practices.label} className="practices" id="practices">
-      {practices.items.map((practice) => (
-        <Practice key={practice.id} {...practice} />
-      ))}
+    <section className="practice" data-practice={practice} id={id}>
+      <LineGround practice={practice} />
+      <div className="practice__words">
+        <SectionTitle className="practice__title" text={title} />
+        <div className="practice__more" data-reveal>
+          <p>{body}</p>
+          <Button href={link.target} variant="dark">
+            {link.label}
+            <ArrowGlyph />
+          </Button>
+        </div>
+      </div>
+      <PracticeFilm practice={practice} />
     </section>
   )
+}
+
+// The two kinds of work, equal in weight, each on its own colour.
+export function PracticesSection() {
+  return practices.items.map((practice) => <Practice key={practice.id} {...practice} />)
 }

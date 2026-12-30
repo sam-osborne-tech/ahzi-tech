@@ -9,66 +9,66 @@
     <title>Page Not Found | Ahzi</title>
     <style>
       @font-face {
-        font-family: Newsreader;
-        font-weight: 200 800;
-        src: url('/fonts/newsreader-latin.woff2') format('woff2');
+        font-family: 'Mona Sans';
+        font-stretch: 75% 125%;
+        font-weight: 200 900;
+        src: url('/fonts/mona-sans-latin.woff2') format('woff2');
       }
 
       body {
         align-content: center;
-        background: repeating-linear-gradient(
-            to bottom,
-            transparent 0 calc(3rem - 1px),
-            rgb(255 255 255 / 9%) calc(3rem - 1px) 3rem
-          )
-          #060606;
-        color: #f5f5f5;
-        color-scheme: dark;
+        background: #e6a15a;
+        color: #0b0c0c;
         display: grid;
-        font: 1.25rem / 3rem Newsreader, Georgia, serif;
+        font: 480 1.25rem / 1.4 'Mona Sans', system-ui, sans-serif;
         margin: 0;
         min-height: 100svh;
         padding: 0 clamp(1.25rem, 4vw, 4rem);
       }
 
       h1 {
-        font-size: clamp(2.5rem, 7vw, 6rem);
-        font-weight: 340;
-        letter-spacing: -0.028em;
-        line-height: 3rem;
-        margin: 0;
+        font-size: clamp(3rem, 11vw, 11rem);
+        font-stretch: 116%;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 0.94;
+        margin: 0 0 2.5rem;
         text-wrap: balance;
       }
 
-      @media (min-width: 40rem) {
-        h1 {
-          line-height: 6rem;
-        }
-      }
-
       p {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
         margin: 0;
       }
 
       a {
-        color: inherit;
-        margin-right: 1.5rem;
-        white-space: nowrap;
-        text-underline-offset: 0.2em;
+        background: #0b0c0c;
+        border-radius: 999px;
+        color: #f6f5f2;
+        font-size: 1.0625rem;
+        font-weight: 660;
+        line-height: 1;
+        padding: 1.15em 1.65em;
+        text-decoration: none;
+      }
+
+      a:hover {
+        background: #222525;
       }
 
       a:focus-visible {
-        outline: 2px solid #78b8ae;
+        outline: 3px solid #0b0c0c;
         outline-offset: 4px;
       }
     </style>
   </head>
   <body>
     <main>
-      <h1>Nothing Is Written Here</h1>
-      <p>This address has no page. These do:</p>
+      <h1>No Page Here</h1>
       <p>
-        <a href="/">Ahzi</a>
+        <a href="/">Home</a>
         <a href="/salesforce-service/">Salesforce Development</a>
         <a href="/business-ai-harness/">Custom AI Harnesses</a>
       </p>

@@ -1,17 +1,17 @@
+import { CompaniesBand } from './components/companies-band'
 import { ContactSection } from './components/contact-section'
 import { HeroSection } from './components/hero-section'
 import { LandingFocusSection } from './components/landing-focus-section'
 import { LoginCheck } from './components/login-check'
-import { MethodSection } from './components/method-section'
-import { OwnHarnessSection } from './components/own-harness-section'
 import { PracticesSection } from './components/practices-section'
-import { ScrollProgress } from './components/scroll-progress'
+import { ProcessSection } from './components/process-section'
 import { SiteFooter } from './components/site-footer'
 import { SiteHeader } from './components/site-header'
 import { TeamSection } from './components/team-section'
 import { useProtectedContact } from './components/use-protected-contact'
 import { useSectionReveals } from './components/use-section-reveals'
 import { useStableHashNavigation } from './components/use-stable-hash-navigation'
+import { isGuide } from './lib/guides'
 import {
   harnessPractice,
   landingForPath,
@@ -23,8 +23,8 @@ export type AppProps = {
   pathname?: string
 }
 
-// The home page tells the whole story. A focused page keeps to its own practice:
-// Salesforce pages show the team, harness pages how the work is written down.
+// The home page shows everything. A focused page keeps to its own practice: Salesforce
+// pages show the team, and harness pages how a harness gets made.
 function PageSections({ landing }: { landing?: LandingPage }) {
   const showsHarness = landing?.practice !== salesforcePractice
   const showsSalesforce = landing?.practice !== harnessPractice
@@ -32,9 +32,9 @@ function PageSections({ landing }: { landing?: LandingPage }) {
   return (
     <>
       {landing ? <LandingFocusSection landing={landing} /> : <PracticesSection />}
-      {showsHarness ? <MethodSection /> : null}
+      {showsHarness ? <ProcessSection /> : null}
       {showsSalesforce ? <TeamSection /> : null}
-      {showsHarness ? <OwnHarnessSection /> : null}
+      {landing && isGuide(landing) ? <CompaniesBand /> : null}
     </>
   )
 }
@@ -58,7 +58,6 @@ function App({ pathname }: AppProps = {}) {
         <ContactSection contactNotice={contactNotice} onPrepareDraft={prepareLeadDraft} />
       </main>
       <SiteFooter />
-      <ScrollProgress />
     </div>
   )
 }

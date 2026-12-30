@@ -1,27 +1,24 @@
 .site-footer {
-  border-top: 1px solid var(--line);
+  align-items: end;
+  background: var(--panel);
   display: grid;
   gap: 2.5rem clamp(2rem, 7vw, 8rem);
-  padding: clamp(3rem, 6vw, 5rem) var(--gutter) 2rem;
-}
-
-.site-footer__name p,
-.site-footer__legal {
-  color: var(--foreground-muted);
-}
-
-.site-footer__name p {
-  margin-top: 1.25rem;
+  padding: 0 var(--gutter) clamp(2rem, 4vw, 3.5rem);
 }
 
 .site-footer .logo {
-  height: 8rem;
+  height: clamp(7rem, 11vw, 11rem);
 }
 
 .site-footer__pages {
   display: grid;
-  gap: 0.6rem 2rem;
+  font-weight: 540;
+  gap: 0.7rem 2rem;
   justify-items: start;
+}
+
+.site-footer__legal {
+  color: var(--foreground-muted);
 }
 
 @media (min-width: 640px) {
@@ -32,6 +29,10 @@
 
 @media (min-width: 1024px) {
   .site-footer {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 40rem) 1fr;
+  }
+
+  .site-footer__legal {
+    justify-self: end;
   }
 }

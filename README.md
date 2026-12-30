@@ -4,7 +4,7 @@ The website of Ahzi: Salesforce development and custom AI harnesses for business
 
 ## Stack
 
-React 19, TypeScript and Vite, with plain CSS. React is the only runtime dependency. Every page is rendered to static HTML at build time.
+React 19, TypeScript and Vite, with plain CSS. three.js draws the 3D scenes and is loaded only when one starts. Every page is rendered to static HTML at build time.
 
 ## Commands
 
@@ -23,4 +23,4 @@ GitHub Pages serves the site at `https://ahzi.tech`. Every push to `main` lints,
 
 ## Typeface
 
-Newsreader, self-hosted in `public/fonts/` under the SIL Open Font License 1.1 (`public/fonts/newsreader-OFL.txt`).
+Mona Sans, self-hosted in `public/fonts/` under the SIL Open Font License 1.1 (`public/fonts/mona-sans-OFL.txt`).

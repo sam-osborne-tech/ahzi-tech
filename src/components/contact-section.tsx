@@ -2,8 +2,9 @@ import { siteContent } from '../content/site-content'
 import { bookingOpenedEvent } from '../lib/measurement'
 import { ArrowGlyph } from './arrow-glyph'
 import { LeadIntakeForm } from './lead-intake-form'
+import { LineGround } from './line-ground'
+import { SectionTitle } from './section-title'
 import { Button } from './ui/button'
-import { WrittenTitle } from './written-title'
 
 const { contact } = siteContent
 
@@ -30,15 +31,17 @@ function BookingBlock() {
 export function ContactSection({ contactNotice, onPrepareDraft }: ContactSectionProps) {
   return (
     <section className="contact" id="schedule">
+      <LineGround />
       <div className="contact__lead">
-        <WrittenTitle text={contact.title} />
-        <p data-reveal>{contact.body}</p>
+        <SectionTitle text={contact.title} />
+        <p className="contact__body" data-reveal>
+          {contact.body}
+        </p>
         <BookingBlock />
       </div>
       <div className="contact__form" data-reveal id="contact">
         <LeadIntakeForm
           blockedNotice={contactNotice}
-          formDescription={contact.form.body}
           formTitle={contact.form.title}
           onPrepareDraft={onPrepareDraft}
         />

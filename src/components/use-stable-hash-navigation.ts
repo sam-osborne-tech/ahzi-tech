@@ -1,12 +1,6 @@
 import { useEffect } from 'react'
 
-const headerOffsetPadding = 16
 const layoutSettleDelayMs = 120
-
-function headerOffset() {
-  const header = document.querySelector('header')
-  return (header?.getBoundingClientRect().height ?? 0) + headerOffsetPadding
-}
 
 function scrollCurrentHashIntoView() {
   const encodedTargetId = window.location.hash.slice(1)
@@ -23,12 +17,7 @@ function scrollCurrentHashIntoView() {
   const target =
     document.getElementById(targetId) ??
     document.getElementById(targetId.replace(/-(?:panel|slide)$/, ''))
-  if (!target) return
-
-  window.scrollTo({
-    behavior: 'auto',
-    top: Math.max(target.getBoundingClientRect().top + window.scrollY - headerOffset(), 0),
-  })
+  target?.scrollIntoView({ behavior: 'auto' })
 }
 
 export function useStableHashNavigation() {

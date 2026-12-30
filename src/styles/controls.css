@@ -1,92 +1,101 @@
 .button {
   align-items: center;
-  background: linear-gradient(var(--action-hover), var(--action-hover)) no-repeat 0 100% / 100% 0
-    var(--action);
+  background: var(--action);
+  border: 0;
+  border-radius: 999px;
   color: var(--action-foreground);
+  cursor: pointer;
   display: inline-flex;
   font-size: 1.0625rem;
-  font-weight: 560;
-  gap: 0.75rem;
+  font-stretch: 106%;
+  font-weight: 660;
+  gap: 0.7rem;
+  letter-spacing: -0.01em;
   line-height: 1;
-  padding: 1.15em 1.6em 1.05em;
+  padding: 1.15em 1.65em;
   text-decoration: none;
   transition:
-    background-size var(--dur-2) var(--ease-out),
-    color var(--dur-1);
+    background-color var(--dur-1),
+    transform var(--dur-2) var(--ease-spring);
   white-space: nowrap;
 }
 
+@media (max-width: 400px) {
+  .button {
+    line-height: 1.2;
+    max-width: 100%;
+    padding: 1.05em 1.4em;
+    white-space: normal;
+  }
+}
+
 .button:hover {
-  background-size: 100% 100%;
+  background: var(--action-hover);
 }
 
-.button--outline {
-  background-color: transparent;
-  background-image: linear-gradient(var(--foreground), var(--foreground));
-  box-shadow: inset 0 0 0 1px var(--foreground);
+.button:active {
+  transform: scale(0.96);
+}
+
+.button--quiet {
+  background: var(--panel-raised);
   color: var(--foreground);
-  padding: 0.8em 1.15em 0.7em;
 }
 
-.button--outline:hover {
-  color: var(--background);
+.button--quiet:hover {
+  background: var(--panel-high);
+}
+
+.button--dark {
+  background: var(--ink);
+  color: var(--foreground);
+}
+
+.button--dark:hover {
+  background: var(--panel-raised);
 }
 
 .arrow {
-  height: 0.75em;
-  transition: transform var(--dur-2) var(--ease-out);
-  width: 1.5em;
+  flex: none;
+  height: 0.8em;
+  transition: transform var(--dur-2) var(--ease-spring);
+  width: 1em;
 }
 
 .button:hover .arrow,
 .arrow-link:hover .arrow {
-  transform: translateX(0.4em);
+  transform: translateX(0.28em);
 }
 
 .arrow-link {
   align-items: center;
+  background: none;
+  border: 0;
+  cursor: pointer;
   display: inline-flex;
-  font-weight: 500;
-  gap: 0.75rem;
+  font-weight: 640;
+  gap: 0.6rem;
+  text-align: left;
+  text-decoration: none;
 }
 
 .arrow-link .arrow {
-  color: var(--proof);
+  color: var(--accent, var(--proof));
 }
 
-.link,
-.arrow-link {
-  background: linear-gradient(currentcolor, currentcolor) no-repeat 100% 92% / 0 1px;
+.link {
   text-decoration: none;
-  transition: background-size var(--dur-2) var(--ease-in-out);
+  transition: color var(--dur-1);
 }
 
 .link:hover,
 .arrow-link:hover {
-  background-position: 0 92%;
-  background-size: 100% 1px;
-}
-
-.scroll-progress {
-  height: 2px;
-  inset: 0 0 auto;
-  pointer-events: none;
-  position: fixed;
-  z-index: 25;
-}
-
-.scroll-progress__fill {
-  background: var(--action);
-  display: block;
-  height: 100%;
-  transform-origin: 0 50%;
+  color: var(--accent, var(--proof-strong));
 }
 
 @media (prefers-reduced-motion: reduce) {
   .arrow,
-  .arrow-link,
-  .button,
-  .link {
+  .button {
     transition: none;
   }
 }

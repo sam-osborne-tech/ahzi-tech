@@ -1,29 +1,36 @@
-/* Headlines are written on from left to right. */
-.written-title {
-  display: block;
-}
-
 /* Without script, on paper, or with reduced motion, nothing here applies and every
    block is simply visible. */
+.word {
+  clip-path: inset(-0.15em -0.12em -0.24em);
+  display: inline-block;
+}
+
+.word__in {
+  display: inline-block;
+}
+
 @media screen and (prefers-reduced-motion: no-preference) {
   .reveal-pending {
-    transition: opacity var(--dur-3) var(--ease-out);
+    transition:
+      opacity var(--dur-3) var(--ease-out),
+      transform 1.1s var(--ease-out);
   }
 
   .reveal-pending:not(.reveal-in) {
     opacity: 0;
+    transform: translateY(2.5rem);
   }
 
-  .reveal-pending[data-reveal='write'] {
+  .reveal-pending:is([data-reveal='title'], [data-reveal='play']) {
     opacity: 1;
+    transform: none;
   }
 
-  .reveal-pending > .written-title {
-    clip-path: inset(-0.2em -0.1em -0.3em);
-    transition: clip-path 1.3s var(--ease-in-out);
+  .reveal-pending[data-reveal='title'] .word__in {
+    transition: transform 1.1s var(--ease-out) calc(var(--i) * 60ms);
   }
 
-  .reveal-pending:not(.reveal-in) > .written-title {
-    clip-path: inset(-0.2em 100% -0.3em -0.1em);
+  .reveal-pending[data-reveal='title']:not(.reveal-in) .word__in {
+    transform: translateY(125%);
   }
 }

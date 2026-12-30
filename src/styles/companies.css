@@ -1,0 +1,111 @@
+.companies {
+  --logo: 1.75rem;
+
+  display: grid;
+  gap: 1.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.companies__title {
+  font-size: clamp(1.25rem, 0.6vw + 1.05rem, 1.625rem);
+  font-stretch: 112%;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+}
+
+.companies__list {
+  display: grid;
+  gap: 1.75rem 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.companies__list li {
+  align-items: center;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-rows: calc(var(--logo) * 1.4) auto;
+  justify-items: center;
+}
+
+.companies__product {
+  color: var(--foreground-muted);
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.companies__logo {
+  height: calc(var(--logo) * var(--share, 1));
+  width: auto;
+}
+
+/* The logos have very different shapes, so each gets the height that makes them look
+   the same size. */
+[data-logo='amazon'] {
+  --share: 1.02;
+}
+
+[data-logo='microsoft'] {
+  --share: 0.8;
+}
+
+[data-logo='meta'] {
+  --share: 0.76;
+}
+
+[data-logo='apple'] {
+  --share: 1.32;
+}
+
+[data-logo='salesforce'] {
+  --share: 1.4;
+}
+
+[data-logo='ibm'] {
+  --share: 0.96;
+}
+
+[data-logo='oracle'] {
+  --share: 0.6;
+}
+
+[data-logo='cisco'] {
+  --share: 1.24;
+}
+
+[data-logo='broadcom'] {
+  --share: 0.66;
+}
+
+main > .companies {
+  padding: clamp(3.5rem, 7vw, 6rem) var(--gutter);
+}
+
+@media (min-width: 640px) {
+  .companies {
+    --logo: clamp(1.4rem, 3.2vw, 2rem);
+  }
+
+  .companies__list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .companies {
+    --logo: clamp(1.35rem, 2.15vw, 2.75rem);
+  }
+
+  .companies__list {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero .companies li {
+    animation: hero-rise 1s var(--ease-out) backwards;
+    animation-delay: calc(700ms + var(--i) * 55ms);
+  }
+}

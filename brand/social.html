@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Social Pictures</title>
+    <style>
+      @font-face {
+        font-family: 'Mona Sans';
+        font-stretch: 75% 125%;
+        font-weight: 200 900;
+        src: url('../public/fonts/mona-sans-latin.woff2') format('woff2');
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      body {
+        background: #060606;
+        color: #f6f5f2;
+        font-family: 'Mona Sans', sans-serif;
+        height: 630px;
+        overflow: hidden;
+        position: relative;
+        width: 1200px;
+      }
+
+      body[data-tone='teal'] {
+        background: #78b8ae;
+        color: #0b0c0c;
+      }
+
+      body[data-tone='apricot'] {
+        background: #e6a15a;
+        color: #0b0c0c;
+      }
+
+      h1 {
+        font-size: 84px;
+        font-stretch: 116%;
+        font-weight: 700;
+        left: 64px;
+        letter-spacing: -0.04em;
+        line-height: 0.96;
+        max-width: 640px;
+        position: absolute;
+        text-wrap: balance;
+        top: 60px;
+      }
+
+      p {
+        bottom: 60px;
+        font-size: 34px;
+        font-stretch: 112%;
+        font-weight: 680;
+        left: 64px;
+        letter-spacing: -0.02em;
+        position: absolute;
+      }
+
+      img {
+        height: 640px;
+        object-fit: contain;
+        position: absolute;
+        right: -70px;
+        top: -5px;
+        width: 640px;
+      }
+
+      img[src*='cloud'] {
+        right: 10px;
+        width: 570px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1></h1>
+    <p>ahzi.tech</p>
+    <img alt="" />
+    <script>
+      // One line for each picture in public/: its name, its headline, its art and its ground.
+      const pictures = {
+        'ahzi-social-v2': ['Salesforce Development and Custom AI Harnesses', 'mark', 'black'],
+        'ahzi-salesforce-social': ['Salesforce Development by Top-Tier Engineers', 'cloud', 'black'],
+        'ahzi-business-ai-harness-social': ['Custom AI Harnesses for Businesses', 'rings', 'black'],
+        'ahzi-soap-login-social': ['Salesforce Retires SOAP Login in June 2027', 'cloud', 'black'],
+        'ahzi-login-checker-social': ['See Which Salesforce Connections Stop in 2027', 'cloud', 'black'],
+        'ahzi-login-error-social': ['Fix “SOAP API Login() Is Disabled by Default”', 'cloud', 'black'],
+        'ahzi-skill-safety-social': ['Check an AI Skill Before You Install It', 'rings', 'black'],
+        'ahzi-sop-agent-social': ['Turn an SOP Into an AI Agent', 'rings', 'black'],
+      }
+      const [title, art, tone] = pictures[location.search.slice(1)] ?? pictures['ahzi-social-v2']
+      document.body.dataset.tone = tone
+      document.querySelector('h1').textContent = title
+      document.querySelector('img').src = `../public/scenes/${art}.webp`
+    </script>
+  </body>
+</html>

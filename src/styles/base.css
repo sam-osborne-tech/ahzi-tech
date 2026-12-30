@@ -14,12 +14,18 @@ html {
   text-size-adjust: 100%;
 }
 
+/* A section has a ground of its own, so it stops right at the header. */
+section {
+  scroll-margin-top: -1rem;
+}
+
 body {
   color: var(--foreground);
   font-family: var(--font-text);
-  font-size: clamp(1.125rem, 0.35vw + 1.02rem, 1.3125rem);
-  font-kerning: normal;
-  line-height: 1.5;
+  font-size: clamp(1.0625rem, 0.3vw + 0.98rem, 1.25rem);
+  font-weight: 430;
+  line-height: 1.45;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -29,54 +35,14 @@ ul {
 }
 
 canvas,
+img,
 svg {
   display: block;
 }
 
-/* The middle of every page lies on a softer charcoal, with a hairline where the
-   ground changes. */
-.method,
-.team,
-.own-harness {
-  background: var(--background-soft);
-}
-
-.method,
-.focus + .team,
-.contact {
-  border-top: 1px solid var(--line);
-}
-
-/* The curtain hangs far back. Salesforce is drawn in teal and harnesses in apricot. */
-[data-engraving='drape'] {
-  --engraving: var(--line);
-}
-
-/* The harness has the colours of the logo: teal free ends, and apricot where it is held. */
-[data-engraving='harness'] {
-  --engraving: var(--action-hover);
-  --engraving-free: var(--proof-strong);
-}
-
-[data-engraving='cloud'] {
-  --engraving: var(--proof-strong);
-}
-
-[data-engraving='rings'] {
-  --engraving: var(--action-hover);
-}
-
-/* The lights on the globe stand for people. */
-[data-engraving='globe'] {
-  --engraving-lit: var(--action-hover);
-}
-
-/* The engravings are drawn, and the form is sent, by script. */
-@media (scripting: none) {
-  canvas,
-  .contact__form {
-    display: none;
-  }
+img {
+  height: auto;
+  max-width: 100%;
 }
 
 a {
@@ -92,7 +58,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--proof);
+  outline: 3px solid var(--proof-strong);
   outline-offset: 4px;
 }
 
@@ -106,10 +72,18 @@ p {
 }
 
 .display {
-  font-family: var(--font-display);
-  font-weight: 340;
-  letter-spacing: -0.028em;
-  line-height: 0.98;
+  font-stretch: 116%;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+  text-wrap: balance;
+}
+
+h3 {
+  font-stretch: 112%;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
   text-wrap: balance;
 }
 
@@ -124,10 +98,13 @@ p {
 
 .skip-link {
   background: var(--action);
+  border-radius: 999px;
   color: var(--action-foreground);
+  font-weight: 640;
   left: var(--gutter);
-  padding: 0.6rem 1rem;
+  padding: 0.7rem 1.25rem;
   position: fixed;
+  text-decoration: none;
   top: 0.75rem;
   transform: translateY(-200%);
   z-index: 30;
@@ -137,18 +114,15 @@ p {
   transform: none;
 }
 
-/* On paper there is nothing to scroll or skip to, the light engravings would come
-   out as negatives, and marks the reader never reached have not been drawn. */
-@media print {
-  .scroll-progress,
-  .skip-link,
-  [data-engraving],
-  .marks__board:not([data-live]),
-  .marks__board:not([data-live]) + .marks__readout {
+/* The form is sent by script. */
+@media (scripting: none) {
+  .contact__form {
     display: none;
   }
+}
 
-  .marks__board {
-    filter: brightness(0);
+@media print {
+  .skip-link {
+    display: none;
   }
 }

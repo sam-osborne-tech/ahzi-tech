@@ -53,7 +53,7 @@ function CheckStatus({ check }: { check: Check }) {
 
 function FilePicker({ check, isOver, onExample, onFile }: PickerProps) {
   return (
-    <div className="login-check" data-clears data-over={isOver || undefined}>
+    <div className="login-check" data-over={isOver || undefined}>
       <div className="login-check__box">
         <h2 className="login-check__title">{title}</h2>
         <p className="login-check__note">{formats}</p>

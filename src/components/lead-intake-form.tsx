@@ -18,7 +18,6 @@ import { useHydrated } from './use-hydrated'
 
 type LeadIntakeFormProps = {
   blockedNotice?: string
-  formDescription: string
   formTitle: string
   onPrepareDraft: (mailTo: string) => boolean
 }
@@ -171,21 +170,6 @@ function SelectField({
   )
 }
 
-function FormHeader({
-  description,
-  title,
-}: {
-  description: string
-  title: string
-}) {
-  return (
-    <div>
-      <h3 className="lead-form__title">{title}</h3>
-      <p className="lead-form__intro">{description}</p>
-    </div>
-  )
-}
-
 function IdentityFields({
   errors,
   updateValue,
@@ -200,7 +184,7 @@ function IdentityFields({
       <TextField autoComplete="name" error={errors.name} id="lead-name" label="Name" maxLength={80} name="name" required updateValue={updateValue} value={values.name} />
       <TextField autoComplete="email" error={errors.email} id="lead-email" label="Work email" maxLength={254} name="email" required type="email" updateValue={updateValue} value={values.email} />
       <TextField autoComplete="organization" error={errors.company} id="lead-company" label="Company" maxLength={120} name="company" optional updateValue={updateValue} value={values.company} wide />
-      <SelectField error={errors.system} id="lead-system" label="Where does the work live today?" name="system" options={systemOptions} updateValue={updateValue} value={values.system} />
+      <SelectField error={errors.system} id="lead-system" label="Where is the work today?" name="system" options={systemOptions} updateValue={updateValue} value={values.system} />
     </>
   )
 }
@@ -219,23 +203,20 @@ function WorkflowFields({
       <SelectField error={errors.timing} id="lead-timing" label="When do you want to start?" name="timing" options={timingOptions} updateValue={updateValue} value={values.timing} />
       <div className={wideFieldClassName}>
         <label className={labelClassName} htmlFor="lead-workflow">
-          What do you need built, fixed or written down? <span aria-hidden="true">*</span>
+          What do you need? <span aria-hidden="true">*</span>
         </label>
         <textarea
-          aria-describedby={`lead-workflow-help${errors.workflow ? ' lead-workflow-error' : ''}`}
+          aria-describedby={errors.workflow ? 'lead-workflow-error' : undefined}
           aria-invalid={Boolean(errors.workflow)}
           className={`${controlClassName} lead-form__control--textarea`}
           id="lead-workflow"
           maxLength={1500}
           name="workflow"
           onChange={updateValue('workflow')}
-          placeholder="What happens today, who does it, and where it goes wrong or takes too long."
+          placeholder="What happens today, and where it goes wrong."
           required
           value={values.workflow}
         />
-        <span className="lead-form__hint" id="lead-workflow-help">
-          Name the result you want and the systems involved.
-        </span>
         <FieldError id="lead-workflow-error" message={errors.workflow} />
       </div>
     </>
@@ -396,13 +377,13 @@ function statusMessage(
     return `${rejectionMessage || 'The form was not accepted.'} Check your details, then try again.`
   }
   if (submissionState === 'sending') {
-    return 'Sending your details to Ahzi.'
+    return 'Sending.'
   }
   if (submissionState === 'sent') {
-    return 'Sent. Your details are in the Ahzi inbox. Ahzi will reply to your work email.'
+    return 'Sent. We will answer at your work email.'
   }
   if (submissionState === 'prepared') {
-    return 'The form could not be delivered, so an email draft is ready instead. Send that email to reach Ahzi.'
+    return 'The form could not be delivered, so an email draft is ready instead. Send that email to reach us.'
   }
   return ''
 }
@@ -442,20 +423,14 @@ function SubmissionFeedback({
 function PrivacyNote() {
   return (
     <p className="lead-form__privacy">
-      Your details go to Ahzi’s own Google Workspace, not to a form service. This browser tab
-      remembers the first page you opened here and the site or campaign link that led to it. Both
-      are sent with the form. If the form cannot be delivered, an email draft opens on your device
-      instead.
-      {countsVisits
-        ? ' Umami counts visits to this site without cookies. It does not receive what you write here.'
-        : null}
+      This goes to our own inbox, with the page you came in on and the link that brought you.
+      {countsVisits ? ' Umami counts visits without cookies and never sees what you write.' : null}
     </p>
   )
 }
 
 export function LeadIntakeForm({
   blockedNotice,
-  formDescription,
   formTitle,
   onPrepareDraft,
 }: LeadIntakeFormProps) {
@@ -480,7 +455,7 @@ export function LeadIntakeForm({
       onSubmit={(event) => void handleSubmit(event)}
       ref={formRef}
     >
-      <FormHeader description={formDescription} title={formTitle} />
+      <h3 className="lead-form__title">{formTitle}</h3>
 
       <div className="lead-form__grid">
         <IdentityFields
@@ -505,7 +480,7 @@ export function LeadIntakeForm({
         disabled={!canSend}
         type="submit"
       >
-        Send It to Ahzi
+        Send It
       </button>
 
       <SubmissionFeedback

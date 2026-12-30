@@ -1,13 +1,9 @@
-import type { Box } from './clearing'
 import type { Line, Surface } from './engraving'
 
-// The plate a surface is made for, the box on it that the drawing has to itself, and
-// the words the drawing is built around.
+// The plate a surface is made for.
 export type Site = {
-  bounds: Box
   gap: number
   height: number
-  stations: readonly Box[]
   width: number
 }
 

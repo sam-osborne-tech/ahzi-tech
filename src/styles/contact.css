@@ -1,30 +1,50 @@
 .contact {
+  background: var(--panel);
+  border-radius: var(--radius-3) var(--radius-3) 0 0;
   display: grid;
-  gap: 4rem clamp(2rem, 7vw, 8rem);
-  padding: var(--section) var(--gutter);
+  gap: 3rem clamp(2rem, 6vw, 7rem);
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(4rem, 8vw, 8rem) var(--gutter);
 }
 
-.contact__lead h2 {
-  font-size: clamp(2.8rem, 6.6vw, 7.75rem);
+.contact__lead {
+  align-content: start;
+  display: grid;
+  gap: 1.75rem;
 }
 
-.contact__lead > p {
+.contact__lead .display {
+  font-size: clamp(3.25rem, 8vw, 9rem);
+}
+
+.contact__body {
   font-size: clamp(1.1875rem, 0.6vw + 1rem, 1.4375rem);
-  margin-top: 1.75rem;
-  max-width: 29em;
+  max-width: 25em;
 }
 
 .contact__booking {
-  margin-top: 2.25rem;
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 1.5rem;
+}
+
+.contact__booking .button {
+  font-size: 1.1875rem;
 }
 
 .contact__booking p {
   color: var(--foreground-muted);
-  margin-top: 1rem;
+}
+
+.contact__form {
+  background: var(--panel-raised);
+  border-radius: var(--radius-3);
+  padding: clamp(1.4rem, 3vw, 2.75rem);
 }
 
 @media (min-width: 1024px) {
   .contact {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   }
 }

@@ -1,35 +1,20 @@
 // Draws a surface the way an engraver does: parallel lines that bend with the
 // form and swell or thin with the light that falls on it.
 
-// One line of the plate: how high the surface is at every sample, how much of the line is
-// printed over in the second ink, and how dark the surface itself is, from 0 to 1.
+// One line of the plate: how high the surface is at every sample, and how much of the
+// line is printed over in the second ink.
 export type Line = {
   heights: Float32Array
   lit: Float32Array
   sample: number
-  tone: Float32Array
 }
 
-// Where the pointer is on the plate, and how much of its push is felt, from 0 to 1.
-export type Touch = {
-  force: number
-  x: number
-  y: number
-}
-
-// `presenceAt` is how strongly a whole line is cut, from 0 to 1. `blend` is the height at
-// which the ink of the free ends starts to turn into the main ink, and where it is done.
 export type Surface = {
-  blend?: readonly [from: number, to: number]
   fillLine: (y: number, line: Line) => void
-  prepare: (time: number, touch: Touch) => void
-  presenceAt?: (y: number) => number
+  prepare: (time: number) => void
 }
 
 type AtPoint = (x: number, y: number) => number
-
-// How strongly a line is cut at a point, from 0 (not at all) to 1.
-export type Taper = AtPoint
 
 // `shade` is the least and the most ink a line lays down, as a share of the space
 // between it and the line above, and `ground` is its share where the plate is flat.
@@ -65,7 +50,7 @@ type LineBuffers = Line & {
 
 export type Inks = {
   lit: string
-  plain: CanvasGradient | string
+  plain: string
 }
 
 export type Subject = {
@@ -73,7 +58,6 @@ export type Subject = {
   inks: Inks
   plate: Plate
   surface: Surface
-  taper: Taper
 }
 
 // `finest` is the width below which a line would print as dashes.
@@ -85,7 +69,6 @@ export type EngravingView = {
   lightX: number
   lightY: number
   time: number
-  touch: Touch
   width: number
 }
 
@@ -142,7 +125,6 @@ export function createBuffers(width: number, sample: number): LineBuffers {
     lit: new Float32Array(count),
     middle: new Float32Array(count),
     sample,
-    tone: new Float32Array(count).fill(1),
   }
 }
 
@@ -189,7 +171,7 @@ function unbroken(leap: number, { sample }: Plate) {
 // How wide a line is cut at one sample, given the space it has there. Lines crowd
 // together without ever filling in.
 function cutWidth({ buffers, plate }: Subject, view: EngravingView, k: number, space: number) {
-  const { above, heights, tone } = buffers
+  const { above, heights } = buffers
   const height = heights[k]
   const ahead = heights[Math.min(k + 1, heights.length - 1)]
   const behind = heights[Math.max(k - 1, 0)]
@@ -197,25 +179,22 @@ function cutWidth({ buffers, plate }: Subject, view: EngravingView, k: number, s
   const slopeY = (height - above[k]) / view.gap
   const leap = Math.max(Math.abs(ahead - height), Math.abs(height - behind))
   const bright = brightness(slopeX, slopeY, view)
-  const share = height === 0 ? plate.ground : inkShare(bright, plate) * tone[k]
+  const share = height === 0 ? plate.ground : inkShare(bright, plate)
   return Math.max(share * space, plate.hairline) * unbroken(leap, plate)
 }
 
-// How wide a line prints at one sample. It thins out beside words, and a signal on it
-// keeps it wide.
+// How wide a line prints at one sample. A signal on it keeps it wide.
 function printWidth(subject: Subject, view: EngravingView, k: number, space: number) {
-  const { buffers, plate, taper } = subject
-  const { lit, middle, sample } = buffers
+  const { buffers, plate } = subject
   const width = space > 0 ? cutWidth(subject, view, k, space) : 0
-  return Math.max(width * taper(k * sample, middle[k]), lit[k] * plate.signal)
+  return Math.max(width, buffers.lit[k] * plate.signal)
 }
 
 // Finds where one line runs and how wide it is at every sample. A line ends where it
 // gets too fine to print, and an empty plate has no lines at all.
 function shapeLine(subject: Subject, view: EngravingView, y: number) {
-  const { buffers, plate, surface } = subject
+  const { buffers, plate } = subject
   const { above, bright, half, heights, lit, middle } = buffers
-  const presence = surface.presenceAt?.(y) ?? 1
   half.fill(0)
   bright.fill(0)
   for (let k = 0; k < heights.length; k += 1) {
@@ -224,7 +203,7 @@ function shapeLine(subject: Subject, view: EngravingView, y: number) {
     const rise = bend(heights[k], plate)
     const space = Math.min(view.gap + bend(above[k], plate) - rise, view.gap * maxSpread)
     middle[k] = y - rise
-    const weight = printWidth(subject, view, k, space) * presence
+    const weight = printWidth(subject, view, k, space)
     if (weight < view.finest) continue
 
     half[k] = weight / 2
@@ -291,7 +270,7 @@ function engrave(pen: Pen, subject: Subject, view: EngravingView) {
   const first = -Math.ceil(plate.overscan / view.gap) * view.gap
   const rows = Math.ceil((view.height + plate.overscan - first) / view.gap) + 1
 
-  surface.prepare(view.time, view.touch)
+  surface.prepare(view.time)
   surface.fillLine(first - view.gap, buffers)
   buffers.above.set(buffers.heights)
   for (let row = 0; row < rows; row += 1) {

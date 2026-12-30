@@ -1,0 +1,44 @@
+/* The page may give a scene any size. Without one it fills its column in its own shape. */
+:where(.still) {
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+
+:where(.scene) {
+  position: relative;
+  width: 100%;
+}
+
+:where(.scene-mark) {
+  aspect-ratio: 2 / 3;
+}
+
+:where(.scene-globe) {
+  aspect-ratio: 1;
+}
+
+/* The picture and the canvas lie in one frame. Both keep the whole object in sight. */
+.scene-picture,
+.scene-canvas {
+  display: block;
+  height: 100%;
+  inset: 0;
+  max-width: none;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+}
+
+.scene-picture {
+  object-fit: contain;
+  object-position: center;
+}
+
+.still-mark {
+  object-position: bottom;
+}
+
+.scene[data-live] > .scene-picture {
+  visibility: hidden;
+}

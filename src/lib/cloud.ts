@@ -1,6 +1,5 @@
 import { byPoint, smooth } from './engraving'
 import type { SurfaceFactory } from './surfaces'
-import { cloudTurns } from './turns'
 
 type Puff = readonly [x: number, y: number, radius: number]
 
@@ -15,6 +14,7 @@ type Signal = {
 const base = 0.31
 const baseSoftness = 0.1
 const crossing = 2
+const duration = 2300
 const landing = 0.045
 const lines = [0.4, 0.6, 0.31, 0.52, 0.46, 0.67, 0.36, 0.56]
 const puffs: readonly Puff[] = [
@@ -32,9 +32,9 @@ const tail = 0.42
 
 // How far the cloud has swelled from the signals that have just reached it.
 function swellAt(time: number) {
-  const turn = time / cloudTurns.duration
+  const turn = time / duration
   const since = turn % 1
-  return turn < cloudTurns.lag ? 0 : landing * smooth(0, 0.08, since) * Math.exp(-4 * since)
+  return turn < 1 ? 0 : landing * smooth(0, 0.08, since) * Math.exp(-4 * since)
 }
 
 function breathe(time: number): Puff[] {
@@ -56,9 +56,9 @@ function highestPuff(cloud: readonly Puff[], x: number, y: number) {
 }
 
 // Two signals set out every turn, one from each side, and take two turns to cross. They
-// pass each other in the middle of the cloud, which is when their item lights up.
+// pass each other in the middle of the cloud.
 function signalsAt(time: number, height: number): Signal[] {
-  const turn = time / cloudTurns.duration
+  const turn = time / duration
   return Array.from({ length: crossing }, (_, back) => Math.floor(turn) - back)
     .filter((sent) => sent >= 0)
     .flatMap((sent) =>

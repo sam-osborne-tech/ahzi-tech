@@ -1,27 +1,17 @@
-/* Contact form. */
 .lead-form {
   container-type: inline-size;
   display: grid;
-  gap: 2rem;
+  gap: 1.5rem;
   grid-template-columns: minmax(0, 1fr);
 }
 
 .lead-form__title {
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 400;
-  line-height: 1.2;
-}
-
-.lead-form__intro {
-  color: var(--foreground-muted);
-  font-size: 1rem;
-  margin-top: 0.75rem;
+  font-size: clamp(1.625rem, 2.2vw, 2.25rem);
 }
 
 .lead-form__grid {
   display: grid;
-  gap: 2rem 2.5rem;
+  gap: 1.1rem 1rem;
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -36,99 +26,87 @@
 }
 
 .lead-form__label {
-  color: var(--foreground-muted);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  line-height: 1.4;
-  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  font-weight: 580;
+  line-height: 1.35;
+  margin-bottom: 0.45rem;
 }
 
 .lead-form__control {
   appearance: none;
-  background: transparent;
+  background-color: var(--stage);
   border: 0;
-  border-bottom: 1px solid var(--field-border);
-  border-radius: 0;
+  border-radius: var(--radius-1);
+  box-shadow: inset 0 0 0 2px transparent;
   font-size: 1.0625rem;
-  padding: 0.65rem 0;
-  transition: border-color var(--dur-1);
+  line-height: 1.35;
+  padding: 0.95rem 1.05rem;
+  transition:
+    background-color var(--dur-1),
+    box-shadow var(--dur-1);
   width: 100%;
 }
 
+.lead-form__control:hover {
+  background-color: var(--background);
+}
+
 .lead-form__control::placeholder {
-  color: var(--foreground-muted);
+  color: var(--foreground-faint);
   opacity: 1;
 }
 
 .lead-form__control:focus {
-  border-bottom-color: var(--proof);
-  box-shadow: 0 1px 0 var(--proof);
+  background-color: var(--background);
+  box-shadow: inset 0 0 0 2px var(--proof);
+  outline: none;
 }
 
-/* A field that is wrong stays marked while it has focus. The outline still
-   shows where the keyboard is. */
+/* A field that is wrong stays marked while it has focus. */
 .lead-form__control[aria-invalid='true'] {
-  border-bottom-color: var(--action);
+  box-shadow: inset 0 0 0 2px var(--action);
 }
 
-.lead-form__control[aria-invalid='true']:focus {
-  box-shadow: 0 1px 0 var(--action);
-}
-
-/* Browsers paint their own fill behind an autofilled value. Clipping it to the
-   letters keeps the field open like the others. */
+/* Browsers paint their own fill behind an autofilled value. */
 input.lead-form__control:autofill {
-  background-clip: text;
+  box-shadow: inset 0 0 0 5rem var(--stage);
   -webkit-text-fill-color: var(--foreground);
 }
 
-/* The chevron is two 1px strokes that meet at the bottom, softened by half a
-   pixel on each side so the diagonals stay smooth. */
 .lead-form__control--select {
-  --chevron-stroke:
-    transparent calc(50% - 1px), var(--foreground) calc(50% - 0.5px) calc(50% + 0.5px),
-    transparent calc(50% + 1px);
-
-  background-image:
-    linear-gradient(45deg, var(--chevron-stroke)),
-    linear-gradient(-45deg, var(--chevron-stroke));
-  background-position:
-    right 0.375rem center,
-    right center;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9' fill='%23f6f5f2'%3E%3Cpath d='M1.1 1.1a1.500 1.500 0 0 1 2.100 0L7 4.900l3.800-3.800a1.500 1.500 0 0 1 2.100 2.100L8.060 8.060a1.500 1.500 0 0 1-2.120 0L1.100 3.200a1.500 1.500 0 0 1 0-2.100Z'/%3E%3C/svg%3E");
+  background-position: right 1.05rem center;
   background-repeat: no-repeat;
-  background-size: 0.375rem 0.375rem;
-  padding-right: 1.75rem;
+  background-size: 0.85rem;
+  padding-right: 2.75rem;
   text-overflow: ellipsis;
 }
 
 .lead-form__control--textarea {
-  min-height: 8rem;
+  min-height: 8.5rem;
   resize: vertical;
 }
 
-.lead-form__hint,
 .lead-form__error {
-  color: var(--foreground-muted);
+  color: var(--action-hover);
   font-size: 0.9375rem;
-  line-height: 1.4;
-  margin-top: 0.5rem;
-}
-
-.lead-form__error {
-  color: var(--action);
+  font-weight: 560;
+  line-height: 1.35;
+  margin-top: 0.45rem;
 }
 
 .lead-form__submit {
   background: var(--action);
   border: 0;
-  border-radius: 0;
+  border-radius: 999px;
   color: var(--action-foreground);
   cursor: pointer;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-size: 1.0625rem;
+  font-stretch: 106%;
+  font-weight: 660;
   justify-self: start;
-  line-height: 1.25;
-  padding: 1.1rem 1.75rem 0.9rem;
+  line-height: 1;
+  padding: 1.15em 1.9em;
   transition: background-color var(--dur-1);
 }
 
@@ -142,40 +120,30 @@ input.lead-form__control:autofill {
 }
 
 .lead-form__status {
-  border-top: 1px solid var(--line);
-  font-size: 1rem;
-  padding-top: 1.5rem;
+  background: var(--stage);
+  border-radius: var(--radius-1);
+  font-weight: 560;
+  padding: 1rem 1.15rem;
 }
 
 .lead-form__status[role='alert'] {
-  color: var(--action);
+  background: var(--action);
+  color: var(--action-foreground);
 }
 
 .lead-form__link {
   text-underline-offset: 0.2em;
 }
 
-.lead-form__link:hover {
-  color: var(--action);
-}
-
 .lead-form__privacy {
   color: var(--foreground-muted);
-  font-size: 0.875rem;
-  max-width: 36rem;
+  font-size: 0.9375rem;
+  max-width: 34em;
 }
 
-@media (min-width: 720px) {
+@container (min-width: 34rem) {
   .lead-form__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Where the form gets only half a laptop screen, a paired select is too narrow
-   for its longest option, so the two selects stack. */
-@container (max-width: 37.5rem) {
-  .lead-form__field:has(select) {
-    grid-column: 1 / -1;
   }
 }
 

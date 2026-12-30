@@ -1,71 +1,75 @@
-.practices {
+/* Each practice lies on its own colour, and that colour grows to the edges of the window
+   as it scrolls in. */
+.practice,
+.focus {
+  background: var(--proof);
+  color: var(--ink);
   display: grid;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(4rem, 8.5vw, 8.5rem) var(--gutter) clamp(4rem, 8vw, 8rem);
 }
 
-.practice {
-  --practice-ink: var(--proof-strong);
-
-  display: grid;
-  grid-template-rows: auto 1fr;
-  position: relative;
+[data-practice='harness'] {
+  --accent: var(--action);
 }
 
-.practice__engraving {
-  height: clamp(19rem, 56svh, 40rem);
-  width: 100%;
+:is(.practice, .focus)[data-practice='harness'] {
+  background: var(--action);
 }
 
-.practice__copy {
-  align-content: start;
+.practice .film,
+.focus .film {
+  justify-self: center;
+  width: min(100%, 78rem);
+}
+
+.practice__words {
   display: grid;
-  gap: 1.75rem;
-  justify-items: start;
-  padding: clamp(2rem, 4vw, 3.5rem) var(--gutter) clamp(4rem, 8vw, 7rem);
+  gap: 1.75rem clamp(2rem, 6vw, 7rem);
 }
 
 .practice__title {
-  font-size: clamp(2.6rem, 5.1vw, 6rem);
+  font-size: clamp(2.75rem, 8.2vw, 9rem);
 }
 
-.practice__body {
-  max-width: 27em;
-}
-
-.practice__items {
-  color: var(--foreground-muted);
+.practice__more {
   display: grid;
-  gap: 0.4rem;
-  max-width: 27em;
+  gap: 1.75rem;
+  justify-items: start;
 }
 
-.practice__items li {
-  transition: color var(--dur-3) var(--ease-out);
+.practice__more p {
+  font-size: clamp(1.1875rem, 0.7vw + 1rem, 1.5625rem);
+  font-weight: 520;
+  line-height: 1.32;
+  max-width: 24em;
 }
 
-.practice__items [data-lit] {
-  color: var(--practice-ink);
-  transition-duration: var(--dur-1);
+@media (min-width: 1024px) {
+  .practice__words {
+    align-items: end;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
 }
 
-.practice + .practice {
-  --practice-ink: var(--action-hover);
+@supports (animation-timeline: view()) {
+  @media screen and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .practice,
+    .focus {
+      animation: colour-opens linear both;
+      animation-range: entry 0% entry 90%;
+      animation-timeline: view();
+    }
+  }
 }
 
-@media (min-width: 900px) {
-  .practices {
-    grid-template-columns: 1fr 1fr;
+@keyframes colour-opens {
+  from {
+    clip-path: inset(0 var(--gutter) 0 round var(--radius-3) var(--radius-3) 0 0);
   }
 
-  .practice__copy {
-    padding-right: clamp(2rem, 4vw, 4rem);
-  }
-
-  .practice + .practice {
-    border-left: 1px solid var(--line-strong);
-  }
-
-  .practice + .practice .practice__copy {
-    padding-left: clamp(2rem, 4vw, 4rem);
-    padding-right: var(--gutter);
+  to {
+    clip-path: inset(0 0 0 round 0);
   }
 }

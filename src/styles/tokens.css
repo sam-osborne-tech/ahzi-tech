@@ -1,61 +1,59 @@
 @font-face {
   font-display: swap;
-  font-family: Newsreader;
+  font-family: 'Mona Sans';
+  font-stretch: 75% 125%;
   font-style: normal;
-  font-weight: 200 800;
-  src: url('/fonts/newsreader-latin.woff2') format('woff2');
+  font-weight: 200 900;
+  src: url('/fonts/mona-sans-latin.woff2') format('woff2');
 }
 
 :root {
   color-scheme: dark;
 
+  /* The ground and the solid surfaces that lie on it, darkest first. */
   --background: #060606;
-  --background-soft: #0d0d0d;
-  --surface-raised: #171717;
-  --foreground: #f5f5f5;
-  --foreground-muted: #c7c7c7;
-  --line: rgb(255 255 255 / 9%);
-  --line-strong: rgb(255 255 255 / 16%);
-  --field-border: #686868;
-  --engraving: var(--foreground-muted);
-  --engraving-lit: var(--foreground);
+  --stage: #0f1010;
+  --panel: #171919;
+  --panel-raised: #222525;
+  --panel-high: #2f3333;
+  --foreground: #f6f5f2;
+  --foreground-muted: #c4c7c4;
+  --foreground-faint: #969b98;
 
+  /* The light ground, and what is written on it and on the two colours. */
+  --paper: #f3f1ec;
+  --paper-deep: #e2dfd7;
+  --ink: #0b0c0c;
+  --ink-muted: #3f4442;
+
+  /* The owner's two colours, each with a bright, a deep and a night shade. */
   --action: #e6a15a;
-  --action-hover: #f0b36d;
-  --action-foreground: #050505;
+  --action-hover: #f3b878;
+  --action-deep: #55331a;
+  --action-night: #21140b;
+  --action-foreground: #140b04;
   --proof: #78b8ae;
-  --proof-strong: #9acdc5;
+  --proof-strong: #a4dad1;
+  --proof-deep: #1d4a45;
+  --proof-night: #0b211f;
+  --proof-foreground: #051210;
 
   --font-code: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --font-display: Newsreader, 'Sitka Display', Georgia, serif;
-  --font-text: Newsreader, 'Sitka Text', Georgia, serif;
+  --font-text: 'Mona Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
   --dur-1: 180ms;
   --dur-2: 420ms;
   --dur-3: 900ms;
 
+  --radius-1: 0.625rem;
+  --radius-2: 1.125rem;
+  --radius-3: clamp(1.5rem, 2.6vw, 2.5rem);
+  --shadow-panel: 0 2.5rem 5rem -1.5rem rgb(0 0 0 / 70%), 0 0.75rem 1.5rem -0.5rem rgb(0 0 0 / 55%);
+
   --gutter: clamp(1.25rem, 4vw, 4rem);
   --header: 4.75rem;
-  --section: clamp(5.5rem, 13vw, 12rem);
-}
-
-/* A printed page is black on white. */
-@media print {
-  :root {
-    color-scheme: light;
-    --background: #fff;
-    --background-soft: #fff;
-    --surface-raised: #fff;
-    --foreground: #000;
-    --foreground-muted: #333;
-    --line: #ccc;
-    --line-strong: #999;
-    --action: #000;
-    --action-hover: #000;
-    --action-foreground: #fff;
-    --proof: #000;
-    --proof-strong: #000;
-  }
+  --section: clamp(5rem, 11vw, 10rem);
 }

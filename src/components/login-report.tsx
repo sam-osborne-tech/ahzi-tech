@@ -34,7 +34,7 @@ function CopyButton({ report }: Pick<ReportProps, 'report'>) {
   }
 
   return (
-    <button className="button button--outline" onClick={() => void copy()} type="button">
+    <button className="button button--quiet" onClick={() => void copy()} type="button">
       <span aria-live="polite">{label}</span>
     </button>
   )
@@ -88,7 +88,7 @@ function Account({ account }: { account: EndingAccount }) {
   return (
     <li>
       <h3>{account.username}</h3>
-      <dl className="focus__rows">
+      <dl className="rows">
         {rowsOf(account).map(({ detail, isUrgent, term }) => (
           <div className={isUrgent ? 'login-report__urgent' : undefined} key={term}>
             <dt>{term}</dt>
@@ -115,8 +115,8 @@ export function LoginReportSection({ isExample, report }: ReportProps) {
   }, [report])
 
   return (
-    <section className="focus login-report" id="report">
-      <div className="focus__lead">
+    <section className="guide login-report" id="report">
+      <div className="login-report__lead">
         <h2 className="display" ref={headingRef} tabIndex={-1}>
           {headingOf(report)}
         </h2>
@@ -132,7 +132,7 @@ export function LoginReportSection({ isExample, report }: ReportProps) {
           </p>
         )}
       </div>
-      <ul className="focus__points">
+      <ul className="guide__points">
         {report.accounts.map((account) => (
           <Account
             account={account}

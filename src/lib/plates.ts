@@ -1,16 +1,12 @@
 import { createCloud } from './cloud'
 import type { Plate } from './engraving'
-import { createGlobe, relief, tilt } from './globe'
-import { createHarness } from './harness'
 import { createRings } from './rings'
 import { createDrape, type SurfaceFactory } from './surfaces'
 
-export type EngravingKind = 'cloud' | 'drape' | 'globe' | 'harness' | 'rings'
+export type EngravingKind = 'cloud' | 'drape' | 'rings'
 
-// `clears` leaves room for the words that share the plate. `still` is the moment that
-// is drawn when nothing may move.
+// `still` is the moment that is drawn when nothing may move.
 export type PlatePlan = {
-  clears?: boolean
   createSurface: SurfaceFactory
   gap: number
   plate: Plate
@@ -35,7 +31,6 @@ export const plans: Record<EngravingKind, PlatePlan> = {
     still: 0,
   },
   drape: {
-    clears: true,
     createSurface: createDrape,
     gap: 8,
     plate: {
@@ -50,38 +45,6 @@ export const plans: Record<EngravingKind, PlatePlan> = {
       signal: 0,
     },
     still: 5000,
-  },
-  globe: {
-    createSurface: createGlobe,
-    gap: 6,
-    plate: {
-      contrast: 1.3,
-      edge: 0,
-      ground: 0.12,
-      hairline: 0.2,
-      lift: -Math.sin(tilt) / relief,
-      overscan: 0,
-      sample: 3,
-      shade: [0.1, 0.86],
-      signal: 4,
-    },
-    still: 5000,
-  },
-  harness: {
-    createSurface: createHarness,
-    gap: 3,
-    plate: {
-      contrast: 2.2,
-      edge: 6,
-      ground: 0,
-      hairline: 0.25,
-      lift: 0.4,
-      overscan: 0,
-      sample: 2,
-      shade: [0.06, 0.9],
-      signal: 0,
-    },
-    still: 9400,
   },
   rings: {
     createSurface: createRings,

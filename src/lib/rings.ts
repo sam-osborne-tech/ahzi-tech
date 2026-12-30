@@ -1,6 +1,5 @@
 import { smooth, type Line } from './engraving'
 import type { SurfaceFactory } from './surfaces'
-import { itemAt, ringTurns } from './turns'
 
 type Point = readonly [x: number, y: number]
 
@@ -16,6 +15,7 @@ type Rings = {
 }
 
 const count = 3
+const duration = 2800
 const fullTurn = Math.PI * 2
 const lightTurns = 1.2
 const reach = 0.2
@@ -61,12 +61,12 @@ function engrave(rings: Rings, y: number, { heights, lit, sample }: Line) {
 }
 
 function ringsAt(time: number, size: number, middle: Point): Rings {
-  const share = (time / ringTurns.duration) % 1
+  const share = (time / duration) % 1
   return {
     centres: centresAt(time * turning, size, middle),
     clear: (tubeRadius + tubeClearance) * size,
     head: share * lightTurns * fullTurn - Math.PI / 2,
-    lit: itemAt(time, ringTurns),
+    lit: Math.floor(time / duration) % count,
     power: smooth(0, 0.14, share) * (1 - smooth(0.78, 1, share)),
     radius: ringRadius * size,
     tube: tubeRadius * size,

@@ -1,0 +1,2158 @@
+/* The films. A window is a dark slab. What comes from outside lies on it as paper, what
+   belongs to the harness or needs a person is apricot enamel, and Salesforce is teal.
+   Sizes are in em, so a window scales as one piece. */
+.film,
+.run-card {
+  --sheet: var(--paper, #f3f1ec);
+  --sheet-deep: var(--paper-deep, #e2dfd7);
+  --sheet-ink: var(--ink, #0b0c0c);
+  --sheet-muted: var(--ink-muted, #3f4442);
+
+  --enamel-action: linear-gradient(
+    174deg,
+    var(--action-hover),
+    var(--action) 46%,
+    color-mix(in oklab, var(--action), var(--action-deep) 14%)
+  );
+  --enamel-proof: linear-gradient(
+    174deg,
+    color-mix(in oklab, var(--proof), var(--proof-strong) 62%),
+    var(--proof) 52%,
+    color-mix(in oklab, var(--proof), var(--proof-deep) 12%)
+  );
+  --metal: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--panel-high), var(--foreground) 12%),
+    var(--panel-high) 42%,
+    var(--panel-raised)
+  );
+  --slab: linear-gradient(168deg, var(--panel-raised), var(--panel) 38%, var(--stage));
+  --sheet-face: linear-gradient(172deg, #fff, var(--sheet) 34%, var(--sheet-deep));
+
+  --lands: cubic-bezier(0.22, 1.24, 0.36, 1);
+  --clamps: cubic-bezier(0.5, 0, 0.2, 1.3);
+
+  font-family: var(--font-text);
+  font-weight: 450;
+  letter-spacing: -0.005em;
+  line-height: 1.32;
+  text-align: start;
+}
+
+.film {
+  container: film / inline-size;
+  margin-inline: auto;
+  width: min(100%, 78rem);
+}
+
+.film .icon,
+.run-card .icon {
+  display: block;
+  flex: none;
+  height: 1em;
+  width: 1em;
+}
+
+.film__window {
+  background: var(--slab);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-panel);
+  color: var(--foreground);
+  display: grid;
+  font-size: clamp(0.9375rem, 0.5rem + 0.82cqi, 1.125rem);
+  grid-template: 'tabs foot' auto 'scenes scenes' auto / minmax(0, 1fr) auto;
+  isolation: isolate;
+  overflow: clip;
+  position: relative;
+}
+
+.film__scenes {
+  display: grid;
+  grid-area: scenes;
+  position: relative;
+}
+
+.film-name {
+  font-size: 1.06em;
+  font-stretch: 110%;
+  font-weight: 660;
+  letter-spacing: -0.018em;
+  line-height: 1.15;
+}
+
+.film-face {
+  align-items: center;
+  background: var(--sheet-ink);
+  border-radius: 50%;
+  color: var(--foreground);
+  display: inline-flex;
+  flex: none;
+  font-size: 0.95em;
+  font-stretch: 108%;
+  font-weight: 700;
+  height: 2.85em;
+  justify-content: center;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  width: 2.85em;
+}
+
+.film-check {
+  align-items: center;
+  background: var(--action);
+  border-radius: 50%;
+  color: var(--action-foreground);
+  display: inline-flex;
+  flex: none;
+  height: 1.45em;
+  justify-content: center;
+  width: 1.45em;
+}
+
+.film-check .icon {
+  height: 0.95em;
+  width: 0.95em;
+}
+
+/* The tabs. The chosen one fills up while its run plays. */
+.film-tabs {
+  display: flex;
+  gap: 0.3em;
+  grid-area: tabs;
+  justify-self: start;
+  padding: 1.1em 1.1em 0.9em;
+}
+
+.film-tab {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 99em;
+  color: var(--foreground-muted);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-stretch: 106%;
+  font-weight: 640;
+  gap: 0.5em;
+  isolation: isolate;
+  overflow: clip;
+  padding: 0.78em 1.15em;
+  position: relative;
+  transition: background-color var(--dur-1), color var(--dur-1);
+  white-space: nowrap;
+}
+
+.film-tab:hover {
+  background: var(--panel-high);
+  color: var(--foreground);
+}
+
+.film-tab[aria-selected='true'] {
+  background: color-mix(in oklab, var(--sheet), var(--sheet-ink) 24%);
+  color: var(--sheet-ink);
+}
+
+.film-tab__spent {
+  background: var(--sheet);
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  transform: translateX(-100%);
+  z-index: -1;
+}
+
+.film-tab[aria-selected='true'] .film-tab__spent {
+  opacity: 1;
+  transform: translateX(calc((var(--spent) - 1) * 100%));
+}
+
+.film__foot {
+  align-items: center;
+  color: var(--foreground-faint);
+  display: flex;
+  font-size: 0.86em;
+  gap: 1.1em;
+  grid-area: foot;
+  padding: 1em 1.3em 0.9em 0;
+}
+
+.film-pause {
+  align-items: center;
+  background: var(--panel-high);
+  border: 0;
+  border-radius: 99em;
+  color: var(--foreground);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 640;
+  gap: 0.55em;
+  height: 2.75em;
+  justify-content: center;
+  min-width: 6.4em;
+  padding: 0 1.1em;
+  transition: background-color var(--dur-1);
+}
+
+.film-pause:hover {
+  background: color-mix(in oklab, var(--panel-high), var(--foreground) 14%);
+}
+
+.film-pause .icon {
+  height: 0.85em;
+  width: 0.85em;
+}
+
+/* One run. All five lie on top of each other, so the window has the height of the tallest
+   one at every width. The variables are the places of its parts on their way. */
+.film-scene {
+  --below: 26em;
+  --near: translate(calc(50cqi - 12.5em), 1.7em) scale(1.56);
+  --low: translateY(5.7em);
+  --held: none;
+  --alone: translateX(31%) scale(1.12) perspective(70em);
+  --away: translateX(48em) scale(1.12) perspective(70em) rotateY(-48deg) rotate(4deg);
+  --unlocked: translateX(20em) perspective(70em) rotateY(-54deg) rotate(4deg);
+  --sunk: 13em;
+  --lit: 1;
+  --lit-rules: 0.235;
+  --lit-skills: 0.54;
+  --lit-hooks: 0.845;
+
+  display: grid;
+  gap: 2em;
+  grid-area: 1 / 1;
+  grid-template-columns: minmax(0, 22em) minmax(0, 1fr);
+  padding: 0.3em 1.5em 1.5em;
+}
+
+.film-scene:not([data-done~='request']) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.film-work {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  position: relative;
+}
+
+/* The request, as it came in. */
+.film-request {
+  background: var(--sheet-face);
+  border-radius: 1.4em;
+  box-shadow: 0 1.6em 2.6em -1.2em rgb(0 0 0 / 85%);
+  color: var(--sheet-ink);
+  padding: 1.2em 1.4em 1.35em;
+  position: relative;
+  z-index: 1;
+}
+
+.film-request__from {
+  align-items: center;
+  column-gap: 1.05em;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.film-request__from > .film-name {
+  align-self: end;
+}
+
+.film-request__from > :last-child {
+  align-self: start;
+  color: var(--sheet-muted);
+  font-size: 0.92em;
+}
+
+.film-request__face {
+  display: grid;
+  grid-row: span 2;
+  position: relative;
+}
+
+.film-request__face .film-face {
+  background: color-mix(in oklab, var(--sheet-deep), var(--sheet-ink) 12%);
+  color: var(--sheet-ink);
+  font-size: 0.9em;
+  height: 3em;
+  width: 3em;
+}
+
+.film-request__face > .icon {
+  background: var(--sheet-ink);
+  border-radius: 50%;
+  bottom: -0.42em;
+  box-shadow: 0 0 0 0.16em #fbfaf8;
+  color: var(--foreground);
+  height: 1.4em;
+  padding: 0.31em;
+  position: absolute;
+  right: -0.62em;
+  width: 1.4em;
+}
+
+.film-request__words {
+  font-size: 1.32em;
+  font-stretch: 103%;
+  font-weight: 580;
+  letter-spacing: -0.018em;
+  line-height: 1.32;
+  margin-top: 0.75em;
+  text-wrap: pretty;
+}
+
+/* The words that a rule goes by, marked as with a highlighter. */
+.film mark {
+  background: none;
+  border-radius: 0.28em;
+  color: inherit;
+  margin-inline: -0.09em;
+  padding-inline: 0.13em;
+  position: relative;
+  white-space: nowrap;
+}
+
+.film mark::after {
+  background: var(--action);
+  border-radius: 0.28em;
+  color: var(--action-foreground);
+  content: attr(data-words);
+  inset: 0;
+  line-height: normal;
+  padding-inline: 0.13em;
+  position: absolute;
+}
+
+/* The way from the request to the person: a pipe, three collars, and the bend into the
+   plate of the person. */
+.film-steps {
+  --dull: color-mix(in oklab, var(--panel-high), var(--foreground) 14%);
+  --pipe: 0.95em;
+  --turn: 1.7em;
+  --rise: 1.5em;
+
+  padding-bottom: calc(var(--rise) + var(--turn));
+  position: relative;
+}
+
+.film-steps ol {
+  display: grid;
+  grid-auto-rows: minmax(4.4em, 1fr);
+  height: 100%;
+  list-style: none;
+}
+
+.film-step {
+  align-items: center;
+  display: grid;
+  gap: 1.1em;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  position: relative;
+}
+
+.film-step__line {
+  color: var(--foreground);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.film-collar {
+  background: var(--metal);
+  border-radius: 99em;
+  box-shadow: 0 0.5em 1em -0.25em rgb(0 0 0 / 75%);
+  color: var(--action-foreground);
+  display: grid;
+  font-stretch: 112%;
+  font-weight: 700;
+  height: 2.4em;
+  isolation: isolate;
+  letter-spacing: -0.02em;
+  place-items: center;
+  position: relative;
+}
+
+.film-collar::before,
+.film-collar::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--action-hover), #fff 34%),
+    var(--action-hover) 14%,
+    var(--action) 58%,
+    color-mix(in oklab, var(--action), var(--action-deep) 36%)
+  );
+  bottom: 0;
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 50.5%;
+}
+
+.film-collar::before {
+  border-radius: 99em 0 0 99em;
+  left: 0;
+}
+
+.film-collar::after {
+  border-radius: 0 99em 99em 0;
+  right: 0;
+}
+
+.film-collar > span {
+  position: relative;
+  z-index: 1;
+}
+
+.film-pipe {
+  background: linear-gradient(90deg, var(--background), var(--dull) 40%, var(--background));
+  bottom: calc(var(--rise) + var(--turn) - 0.5px);
+  left: calc(2.75em - var(--pipe) / 2);
+  overflow: clip;
+  position: absolute;
+  top: -1.4em;
+  width: var(--pipe);
+}
+
+.film-pipe::after {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--action), var(--action-deep) 55%),
+    var(--action-hover) 40%,
+    color-mix(in oklab, var(--action), var(--action-deep) 45%)
+  );
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+.film-bend {
+  bottom: var(--rise);
+  height: var(--turn);
+  left: calc(2.75em - var(--pipe) / 2);
+  mask-image: linear-gradient(90deg, #000 60%, transparent);
+  position: absolute;
+  right: -18em;
+}
+
+/* A quarter of a ring, and a straight piece from its end. */
+.film-bend > span {
+  background:
+    radial-gradient(
+        circle at 100% 0,
+        transparent calc(var(--turn) - var(--pipe)),
+        var(--edge) calc(var(--turn) - var(--pipe) + 0.5px),
+        var(--shine) calc(var(--turn) - var(--pipe) * 0.6),
+        var(--edge) calc(var(--turn) - 0.5px),
+        transparent var(--turn)
+      )
+      0 0 / var(--turn) var(--turn) no-repeat,
+    linear-gradient(180deg, var(--edge), var(--shine) 40%, var(--edge)) calc(var(--turn) - 1px)
+      100% / 100% var(--pipe) no-repeat;
+  inset: 0;
+  position: absolute;
+}
+
+.film-bend > span:first-child {
+  --edge: var(--background);
+  --shine: var(--dull);
+}
+
+.film-bend > span:last-child {
+  --edge: color-mix(in oklab, var(--action), var(--action-deep) 50%);
+  --shine: var(--action-hover);
+}
+
+/* What was looked up and prepared. */
+.film-stage {
+  display: grid;
+  gap: 1em;
+  grid-template-rows: minmax(0, 1fr) auto;
+  position: relative;
+}
+
+.film-evidence {
+  display: grid;
+  gap: 1em;
+  grid-template-columns: minmax(0, 1.66fr) minmax(0, 1fr);
+  position: relative;
+}
+
+.film-sheet {
+  background: var(--sheet-face);
+  border-radius: 1.4em;
+  box-shadow: 0 2em 3em -1.4em rgb(0 0 0 / 90%);
+  color: var(--sheet-ink);
+  display: grid;
+  min-height: 17.4em;
+  overflow: clip;
+  position: relative;
+}
+
+.film-tag {
+  display: grid;
+  font-size: 0.86em;
+  font-weight: 660;
+  position: absolute;
+  right: 1.15em;
+  top: 1.15em;
+}
+
+.film-tag > span {
+  align-items: center;
+  background: var(--sheet-ink);
+  border-radius: 99em;
+  color: var(--foreground);
+  display: flex;
+  gap: 0.45em;
+  grid-area: 1 / 1;
+  justify-self: end;
+  padding: 0.5em 0.95em;
+}
+
+.film-tag > span:last-child {
+  background: var(--proof);
+  color: var(--proof-foreground);
+}
+
+/* The order: a lamp that arrived broken. */
+.film-order {
+  --photo: min(100% - 14.3em, 16.5em);
+
+  display: grid;
+  grid-template-columns: var(--photo) minmax(0, 1fr);
+}
+
+.film-lamp {
+  height: 100%;
+  position: absolute;
+  width: var(--photo);
+}
+
+.film-lamp__light {
+  stop-color: #fff;
+}
+
+.film-lamp__warm {
+  stop-color: color-mix(in oklab, var(--action-hover), #fff 58%);
+}
+
+.film-lamp__amber {
+  stop-color: var(--action);
+}
+
+.film-lamp__shade {
+  stop-color: var(--background);
+}
+
+.film-lamp__shine {
+  stop-color: var(--foreground-muted);
+}
+
+.film-lamp__steel {
+  stop-color: var(--panel-high);
+}
+
+.film-lamp__table {
+  stop-color: color-mix(in oklab, var(--action-deep), var(--panel) 35%);
+}
+
+.film-lamp__floor {
+  stop-color: var(--action-night);
+}
+
+.film-lamp__wall {
+  fill: var(--action-night);
+}
+
+.film-lamp__pool {
+  fill: var(--action);
+  opacity: 0.28;
+}
+
+.film-lamp__shadow {
+  fill: var(--background);
+  opacity: 0.6;
+}
+
+.film-lamp__top {
+  fill: var(--panel-high);
+}
+
+.film-lamp__crack {
+  fill: var(--action-deep);
+}
+
+.film-lamp__edge {
+  fill: #fff;
+}
+
+.film-lamp__shard {
+  fill: color-mix(in oklab, var(--action-hover), #fff 40%);
+}
+
+.film-order__words {
+  align-content: end;
+  display: grid;
+  grid-column: 2;
+  padding: 1.4em 1.4em 1.3em;
+}
+
+.film-order .film-name {
+  font-size: 1.4em;
+}
+
+.film-order__facts {
+  color: var(--sheet-muted);
+  display: grid;
+  gap: 0.1em;
+  list-style: none;
+  margin-top: 0.55em;
+}
+
+.film-order__paid {
+  font-size: 2.7em;
+  font-stretch: 112%;
+  font-weight: 720;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  margin-top: 0.36em;
+}
+
+/* The page of the contract, and the three terms that were taken from it. */
+.film-page {
+  align-content: space-between;
+  display: grid;
+  gap: 0.7em;
+  padding: 1.2em 1.4em 1.2em;
+}
+
+.film-page__head {
+  display: grid;
+}
+
+.film-page__head > .film-name {
+  font-size: 1.2em;
+}
+
+.film-page__head > :last-child {
+  color: var(--sheet-muted);
+  font-size: 0.86em;
+}
+
+.film-page__other {
+  color: color-mix(in oklab, var(--sheet-muted), var(--sheet) 22%);
+  font-size: 0.92em;
+}
+
+.film-page__clause {
+  font-size: 1.16em;
+  font-weight: 560;
+  line-height: 1.42;
+}
+
+.film-page__terms {
+  display: grid;
+  gap: 0.5em;
+  grid-template-columns: 1.15fr 1fr 1fr;
+}
+
+.film-page__terms div {
+  background: var(--sheet-ink);
+  border-radius: 0.8em;
+  color: var(--foreground);
+  padding: 0.65em 0.85em 0.7em;
+}
+
+.film-page__terms dt,
+.film-page__found {
+  color: var(--foreground-muted);
+  font-size: 0.84em;
+}
+
+.film-page__terms dd:not(.film-page__found) {
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* The person and the account that they belong to. */
+.film-match {
+  align-items: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2em minmax(0, 1fr);
+  padding: 3.6em 1.3em 1.3em;
+}
+
+.film-match__half {
+  background: var(--sheet-ink);
+  border-radius: 1.1em;
+  color: var(--foreground);
+  display: grid;
+  grid-template-rows: auto auto auto minmax(1em, 1fr);
+  justify-items: start;
+  padding: 1.15em 1.15em 1.1em;
+  position: relative;
+}
+
+/* The account stands in Salesforce. */
+.film-match__half:last-child {
+  background: var(--enamel-proof);
+  color: var(--proof-foreground);
+}
+
+.film-match__half .film-name {
+  font-size: 1.2em;
+}
+
+.film-match__half .film-face {
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  font-size: 1.35em;
+  margin-bottom: 0.65em;
+}
+
+.film-match__half:last-child .film-face {
+  background: var(--proof-foreground);
+  border-radius: 0.8em;
+  color: var(--proof-strong);
+}
+
+.film-match__chip {
+  align-self: end;
+  background: var(--panel-high);
+  border-radius: 99em;
+  font-size: 0.9em;
+  font-weight: 640;
+  padding: 0.45em 0.9em;
+}
+
+.film-match__half:last-child .film-match__chip {
+  background: var(--proof-foreground);
+  color: var(--foreground);
+}
+
+.film-match__link {
+  align-self: center;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--action), var(--action-deep) 50%),
+    var(--action-hover) 40%,
+    color-mix(in oklab, var(--action), var(--action-deep) 45%)
+  );
+  height: 1.3em;
+}
+
+/* The day of the two technicians. */
+.film-calendar {
+  display: grid;
+  gap: 0.65em;
+  grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 1fr);
+  padding: 1.35em 1.4em 1.4em;
+}
+
+.film-calendar__hours {
+  color: var(--sheet-muted);
+  display: grid;
+  font-size: 0.86em;
+  font-weight: 560;
+  grid-template-columns: repeat(4, minmax(0, 2fr)) minmax(0, 0.5fr);
+  margin-top: 0.7em;
+  white-space: nowrap;
+}
+
+.film-day {
+  display: grid;
+  gap: 0.35em;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.film-day__name {
+  font-size: 0.92em;
+  font-weight: 640;
+}
+
+.film-day__hours {
+  background: color-mix(in oklab, var(--sheet-deep), var(--sheet-ink) 7%);
+  border-radius: 0.85em;
+  min-height: 3.1em;
+  position: relative;
+}
+
+.film-day__visit {
+  align-items: center;
+  background: var(--panel-high);
+  border-radius: 0.7em;
+  bottom: 0.25em;
+  color: var(--foreground);
+  display: flex;
+  font-size: 0.86em;
+  left: calc(var(--from) * 100% + 0.2em);
+  line-height: 1.1;
+  overflow: clip;
+  padding: 0 0.75em;
+  position: absolute;
+  top: 0.25em;
+  width: calc(var(--share) * 100% - 0.4em);
+}
+
+.film-day__visit--free {
+  background: var(--enamel-action);
+  color: var(--action-foreground);
+  font-stretch: 108%;
+  font-weight: 700;
+  isolation: isolate;
+}
+
+.film-day:nth-of-type(1) .film-day__visit--free::before {
+  background: var(--enamel-proof);
+  content: '';
+  inset: 0;
+  position: absolute;
+  z-index: -1;
+}
+
+/* The email that waits to be sent. */
+.film-letter {
+  align-content: start;
+  display: grid;
+  gap: 0.85em;
+  padding: 1.35em 1.5em;
+}
+
+.film-letter__to {
+  align-items: center;
+  column-gap: 0.85em;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin-bottom: 0.4em;
+}
+
+.film-letter__to .film-face {
+  grid-row: span 2;
+}
+
+.film-letter__to > :last-child {
+  color: var(--sheet-muted);
+  font-size: 0.92em;
+}
+
+.film-letter__body {
+  font-size: 1.2em;
+  line-height: 1.42;
+}
+
+.film-letter__body:last-child {
+  display: grid;
+  font-size: 1em;
+  margin-top: 0.4em;
+}
+
+.film-letter__body:last-child > :last-child {
+  color: var(--sheet-muted);
+}
+
+/* The lock that holds the work until somebody approves it. */
+.film-hold {
+  background: linear-gradient(170deg, var(--panel-high), var(--panel-raised) 60%);
+  border-radius: 1.4em;
+  box-shadow: 0 1.8em 2.8em -1.4em rgb(0 0 0 / 85%);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  padding: 1.6em 1.35em 1.4em 1.5em;
+}
+
+.film-lock {
+  height: 7.4em;
+  margin-top: 0.7em;
+  overflow: visible;
+  width: 6.4em;
+}
+
+.film-lock__dark {
+  stop-color: color-mix(in oklab, var(--foreground-faint), var(--background) 55%);
+}
+
+.film-lock__shine {
+  stop-color: var(--foreground);
+}
+
+.film-lock__light {
+  stop-color: color-mix(in oklab, var(--action-hover), #fff 22%);
+}
+
+.film-lock__body {
+  stop-color: var(--action);
+}
+
+.film-lock__low {
+  stop-color: color-mix(in oklab, var(--action), var(--action-deep) 32%);
+}
+
+.film-lock__hole {
+  fill: var(--action-foreground);
+}
+
+.film-hold__title {
+  display: grid;
+  font-size: 1.4em;
+  margin-bottom: 0.65em;
+  white-space: nowrap;
+}
+
+.film-hold__title > span {
+  grid-area: 1 / 1;
+}
+
+.film-hold ul {
+  display: grid;
+  gap: 0.6em;
+  list-style: none;
+}
+
+.film-hold li {
+  align-items: start;
+  display: grid;
+  gap: 0.6em;
+  grid-template-columns: auto minmax(0, 1fr);
+  text-wrap: balance;
+}
+
+/* The plate of the person, and under it the record that it becomes. */
+.film-decision {
+  --key-x: calc(100% - 9em);
+  --key-y: 48%;
+  --press: 15.6em;
+
+  background: var(--enamel-action);
+  border-radius: 1.4em;
+  box-shadow: 0 2em 3em -1.4em rgb(0 0 0 / 90%);
+  color: var(--action-foreground);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--press);
+  min-height: 10.4em;
+  position: relative;
+}
+
+.film-ask,
+.film-filed {
+  align-content: space-between;
+  display: grid;
+  gap: 0.9em;
+  grid-area: 1 / 1;
+  padding: 1.35em 1.5em 1.4em;
+}
+
+.film-ask__by {
+  align-items: center;
+  column-gap: 0.85em;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.film-ask__by .film-face {
+  background: var(--action-foreground);
+  color: var(--action-hover);
+  grid-row: span 2;
+}
+
+.film-ask__question,
+.film-filed__title {
+  font-stretch: 114%;
+  font-weight: 700;
+  letter-spacing: -0.038em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.film-ask__question {
+  font-size: 2.1em;
+}
+
+.film-filed {
+  background: var(--enamel-proof);
+  border-radius: inherit;
+  color: var(--proof-foreground);
+  grid-column: 1 / -1;
+  padding-right: calc(var(--press) + 0.6em);
+}
+
+.film-filed__title {
+  align-items: center;
+  display: flex;
+  font-size: 1.95em;
+  gap: 0.45em;
+}
+
+.film-filed__title .film-check {
+  background: var(--proof-foreground);
+  color: var(--proof-strong);
+  height: 1.3em;
+  width: 1.3em;
+}
+
+.film-filed dl {
+  display: flex;
+  gap: 0.4em 1.9em;
+}
+
+.film-filed dt {
+  color: var(--proof-night);
+  font-size: 0.9em;
+}
+
+.film-filed dd {
+  font-size: 1.12em;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.film-press {
+  align-self: center;
+  grid-area: 1 / 2;
+  isolation: isolate;
+  margin: 0 1.5em 1.5em 0;
+  position: relative;
+}
+
+.film-press__by {
+  color: var(--proof-foreground);
+  display: grid;
+  font-weight: 560;
+  left: 0;
+  position: absolute;
+  right: 0;
+  text-align: center;
+  top: calc(100% + 0.45em);
+}
+
+.film-press__by > span {
+  grid-area: 1 / 1;
+}
+
+/* A light that runs over the enamel once when the plate arrives. */
+.film-sheen {
+  border-radius: inherit;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  position: absolute;
+}
+
+.film-sheen::before {
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 42%), transparent);
+  bottom: 0;
+  content: '';
+  left: 0;
+  opacity: 0;
+  position: absolute;
+  top: 0;
+  width: 34%;
+}
+
+/* The key: a face that travels down into its base. */
+.film-key {
+  background: none;
+  border: 0;
+  border-radius: 1.2em;
+  cursor: pointer;
+  display: block;
+  font: inherit;
+  padding: 0 0 0.5em;
+  position: relative;
+  width: 100%;
+}
+
+.film-key::before {
+  background: var(--background);
+  border-radius: inherit;
+  box-shadow: 0 1.1em 1.6em -0.7em rgb(0 0 0 / 60%);
+  content: '';
+  inset: 1em 0 0;
+  position: absolute;
+}
+
+.film-key[aria-disabled='true'] {
+  cursor: default;
+}
+
+.film-key__face {
+  background: var(--metal);
+  border-radius: 1.2em;
+  color: var(--foreground);
+  display: grid;
+  font-size: 1.14em;
+  font-stretch: 108%;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  overflow: clip;
+  place-items: center;
+  position: relative;
+}
+
+.film-key__face > span {
+  align-items: center;
+  display: flex;
+  gap: 0.5em;
+  grid-area: 1 / 1;
+  justify-content: center;
+  padding: 1.2em 0.5em;
+  width: 100%;
+}
+
+.film-key__face > span:last-child {
+  background: var(--enamel-action);
+  color: var(--action-foreground);
+}
+
+.film-pointer {
+  left: 80%;
+  pointer-events: none;
+  position: absolute;
+  top: 58%;
+}
+
+.film .film-pointer__arrow {
+  color: #fff;
+  filter: drop-shadow(0 0.35em 0.4em rgb(0 0 0 / 50%));
+  height: 2.6em;
+  width: 2.15em;
+}
+
+/* The logo that grows out from behind the key when the visitor approves. */
+.film-bloom {
+  bottom: 72%;
+  filter: drop-shadow(0 0.6em 1em rgb(0 0 0 / 55%));
+  left: 50%;
+  overflow: visible;
+  pointer-events: none;
+  position: absolute;
+  transform: translateX(-53.4%);
+  transform-origin: 53.4% 100%;
+  width: 16em;
+  z-index: -1;
+}
+
+.film-bloom__foot {
+  stop-color: var(--action);
+}
+
+.film-bloom__end {
+  stop-color: var(--proof);
+}
+
+.film-bloom circle {
+  stroke: var(--proof);
+}
+
+/* A tablet: the lock and the plate of the person share one place under the paper. */
+@container film (width < 65rem) {
+  .film__window {
+    grid-template: 'tabs' auto 'scenes' auto 'foot' auto / minmax(0, 1fr);
+  }
+
+  .film__foot {
+    justify-content: space-between;
+    padding: 0 1.4rem 1.2rem 1.8rem;
+  }
+
+  .film-scene {
+    --below: 30em;
+    --near: translate(calc(50cqi - 10em), 1em) scale(1.6);
+    --held: translateY(4.6em) perspective(70em);
+    --alone: translateY(8em) scale(1.02) perspective(70em);
+    --away: translate(44em, 8em) scale(1.02) perspective(70em) rotateY(-48deg) rotate(4deg);
+    --unlocked: translate(44em, 4.6em) perspective(70em) rotateY(-54deg) rotate(4deg);
+    --sunk: 19em;
+
+    gap: 1.6em;
+    grid-template-columns: minmax(0, 17em) minmax(0, 1fr);
+    padding-bottom: 1.2em;
+  }
+
+  .film-request__words {
+    font-size: 1.2em;
+  }
+
+  .film-evidence {
+    display: contents;
+  }
+
+  .film-stage {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .film-hold,
+  .film-decision {
+    grid-area: 2 / 1;
+  }
+
+  .film-hold {
+    align-self: start;
+    column-gap: 1.2em;
+    grid-template: 'lock title' auto 'lock checks' auto / auto minmax(0, 1fr);
+    padding: 1.1em 1.4em 1.2em;
+  }
+
+  .film-lock {
+    grid-area: lock;
+    height: 5.2em;
+    margin: 0.6em 0 0;
+    width: 4.5em;
+  }
+
+  .film-hold__title {
+    font-size: 1.25em;
+    margin-bottom: 0.4em;
+  }
+
+  .film-hold ul {
+    gap: 0.35em;
+  }
+
+  .film-decision {
+    --key-x: 9em;
+    --key-y: calc(100% - 3.6em);
+
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+
+  .film-ask,
+  .film-filed {
+    align-content: start;
+    grid-area: 1 / 1;
+  }
+
+  .film-ask {
+    padding-bottom: 1.1em;
+  }
+
+  /* The record leaves room for the key, which stands on it. */
+  .film-filed {
+    grid-row: 1 / -1;
+    padding: 1.35em 1.5em 7.2em;
+  }
+
+  .film-filed dl {
+    column-gap: 1.6em;
+  }
+
+  .film-press {
+    align-items: center;
+    display: flex;
+    gap: 1.1em;
+    grid-area: 2 / 1;
+    margin: 0 1.5em 1.3em;
+  }
+
+  .film-key {
+    flex: 0 1 14em;
+  }
+
+  .film-press__by {
+    align-items: center;
+    padding-bottom: 0.5em;
+    position: static;
+    text-align: start;
+  }
+
+  .film-step__line {
+    text-wrap: pretty;
+  }
+
+  .film-pointer {
+    left: 12em;
+  }
+
+  .film-bloom {
+    left: 7em;
+  }
+}
+
+@container film (width < 52rem) {
+  .film-filed dl {
+    column-gap: 0.9em;
+  }
+
+  .film-filed :is(dd, dt) {
+    font-size: 0.93em;
+  }
+}
+
+/* A phone: the run becomes one long strip, read from the top down. */
+@container film (width < 44rem) {
+  .film__window {
+    font-size: clamp(0.875rem, 4.35cqi, 1.125rem);
+  }
+
+  .film-tabs {
+    gap: 0.3em;
+    justify-self: stretch;
+    padding: 0.8em 0.8em 0.7em;
+  }
+
+  .film-tab {
+    background: var(--panel-high);
+    flex: 1 1 0;
+    height: 2.8em;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .film-tab[aria-selected='true'] {
+    flex: 0 0 auto;
+    padding: 0 1em;
+  }
+
+  .film-tab:not([aria-selected='true']) .film-tab__label {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    width: 1px;
+  }
+
+  .film__foot {
+    font-size: 0.8125rem;
+    gap: 1rem;
+    line-height: 1.3;
+    padding: 0.2rem 0.85rem 0.85rem 1.15rem;
+  }
+
+  .film__foot p {
+    text-wrap: balance;
+  }
+
+  .film-scene {
+    --lit-rules: 0.095;
+    --lit-skills: 0.215;
+    --lit-hooks: 0.765;
+    --below: 34em;
+    --held: perspective(70em);
+    --alone: perspective(70em);
+    --away: translateX(28em) perspective(70em) rotateY(-48deg);
+    --unlocked: translateX(28em) perspective(70em) rotateY(-48deg);
+    --sunk: 20em;
+
+    align-items: stretch;
+    align-self: start;
+    gap: 0;
+    grid-template:
+      'request' 12.4em
+      'rules' 4.8em
+      'skills' 4.8em
+      'sheet' 16.6em
+      'hooks' 5.8em
+      'end' auto / minmax(0, 1fr);
+    padding: 0.4em 0.9em 1em;
+    position: relative;
+  }
+
+  .film-work,
+  .film-steps,
+  .film-steps ol,
+  .film-stage {
+    display: contents;
+  }
+
+  .film-request {
+    align-self: end;
+    grid-area: request;
+    padding: 1.1em 1.2em 1.2em;
+  }
+
+  .film-step {
+    padding-left: 0.3em;
+  }
+
+  .film-step[data-station='Rules'] {
+    grid-area: rules;
+  }
+
+  .film-step[data-station='Skills'] {
+    grid-area: skills;
+  }
+
+  .film-step[data-station='Hooks'] {
+    grid-area: hooks;
+  }
+
+  .film-pipe {
+    bottom: auto;
+    height: 40em;
+    left: calc(0.9em + 0.3em + 2.75em - var(--pipe) / 2);
+    top: 11em;
+  }
+
+  .film-bend {
+    display: none;
+  }
+
+  .film-sheet {
+    grid-area: sheet;
+    min-height: 0;
+  }
+
+  .film-hold {
+    display: none;
+    grid-area: end;
+  }
+
+  .film-decision {
+    --key-x: 50%;
+
+    grid-area: end;
+    min-height: 0;
+  }
+
+  .film-ask {
+    padding: 1.2em 1.3em 1em;
+  }
+
+  .film-filed {
+    padding: 1.2em 1.3em 8.8em;
+  }
+
+  .film-ask__question {
+    font-size: 2em;
+  }
+
+  .film-filed__title {
+    font-size: 1.62em;
+  }
+
+  .film-filed dl {
+    display: grid;
+    gap: 0.2em;
+  }
+
+  .film-filed dl > div {
+    align-items: baseline;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .film-filed dd {
+    font-size: 1.05em;
+  }
+
+  .film-press {
+    display: block;
+    margin: 0 1.3em 2.6em;
+  }
+
+  .film-bloom {
+    left: 50%;
+  }
+
+  .film-press__by {
+    padding: 0;
+    position: absolute;
+    text-align: center;
+    top: calc(100% + 0.3em);
+  }
+
+  /* A touch in place of a pointer. */
+  .film-pointer {
+    background: rgb(255 255 255 / 62%);
+    border-radius: 50%;
+    box-shadow: 0 0.3em 0.8em rgb(0 0 0 / 45%);
+    height: 2.7em;
+    left: 72%;
+    top: 0.75em;
+    width: 2.7em;
+  }
+
+  .film .film-pointer__arrow {
+    display: none;
+  }
+
+  /* The papers, cut to the narrow shape. */
+  .film-order {
+    --photo: calc(100% - 12.5em);
+  }
+
+  .film-order__facts {
+    font-size: 0.95em;
+  }
+
+  .film-order__words {
+    padding: 1.1em 1em 1.1em 1.1em;
+  }
+
+  .film-order .film-name {
+    font-size: 1.25em;
+  }
+
+  .film-order__paid {
+    font-size: 2.25em;
+  }
+
+  .film-page {
+    padding: 1.1em;
+  }
+
+  .film-page__head > .film-name {
+    max-width: 8em;
+  }
+
+  .film-page__other,
+  .film-page__head > :last-child {
+    display: none;
+  }
+
+  .film-page__clause {
+    font-size: 1.08em;
+    line-height: 1.4;
+  }
+
+  .film-page__terms {
+    gap: 0.35em;
+    grid-template-columns: 1.4fr 1fr 1fr;
+  }
+
+  .film-page__terms div {
+    padding: 0.55em 0.6em 0.6em;
+  }
+
+  .film-match {
+    grid-template-columns: minmax(0, 1fr) 1.2em minmax(0, 1fr);
+    padding: 3.7em 0.9em 0.9em;
+  }
+
+  .film-match__half {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    padding: 1em 0.9em 0.95em;
+  }
+
+  .film-match__half > p:not([class]) {
+    display: none;
+  }
+
+  .film-match__half .film-face {
+    font-size: 1.15em;
+  }
+
+  .film-match__half .film-name {
+    font-size: 1.1em;
+  }
+
+  .film-match__chip {
+    border-radius: 0.8em;
+    line-height: 1.15;
+  }
+
+  .film-calendar {
+    gap: 0.5em;
+    padding: 1.1em 1.1em 1.2em;
+  }
+
+  .film-calendar > .film-name {
+    max-width: 8em;
+  }
+
+  .film-calendar__hours {
+    margin-top: 0.2em;
+  }
+
+  .film-day__hours {
+    min-height: 2.8em;
+  }
+
+  .film-day__visit {
+    padding: 0 0.5em;
+  }
+
+  .film-day__visit--free {
+    font-size: 0.82em;
+    font-stretch: 100%;
+    justify-content: center;
+    letter-spacing: -0.03em;
+    padding: 0;
+    white-space: nowrap;
+  }
+
+  .film-letter {
+    gap: 0.6em;
+    padding: 1.1em 1.2em;
+  }
+
+  .film-letter__body {
+    font-size: 1.02em;
+  }
+
+  .film-letter__body:last-child > :last-child {
+    display: none;
+  }
+}
+
+@container film (width < 20rem) {
+  .film-letter__to {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .film-letter__to .film-face {
+    display: none;
+  }
+
+  .film-page__terms {
+    font-size: 0.92em;
+  }
+
+  .film-filed__title {
+    font-size: 1.42em;
+  }
+}
+
+/* What a run shows and hides on its way. The rest of this file only says how it moves. */
+.film-scene[data-done~='presses']
+  :is(.film-hold__title, .film-tag, .film-press__by)
+  > :first-child,
+.film-scene:not([data-done~='presses'])
+  :is(.film-hold__title, .film-tag, .film-press__by, .film-key__face)
+  > :last-child,
+.film-scene:not([data-now='points'], [data-now='presses']) .film-pointer,
+.film-scene[data-by-visitor] .film-pointer {
+  opacity: 0;
+}
+
+/* The lock is open until the checks are done, and again after the approval. */
+.film-scene:not([data-done~='hooks']) .film-lock__shackle,
+.film-scene[data-done~='presses'] .film-lock__shackle {
+  transform: translateY(-10px);
+}
+
+/* The visit that was chosen is booked in Salesforce. */
+.film-scene:not([data-done~='presses']) .film-day__visit--free::before {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .film-tab[aria-selected='true'] .film-tab__spent {
+    transition: transform var(--time) linear;
+  }
+
+  /* A run leaves as it stands. Its parts go back to their places when it is gone. */
+  .film-scene {
+    transition: opacity 320ms, visibility 0s 320ms;
+  }
+
+  .film-scene[data-done~='request'] {
+    transition: none;
+  }
+
+  .film-scene:not([data-done~='request']) *,
+  .film-scene:not([data-done~='request']) ::before,
+  .film-scene:not([data-done~='request']) ::after {
+    animation: none !important;
+    transition: opacity 0s 340ms, transform 0s 340ms, clip-path 0s 340ms, color 0s 340ms, visibility 0s 340ms !important;
+  }
+
+  /* The camera is close to the request at first. Then it moves back and shows the whole
+     way. */
+  .film-work {
+    transform-origin: 50% 0;
+    transition: transform 1150ms var(--ease-in-out);
+  }
+
+  .film-scene:not([data-done~='skills']) .film-work {
+    transform: var(--near);
+  }
+
+  .film-request {
+    transition: transform 1050ms var(--lands);
+  }
+
+  .film-scene:not([data-done~='request']) .film-request {
+    transform: translateY(var(--below)) perspective(60em) rotateX(-58deg) rotate(-5deg);
+  }
+
+  .film-steps {
+    transition: opacity 700ms 250ms;
+  }
+
+  .film-scene:not([data-done~='request']) .film-steps {
+    opacity: 0;
+  }
+
+  .film mark::after {
+    transition: clip-path 460ms var(--ease-in-out) 120ms;
+  }
+
+  .film mark ~ mark::after {
+    transition-delay: 520ms;
+  }
+
+  .film-sheet mark::after {
+    transition-delay: 1150ms;
+  }
+
+  .film-sheet mark ~ mark::after {
+    transition-delay: 1500ms;
+  }
+
+  .film-scene:not([data-done~='rules']) .film-request mark::after,
+  .film-scene:not([data-done~='skills']) .film-sheet mark::after {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  /* The light runs down the pipe and rests behind the collar of the present station. */
+  .film-scene:not([data-done~='asks']) {
+    --lit: var(--lit-hooks);
+  }
+
+  .film-scene:not([data-done~='hooks']) {
+    --lit: var(--lit-skills);
+  }
+
+  .film-scene:not([data-done~='skills']) {
+    --lit: var(--lit-rules);
+  }
+
+  .film-scene:not([data-done~='rules']) {
+    --lit: 0;
+  }
+
+  .film-pipe::after {
+    transform: translateY(calc((var(--lit) - 1) * 100%));
+    transition: transform 620ms var(--ease-in-out);
+  }
+
+  .film-scene[data-now='rules'] .film-pipe::after {
+    transition-delay: 640ms;
+  }
+
+  .film-bend > span:last-child {
+    transition: clip-path 620ms var(--ease-out) 420ms;
+  }
+
+  .film-scene:not([data-done~='asks']) .film-bend > span:last-child {
+    clip-path: inset(0 100% 100% 0);
+  }
+
+  .film-step {
+    --shut: 1;
+    --wait: 520ms;
+  }
+
+  .film-step[data-station='Rules'] {
+    --wait: 1080ms;
+  }
+
+  .film-scene:not([data-done~='rules']) [data-station='Rules'],
+  .film-scene:not([data-done~='skills']) [data-station='Skills'],
+  .film-scene:not([data-done~='hooks']) [data-station='Hooks'] {
+    --shut: 0;
+  }
+
+  .film-collar::before,
+  .film-collar::after {
+    opacity: var(--shut);
+    transition: opacity 90ms var(--wait), transform 380ms var(--clamps) var(--wait);
+  }
+
+  .film-collar::before {
+    transform: translateX(calc((var(--shut) - 1) * 70%));
+  }
+
+  .film-collar::after {
+    transform: translateX(calc((1 - var(--shut)) * 70%));
+  }
+
+  .film-collar > span {
+    color: color-mix(in oklab, var(--action-foreground) calc(var(--shut) * 100%), var(--foreground-muted));
+    transition: color 120ms calc(var(--wait) + 100ms);
+  }
+
+  .film-step__line {
+    opacity: var(--shut);
+    transform: translateX(calc((var(--shut) - 1) * 1.2em));
+    transition: opacity 420ms calc(var(--wait) + 160ms), transform 700ms var(--ease-out) calc(var(--wait) + 160ms);
+  }
+
+  /* The evidence comes in from outside the window, makes room for the lock, and moves up
+     when the person is asked. */
+  .film-evidence {
+    transition: transform 900ms var(--ease-in-out);
+  }
+
+  .film-scene:not([data-done~='asks']) .film-evidence {
+    transform: var(--low);
+  }
+
+  .film-sheet {
+    transition: transform 950ms var(--ease-in-out);
+  }
+
+  .film-scene[data-now='skills'] .film-sheet {
+    transition: transform 1150ms var(--lands) 260ms;
+  }
+
+  .film-scene:not([data-done~='asks']) :is(.film-sheet, .film-hold) {
+    transform: var(--held);
+  }
+
+  .film-scene:not([data-done~='hooks']) .film-sheet {
+    transform: var(--alone);
+  }
+
+  .film-scene:not([data-done~='skills']) .film-sheet {
+    transform: var(--away);
+  }
+
+  .film-hold {
+    transition: transform 1000ms var(--lands) 160ms;
+  }
+
+  .film-scene:not([data-done~='hooks']) .film-hold {
+    transform: var(--unlocked);
+  }
+
+  .film-hold li {
+    transition: opacity 260ms 840ms, transform 600ms var(--lands) 840ms;
+  }
+
+  .film-hold li + li {
+    transition-delay: 1240ms;
+  }
+
+  .film-scene:not([data-done~='hooks']) .film-hold li {
+    opacity: 0;
+    transform: translateY(1.1em);
+  }
+
+  /* Small things happen on the papers while they are read: terms are taken out of the
+     contract, the person meets the account, free visits turn up, the email is written. */
+  .film-page__terms > *,
+  .film-match__half,
+  .film-match__link,
+  .film-day__visit--free,
+  .film-letter__body {
+    transition: opacity 260ms var(--turn-up), transform 620ms var(--lands) var(--turn-up);
+  }
+
+  .film-page__terms > * {
+    --turn-up: 1500ms;
+  }
+
+  .film-page__terms > :nth-child(2) {
+    --turn-up: 1700ms;
+  }
+
+  .film-page__terms > :nth-child(3) {
+    --turn-up: 1900ms;
+  }
+
+  .film-match__half {
+    --turn-up: 700ms;
+  }
+
+  .film-match__link {
+    --turn-up: 1350ms;
+  }
+
+  .film-day__visit--free {
+    --turn-up: 1200ms;
+  }
+
+  .film-day:last-child .film-day__visit--free {
+    --turn-up: 1480ms;
+  }
+
+  .film-letter__body {
+    --turn-up: 900ms;
+  }
+
+  .film-letter__body + .film-letter__body {
+    --turn-up: 1150ms;
+  }
+
+  .film-letter__body:last-child {
+    --turn-up: 1500ms;
+  }
+
+  .film-scene:not([data-done~='skills'])
+    :is(.film-page__terms > *, .film-day__visit--free, .film-letter__body) {
+    opacity: 0;
+    transform: translateY(1em) scale(0.92);
+  }
+
+  .film-scene:not([data-done~='skills']) .film-match__half:first-child {
+    transform: translateX(-0.9em);
+  }
+
+  .film-scene:not([data-done~='skills']) .film-match__half:last-child {
+    transform: translateX(2.4em);
+  }
+
+  .film-scene:not([data-done~='skills']) .film-match__link {
+    transform: scaleX(0);
+  }
+
+  .film-day__visit--free::before {
+    transition: opacity 360ms 420ms;
+  }
+
+  .film-lock__shackle {
+    transition: transform 240ms var(--clamps) 1720ms;
+  }
+
+  .film-scene[data-now='hooks'] .film-lock {
+    animation: film-lock-shuts 340ms 1880ms var(--ease-out);
+  }
+
+  .film-hold__title > :first-child {
+    transition: opacity 320ms 1900ms;
+  }
+
+  .film-scene:not([data-done~='hooks']) .film-hold__title > :first-child {
+    opacity: 0;
+  }
+
+  .film-scene[data-done~='presses'] .film-lock__shackle {
+    transition: transform 420ms var(--ease-spring) 240ms;
+  }
+
+  .film-scene[data-done~='presses'] .film-hold__title > * {
+    transition: opacity 260ms 260ms;
+  }
+
+  /* The plate of the person rises, and the key goes down under the pointer. */
+  .film-decision {
+    transition: transform 1000ms var(--lands);
+  }
+
+  .film-scene:not([data-done~='asks']) .film-decision {
+    transform: translateY(var(--sunk)) perspective(70em) rotateX(-52deg);
+    visibility: hidden;
+  }
+
+  .film-scene[data-now='asks'] .film-sheen::before {
+    animation: film-sheen 900ms 420ms var(--ease-in-out);
+  }
+
+  .film-scene[data-now='filed'] .film-sheen::before {
+    animation: film-sheen 1000ms 260ms var(--ease-in-out);
+  }
+
+  .film-pointer {
+    transition: opacity 260ms, transform 900ms var(--ease-out);
+  }
+
+  .film-scene:not([data-done~='points']) .film-pointer {
+    transform: translate(9em, 9em);
+  }
+
+  .film-scene[data-done~='filed'] .film-pointer {
+    transform: translate(2.5em, 3em);
+  }
+
+  .film-key__face {
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+
+  .film-key:not([aria-disabled='true']):hover .film-key__face {
+    transform: translateY(-0.14em);
+  }
+
+  .film-key:not([aria-disabled='true']):active .film-key__face {
+    transform: translateY(0.4em);
+    transition-duration: 60ms;
+  }
+
+  .film-scene[data-now='presses'] .film-key__face {
+    animation: film-key-goes-down 460ms var(--ease-out);
+  }
+
+  .film-scene[data-now='presses'] .film-pointer {
+    animation: film-pointer-presses 460ms var(--ease-out);
+  }
+
+  .film-key__face > :last-child {
+    transition: opacity 160ms 150ms;
+  }
+
+  .film-press__by > span {
+    transition: opacity 320ms 500ms;
+  }
+
+  .film-scene[data-done~='presses'] .film-press__by > :first-child {
+    transition-delay: 0ms;
+  }
+
+  .film-scene:not([data-done~='asks']) .film-press__by > :first-child {
+    opacity: 0;
+  }
+
+  /* The visitor pressed the key. The traces of the logo grow out of it, a ring opens at
+     the end of each, and the logo rises and is gone. */
+  .film-bloom {
+    animation: film-bloom-leaves 620ms 1750ms var(--ease-in-out) both;
+  }
+
+  .film-bloom path {
+    animation: film-trace-grows 620ms calc(var(--i) * 70ms) var(--ease-out) backwards;
+    stroke-dasharray: 1;
+  }
+
+  .film-bloom circle {
+    animation: film-ring-opens 520ms calc(330ms + var(--i) * 70ms) var(--ease-spring) backwards;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* The record spreads from the key. */
+  .film-filed {
+    clip-path: circle(140% at var(--key-x) var(--key-y));
+    transition: clip-path 1000ms var(--ease-in-out) 130ms;
+  }
+
+  .film-scene:not([data-done~='presses']) .film-filed {
+    clip-path: circle(0 at var(--key-x) var(--key-y));
+  }
+
+  .film-filed__title > *,
+  .film-filed dl > * {
+    transition: opacity 420ms, transform 700ms var(--lands);
+  }
+
+  .film-filed__title > :last-child {
+    transition-delay: 90ms;
+  }
+
+  .film-filed dl > :nth-child(1) {
+    transition-delay: 220ms;
+  }
+
+  .film-filed dl > :nth-child(2) {
+    transition-delay: 320ms;
+  }
+
+  .film-filed dl > :nth-child(3) {
+    transition-delay: 420ms;
+  }
+
+  .film-scene:not([data-done~='filed']) :is(.film-filed__title, .film-filed dl) > * {
+    opacity: 0;
+    transform: translateY(1em);
+  }
+
+  .film-scene:not([data-done~='filed']) .film-filed__title > .film-check {
+    transform: scale(0.2);
+  }
+
+  .film-tag > span {
+    transition: opacity 260ms 420ms, transform 520ms var(--lands) 420ms;
+  }
+
+  .film-tag > :first-child {
+    transition-delay: 1700ms;
+  }
+
+  .film-scene[data-done~='presses'] .film-tag > :first-child {
+    transition-delay: 420ms;
+  }
+
+  .film-scene:not([data-done~='skills']) .film-tag > :first-child,
+  .film-scene:not([data-done~='presses']) .film-tag > :last-child {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+
+/* On a phone the strip is longer than the window, and the camera follows the work down. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  @container film (width < 44rem) {
+    .film__scenes {
+      height: 37.2em;
+      mask-image: linear-gradient(transparent, #000 1em, #000 calc(100% - 1em), transparent);
+      overflow: clip;
+    }
+
+    .film-scene {
+      --pan: -21.9em;
+
+      grid-template-rows: 12.4em 4.8em 4.8em 16.6em 5.8em auto;
+      transform: translateY(var(--pan));
+      transition: opacity 320ms, transform 0s 340ms, visibility 0s 320ms;
+    }
+
+    .film-scene[data-done~='request'] {
+      transition: transform 1100ms var(--ease-in-out);
+    }
+
+    .film-scene:not([data-done~='asks']) {
+      --pan: -17.8em;
+    }
+
+    .film-scene:not([data-done~='hooks']) {
+      --pan: -11em;
+    }
+
+    .film-scene:not([data-done~='skills']) {
+      --pan: 5.5em;
+    }
+
+    .film-hold {
+      display: grid;
+    }
+
+    .film-decision {
+      grid-row: hooks-start / end-end;
+      margin-top: 0.7em;
+    }
+  }
+}
+
+@keyframes film-sheen {
+  from {
+    opacity: 1;
+    transform: translateX(-100%) skewX(-14deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(320%) skewX(-14deg);
+  }
+}
+
+@keyframes film-trace-grows {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes film-ring-opens {
+  from {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+}
+
+@keyframes film-bloom-leaves {
+  to {
+    opacity: 0;
+    transform: translate(-53.4%, -2.5em) scale(1.06);
+  }
+}
+
+@keyframes film-key-goes-down {
+  30% {
+    transform: translateY(0.44em);
+  }
+}
+
+@keyframes film-pointer-presses {
+  30% {
+    transform: translateY(0.3em) scale(0.92);
+  }
+}
+
+@keyframes film-lock-shuts {
+  40% {
+    transform: translateY(0.3em) scale(1.03, 0.97);
+  }
+}

@@ -36,12 +36,12 @@ export function SiteHeader({ landing }: HeaderProps) {
 
   useLiveHeader(ref)
   return (
-    <header className="site-header" data-clear data-clears ref={ref}>
+    <header className="site-header" data-clear ref={ref}>
       <a aria-label="Ahzi home" className="site-header__home" href={homePath}>
         <AhziLogo />
       </a>
       <PrimaryNav landing={landing} />
-      <Button href={cta.target} variant="outline">
+      <Button href={cta.target} variant="quiet">
         {cta.label}
       </Button>
     </header>
