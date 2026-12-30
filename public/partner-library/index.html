@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-who="campus">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Partner Library, a Demonstration by Ahzi</title>
+<meta name="description" content="A working demonstration of a partner library: each partner type sees the resources meant for it, and staff add new ones without code.">
+<meta name="theme-color" content="#14211d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 32V14a11 11 0 0 1 22 0v18z' fill='%230d4a3a'/%3E%3Cpath d='M9 32V15a7 7 0 0 1 9-6.700V32z' fill='%23f4b860'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header>
+<p class="notice">Demonstration by <a href="https://ahzi.tech/">Ahzi</a> with public data and invented examples. Not made or approved by the Constructive Dialogue Institute.</p>
+<div class="top">
+  <a class="brand" href="#start"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M5 32V14a11 11 0 0 1 22 0v18z" fill="#0d4a3a"/><path d="M9 32V15a7 7 0 0 1 9-6.700V32z" fill="#f4b860"/></svg>Partner Library</a>
+  <nav aria-label="Parts of the demonstration">
+    <a href="#start">Sign In</a>
+    <a href="#library" id="to-library">Partner View</a>
+    <a href="#staff">Staff View</a>
+  </nav>
+</div>
+</header>
+
+<main id="main">
+<noscript><p class="plain">This demonstration needs JavaScript. The real library would work without it: sign in, search, filter and open.</p></noscript>
+
+<section id="view-start" class="view">
+  <div class="intro">
+    <h1 tabindex="-1">Each Partner Sees What Is Meant for Them</h1>
+    <p class="lead">Please choose who is signing in. In the real library, a person would type a work email and then a six-digit code.</p>
+  </div>
+  <ul class="doors" id="doors"></ul>
+  <div class="tries">
+    <h2>You Are Welcome to Try</h2>
+    <ul>
+      <li>The word <b>trust</b> as a <a href="#library/campus?q=trust">Campus Partner</a>, and the same word as a <a href="#library/course?q=trust">Course Partner</a></li>
+      <li>A search with a slip of the pen: <a href="#library/campus?q=facilitater">facilitater</a></li>
+      <li>A forwarded link: a <a href="#item/cohort-workbook?as=school">High School Partner opens a page</a> that is meant for the leadership cohort</li>
+      <li>The <a href="#staff">staff view</a>: add a resource, choose who may see it, and look at it as that partner</li>
+      <li>All of it with the keyboard alone, on a phone, or at 200 percent zoom</li>
+    </ul>
+  </div>
+</section>
+
+<section id="view-library" class="view" hidden>
+  <div class="band">
+    <div class="hello">
+      <h1 tabindex="-1">Your Library</h1>
+      <p id="signed"></p>
+    </div>
+    <nav class="as" id="as" aria-label="See the library as another partner"></nav>
+  </div>
+  <form class="find" id="find" role="search" novalidate>
+    <div class="ask">
+      <label for="q">Search your library</label>
+      <div class="bar"><input id="q" type="search" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="submit">Search</button></div>
+    </div>
+    <p><label for="topic">Topic</label><select id="topic"><option value="">All topics</option></select></p>
+    <p><label for="kind">Kind</label><select id="kind"><option value="">All kinds</option></select></p>
+    <p class="tick"><label><input type="checkbox" id="only"> Only partner material</label></p>
+    <p class="clear"><button type="button" class="plainly" id="clear">Clear all</button></p>
+  </form>
+  <p class="answer" id="answer" role="status"></p>
+  <div id="results"></div>
+</section>
+
+<section id="view-item" class="view" hidden></section>
+
+<section id="view-staff" class="view" hidden>
+  <div class="band ink">
+    <div class="hello">
+      <h1 tabindex="-1">Staff View</h1>
+      <p>Your staff add a resource and tick who may see it. There is no code, and nothing to order from a developer. What you add here stays in this browser tab, and a reload removes it.</p>
+    </div>
+  </div>
+  <div class="desk">
+    <form id="edit" novalidate>
+      <h2 id="edit-title" tabindex="-1">Add a Resource</h2>
+      <div id="wrong" class="wrong" tabindex="-1" hidden></div>
+      <p><label for="f-title">Title</label><input id="f-title" type="text" maxlength="120" autocomplete="off" required aria-describedby="e-title"><span class="err" id="e-title"></span></p>
+      <p><label for="f-text">Summary <span class="hint" id="h-text">One sentence, up to 140 characters. <span id="left"></span></span></label><textarea id="f-text" rows="3" maxlength="140" required aria-describedby="e-text"></textarea><span class="err" id="e-text"></span></p>
+      <div class="pair">
+        <p><label for="f-kind">Kind</label><select id="f-kind"></select></p>
+        <p><label for="f-topic">Topic</label><select id="f-topic"></select></p>
+      </div>
+      <p><label for="f-file">Web address or file name <span class="hint">For example https://… or handbook.pdf</span></label><input id="f-file" type="text" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="e-file"><span class="err" id="e-file"></span></p>
+      <fieldset id="f-who" aria-describedby="e-who">
+        <legend>Who may see it</legend>
+        <div id="ticks"></div>
+        <span class="err" id="e-who"></span>
+      </fieldset>
+      <p><label for="f-until">Last day in the library <span class="hint">Optional. After this day it leaves by itself.</span></label><input id="f-until" type="date"></p>
+      <div class="buttons"><button type="submit" id="save">Add to the Library</button><button type="button" class="plainly" id="reset">Start over</button></div>
+      <div id="done" role="status"></div>
+    </form>
+    <div class="side">
+      <h2 id="t-matrix">Who Sees What</h2>
+      <p>One line for each resource. <b>Edit</b> changes its text or who may see it.</p>
+      <p class="narrow"><label for="t-find">Find a line</label><input id="t-find" type="search" autocomplete="off" spellcheck="false"></p>
+      <div class="scroll" role="region" aria-labelledby="t-matrix" tabindex="0"><table id="matrix"></table></div>
+      <p id="t-more"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <h2>About This Demonstration</h2>
+  <p>The titles of <span id="n-public">51</span> resources come from the public Resource Library on constructivedialogue.org, read on December 30, 2026, and each one leads to its page there. The one-line summaries, the topics and the four partner types are ours. Entries marked “Example” are invented, and their files do not exist.</p>
+  <p>Nobody signs in here, and nothing you type leaves your browser. In the real library, the server decides who sees what, and it checks again before it hands out a file.</p>
+</footer>
+</body>
+</html>

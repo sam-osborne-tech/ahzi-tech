@@ -1,0 +1,715 @@
+{
+"read": "December 30, 2026",
+"items": [
+{
+"id": "facilitator-refresher",
+"title": "Refresher for Certified Facilitators",
+"text": "A 40-minute recording for people who hold the certificate and lead their next dialogue soon.",
+"kind": "Webinar Recording",
+"topic": "Group Activities",
+"who": [
+"campus",
+"course"
+],
+"file": "facilitator-refresher.mp4"
+},
+{
+"id": "fall-launch-kit",
+"title": "Fall Launch Kit: Emails, Slides and Posters for Your Campus",
+"text": "What a campus team needs to announce Perspectives to new students in August.",
+"kind": "Toolkit",
+"topic": "Perspectives Program",
+"who": [
+"campus"
+],
+"file": "fall-launch-kit.zip"
+},
+{
+"id": "semester-report",
+"title": "Semester Report Template",
+"text": "A sheet that turns the numbers of one semester into a two-page report for your provost.",
+"kind": "Template",
+"topic": "Perspectives Program",
+"who": [
+"campus",
+"course"
+],
+"file": "semester-report.xlsx"
+},
+{
+"id": "syllabus-text",
+"title": "Syllabus Text and Grading Rubric for Perspectives",
+"text": "Three short paragraphs and a rubric that you can paste into your own syllabus.",
+"kind": "Template",
+"topic": "Teaching",
+"who": [
+"course"
+],
+"file": "syllabus-text.docx"
+},
+{
+"id": "cohort-workbook",
+"title": "Cohort Workbook: From Findings to a Campus Plan",
+"text": "Worksheets that lead from the first survey to a plan that your president can sign.",
+"kind": "Workbook",
+"topic": "Leading a Campus",
+"who": [
+"leaders"
+],
+"file": "cohort-workbook.pdf"
+},
+{
+"id": "cohort-sessions",
+"title": "Cohort Calendar and Session Recordings",
+"text": "Dates, calls and recordings of this year’s leadership cohort, in one place.",
+"kind": "Webinar Recording",
+"topic": "Leading a Campus",
+"who": [
+"leaders"
+],
+"file": "cohort-sessions.mp4"
+},
+{
+"id": "school-planner",
+"title": "School-Wide Planner for the First Semester",
+"text": "Who does what, week by week, from the first staff meeting to the first student dialogue.",
+"kind": "Template",
+"topic": "Teaching",
+"who": [
+"school"
+],
+"file": "school-planner.docx"
+},
+{
+"id": "family-letter",
+"title": "Letter to Families, in English and Spanish",
+"text": "Explains in plain words what students will practice, and why.",
+"kind": "Template",
+"topic": "Teaching",
+"who": [
+"school"
+],
+"file": "family-letter.docx"
+},
+{
+"id": "leading-through-conflict-practical-strategies-on-demand-webinar",
+"title": "Leading Through Conflict: Practical Strategies for Campus Leaders",
+"text": "For campus leaders: habits that keep people talking when a conversation turns hard.",
+"kind": "Webinar Recording",
+"topic": "Leading a Campus",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/leading-through-conflict-practical-strategies-on-demand-webinar"
+},
+{
+"id": "conflict-ready-campuses-strategies-for-repairing-trust",
+"title": "Conflict-Ready Campuses: Strategies for Repairing Trust",
+"text": "How to build trust before a hard moment, and how to win it back afterwards.",
+"kind": "Webinar Recording",
+"topic": "Trust and Crisis",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/conflict-ready-campuses-strategies-for-repairing-trust"
+},
+{
+"id": "midterms-2026-fostering-civic-engagement-in-a-polarized-climate-on-demand-webinar",
+"title": "Midterms 2026: Fostering Civic Engagement in a Polarized Climate",
+"text": "Ideas for turning the 2026 midterm season into civic practice on campus.",
+"kind": "Webinar Recording",
+"topic": "Elections",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/midterms-2026-fostering-civic-engagement-in-a-polarized-climate-on-demand-webinar"
+},
+{
+"id": "setting-the-tone-building-classroom-trust-from-day-one-on-demand-webinar",
+"title": "Setting the Tone: Building Classroom Trust from Day One",
+"text": "What an instructor can do in the first weeks so that students speak honestly.",
+"kind": "Webinar Recording",
+"topic": "Teaching",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/setting-the-tone-building-classroom-trust-from-day-one-on-demand-webinar"
+},
+{
+"id": "your-syllabus-is-your-first-dialogue-move",
+"title": "Your Syllabus Is Your First Dialogue Move",
+"text": "Where dialogue fits into course goals, grading and the rules of a class.",
+"kind": "Guide",
+"topic": "Teaching",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/your-syllabus-is-your-first-dialogue-move"
+},
+{
+"id": "building-dialogue-skills-for-the-workplace-on-demand-webinar",
+"title": "From Campus to Career: Building Dialogue Skills for the Workplace",
+"text": "Why dialogue skills matter at work, and how students can build them.",
+"kind": "Webinar Recording",
+"topic": "Students",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/building-dialogue-skills-for-the-workplace-on-demand-webinar"
+},
+{
+"id": "can-ai-help-students-practice-difficult-conversations-on-demand-webinar",
+"title": "Can AI Help Students Practice Difficult Conversations?",
+"text": "What practice with AI chat partners may add to learning dialogue.",
+"kind": "Webinar Recording",
+"topic": "Teaching",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/can-ai-help-students-practice-difficult-conversations-on-demand-webinar"
+},
+{
+"id": "teaching-through-dialogue-on-demand-webinar",
+"title": "Teaching Through Dialogue: Perspectives on Curiosity, Connection, and Critical Thinking",
+"text": "How teaching by dialogue supports curiosity and critical thinking in college courses.",
+"kind": "Webinar Recording",
+"topic": "Teaching",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/teaching-through-dialogue-on-demand-webinar"
+},
+{
+"id": "five-pillars-framework",
+"title": "A New Roadmap for Campus Dialogue: The Five Pillars Framework",
+"text": "The five areas to look at when a whole campus wants to change.",
+"kind": "Webinar Recording",
+"topic": "Leading a Campus",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/five-pillars-framework"
+},
+{
+"id": "dialogue-student-mental-health",
+"title": "From Isolation to Connection: How Dialogue Strengthens Student Mental Health",
+"text": "How dialogue programs can become part of a campus’s care for well-being.",
+"kind": "Webinar Recording",
+"topic": "Students",
+"who": [
+"campus"
+],
+"url": "https://constructivedialogue.org/resources/dialogue-student-mental-health"
+},
+{
+"id": "cdi-holiday-conversation-guide",
+"title": "Holiday Conversation Guide",
+"text": "Tips for talks about divisive subjects at the holiday table.",
+"kind": "Guide",
+"topic": "Teaching",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/cdi-holiday-conversation-guide"
+},
+{
+"id": "courageous-leadership-in-turbulent-times",
+"title": "Courageous Leadership in Turbulent Times",
+"text": "How leaders can steady a campus and keep trust while the pressure is high.",
+"kind": "Webinar Recording",
+"topic": "Leading a Campus",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/courageous-leadership-in-turbulent-times"
+},
+{
+"id": "cdi-conversation-guide-times-of-crisis",
+"title": "CDI Guide to Conversations in Times of Crisis",
+"text": "For campus leaders and facilitators who open a space to talk after a crisis.",
+"kind": "Guide",
+"topic": "Trust and Crisis",
+"who": [
+"campus",
+"course",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/cdi-conversation-guide-times-of-crisis"
+},
+{
+"id": "connection-not-controversy-what-students-want-you-to-know-about-dialogue-on-campus-this-fall",
+"title": "Connection, Not Controversy: What Students Want You to Know About Dialogue on Campus this Fall",
+"text": "What students say about dialogue on campus, and what institutions can learn from it.",
+"kind": "Webinar Recording",
+"topic": "Students",
+"who": [
+"campus"
+],
+"url": "https://constructivedialogue.org/resources/connection-not-controversy-what-students-want-you-to-know-about-dialogue-on-campus-this-fall"
+},
+{
+"id": "building-a-culture-of-constructive-dialogue-on-campus-lessons-from-leading-institutions",
+"title": "Building a Culture of Constructive Dialogue on Campus: Lessons from Leading Institutions",
+"text": "How well-known institutions changed the way their campus talks.",
+"kind": "Webinar Recording",
+"topic": "Leading a Campus",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/building-a-culture-of-constructive-dialogue-on-campus-lessons-from-leading-institutions"
+},
+{
+"id": "preparing-student-leaders-to-foster-constructive-dialogue",
+"title": "Preparing Student Leaders to Foster Constructive Dialogue",
+"text": "How student leaders shape the tone of a campus, and how to prepare them.",
+"kind": "Webinar Recording",
+"topic": "Students",
+"who": [
+"campus"
+],
+"url": "https://constructivedialogue.org/resources/preparing-student-leaders-to-foster-constructive-dialogue"
+},
+{
+"id": "building-a-foundation-of-trust",
+"title": "Building Trust with Students and Other Constituencies: Strategies for University Leadership",
+"text": "New ways for university leaders to earn trust in a difficult climate.",
+"kind": "Webinar Recording",
+"topic": "Trust and Crisis",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/building-a-foundation-of-trust"
+},
+{
+"id": "rebuilding-resilient-campus-communities",
+"title": "Rebuilding Resilient Campus Communities: Strategies for Healing and Preparing for Future Challenges",
+"text": "Steps that help a community recover after a disruption and get ready for the next one.",
+"kind": "Webinar Recording",
+"topic": "Trust and Crisis",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/rebuilding-resilient-campus-communities"
+},
+{
+"id": "2024-election-dialogue-playbook",
+"title": "2024 Election Dialogue Playbook",
+"text": "Plans an election conversation step by step, with help for common obstacles.",
+"kind": "Guide",
+"topic": "Elections",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/2024-election-dialogue-playbook"
+},
+{
+"id": "campus-speaker-playbook-2",
+"title": "Colleges and Universities as Public Forums: A Playbook for Designing Impactful Campus Speaker Events",
+"text": "A plan for speaker events that teach civic skills and hold up under disagreement.",
+"kind": "Guide",
+"topic": "Free Expression",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/campus-speaker-playbook-2"
+},
+{
+"id": "preparing-for-the-election-practical-strategies",
+"title": "Preparing for the Election: Practical Strategies for Campus Leaders to Foster Community",
+"text": "Practical steps for campus plans in the fall of 2024.",
+"kind": "Webinar Recording",
+"topic": "Elections",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/preparing-for-the-election-practical-strategies"
+},
+{
+"id": "principles-and-strategies-to-transform-conflict-on-college-campuses",
+"title": "Principles and Strategies to Transform Conflict on College Campuses",
+"text": "Campus leaders tell from their own experience how they handle today’s conflicts.",
+"kind": "Webinar Recording",
+"topic": "Trust and Crisis",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/principles-and-strategies-to-transform-conflict-on-college-campuses"
+},
+{
+"id": "quickfire-questions",
+"title": "Quickfire Questions",
+"text": "Short rounds of quick questions to one person, answered by instinct.",
+"kind": "Activity",
+"topic": "Group Activities",
+"who": [
+"campus",
+"course",
+"school"
+],
+"url": "https://constructivedialogue.org/resources/quickfire-questions"
+},
+{
+"id": "structures-for-dialogue",
+"title": "Structures for Dialogue",
+"text": "Several ways to invite every student in a group to share.",
+"kind": "Activity",
+"topic": "Group Activities",
+"who": [
+"campus",
+"course",
+"school"
+],
+"url": "https://constructivedialogue.org/resources/structures-for-dialogue"
+},
+{
+"id": "listening-sessions",
+"title": "Listening Sessions",
+"text": "Practice in listening to understand, without interruptions.",
+"kind": "Activity",
+"topic": "Group Activities",
+"who": [
+"campus",
+"course",
+"school"
+],
+"url": "https://constructivedialogue.org/resources/listening-sessions"
+},
+{
+"id": "the-debrief",
+"title": "The Debrief",
+"text": "Ways to look back with students after a class, a dialogue or a meeting.",
+"kind": "Activity",
+"topic": "Group Activities",
+"who": [
+"campus",
+"course",
+"school"
+],
+"url": "https://constructivedialogue.org/resources/the-debrief"
+},
+{
+"id": "minute-meetups",
+"title": "Minute Meetups",
+"text": "An icebreaker: a new partner and a new question every minute.",
+"kind": "Activity",
+"topic": "Group Activities",
+"who": [
+"campus",
+"course",
+"school"
+],
+"url": "https://constructivedialogue.org/resources/minute-meetups"
+},
+{
+"id": "a-culture-of-dialogue-how-students-can-practice-talking-about-things-that-matter",
+"title": "A Culture of Dialogue: How students can practice talking about things that matter",
+"text": "People from different campus settings show how they teach dialogue skills.",
+"kind": "Webinar Recording",
+"topic": "Students",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/a-culture-of-dialogue-how-students-can-practice-talking-about-things-that-matter"
+},
+{
+"id": "the-third-way-navigating-the-tension-between-free-speech-and-inclusion",
+"title": "The Third Way: Navigating the tension between free speech and inclusion",
+"text": "Why free speech and inclusion need not be a choice between two sides.",
+"kind": "Webinar Recording",
+"topic": "Free Expression",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/the-third-way-navigating-the-tension-between-free-speech-and-inclusion"
+},
+{
+"id": "sitting-with-conflict-redefining-the-goal-of-dialogue",
+"title": "Sitting With Conflict: Redefining the Goal of Dialogue",
+"text": "Treats campus conflict as normal, and as a chance to learn.",
+"kind": "Webinar Recording",
+"topic": "Trust and Crisis",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/sitting-with-conflict-redefining-the-goal-of-dialogue"
+},
+{
+"id": "2022-back-to-school-playbook-five-practices-to-foster-constructive-dialogue-in-your-classroom",
+"title": "2022 Back-to-School Playbook: Five Practices to Foster Constructive Dialogue in Your Classroom",
+"text": "Five classroom practices for careful thinking and openness to other views.",
+"kind": "Guide",
+"topic": "Teaching",
+"who": [
+"campus",
+"course",
+"school"
+],
+"url": "https://constructivedialogue.org/resources/2022-back-to-school-playbook-five-practices-to-foster-constructive-dialogue-in-your-classroom"
+},
+{
+"id": "conversation-simulator",
+"title": "Conversation Simulator",
+"text": "An online exercise: three strategies for hard conversations, tried on a case of your own.",
+"kind": "Tool",
+"topic": "Teaching",
+"who": [
+"campus",
+"course",
+"leaders",
+"school"
+],
+"url": "https://constructivedialogue.org/resources/conversation-simulator"
+},
+{
+"id": "perspectives-lesson-1-summary",
+"title": "Perspectives Lesson 1 Summary: The Divided Mind",
+"text": "The main points of lesson one, for review.",
+"kind": "Lesson Summary",
+"topic": "Perspectives Program",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/perspectives-lesson-1-summary"
+},
+{
+"id": "perspectives-lesson-2-summary",
+"title": "Perspectives Lesson 2 Summary: Us and Them",
+"text": "The main points of lesson two, for review.",
+"kind": "Lesson Summary",
+"topic": "Perspectives Program",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/perspectives-lesson-2-summary"
+},
+{
+"id": "perspectives-lesson-3-summary",
+"title": "Perspectives Lesson 3 Summary: Get Curious",
+"text": "The main points of lesson three, for review.",
+"kind": "Lesson Summary",
+"topic": "Perspectives Program",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/perspectives-lesson-3-summary"
+},
+{
+"id": "perspectives-lesson-4-summary",
+"title": "Perspectives Lesson 4 Summary: Storytelling",
+"text": "The main points of lesson four, for review.",
+"kind": "Lesson Summary",
+"topic": "Perspectives Program",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/perspectives-lesson-4-summary"
+},
+{
+"id": "perspectives-lesson-5-summary",
+"title": "Perspectives Lesson 5 Summary: Navigating Conflict",
+"text": "The main points of lesson five, for review.",
+"kind": "Lesson Summary",
+"topic": "Perspectives Program",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/perspectives-lesson-5-summary"
+},
+{
+"id": "perspectives-lesson-6-summary",
+"title": "Perspectives Lesson 6 Summary: Moving Forward Together",
+"text": "The main points of lesson six, for review.",
+"kind": "Lesson Summary",
+"topic": "Perspectives Program",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/perspectives-lesson-6-summary"
+},
+{
+"id": "constructive-dialogue-skills-peer-to-peer-1",
+"title": "Constructive Dialogue Skills Peer-to-Peer Guide: How We Share Our Story",
+"text": "Students practice telling their own story and inviting others to tell theirs.",
+"kind": "Guide",
+"topic": "Perspectives Program",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/constructive-dialogue-skills-peer-to-peer-1"
+},
+{
+"id": "the-inner-workings-of-our-minds-peer-to-peer",
+"title": "The Inner Workings of Our Minds Peer-to-Peer Guide",
+"text": "A guided talk between students about the values that matter to each of them.",
+"kind": "Guide",
+"topic": "Perspectives Program",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/the-inner-workings-of-our-minds-peer-to-peer"
+},
+{
+"id": "constructive-dialogue-skills-peer-to-peer-2",
+"title": "Constructive Dialogue Skills Peer-to-Peer Guide: How We Connect Through Difference",
+"text": "Practice for students: disagree, and still find a way forward.",
+"kind": "Guide",
+"topic": "Perspectives Program",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/constructive-dialogue-skills-peer-to-peer-2"
+},
+{
+"id": "establishing-group-intentions",
+"title": "Establishing Group Intentions",
+"text": "A group agrees on how its members want to talk with each other.",
+"kind": "Activity",
+"topic": "Group Activities",
+"who": [
+"campus",
+"course",
+"school"
+],
+"url": "https://constructivedialogue.org/resources/establishing-group-intentions"
+},
+{
+"id": "foundations-exchange",
+"title": "Foundations Exchange",
+"text": "Partners ask each other where their strongest moral value comes from.",
+"kind": "Activity",
+"topic": "Group Activities",
+"who": [
+"campus",
+"course",
+"school"
+],
+"url": "https://constructivedialogue.org/resources/foundations-exchange"
+},
+{
+"id": "rapid-relate",
+"title": "Rapid Relate",
+"text": "Two people race to find five things they have in common.",
+"kind": "Activity",
+"topic": "Group Activities",
+"who": [
+"campus",
+"course",
+"school"
+],
+"url": "https://constructivedialogue.org/resources/rapid-relate"
+},
+{
+"id": "transforming-conflict-on-college-campuses-discussion-guide",
+"title": "Transforming Conflict on College Campuses Discussion Guide",
+"text": "Questions for a leadership team that looks for new answers to common conflicts.",
+"kind": "Guide",
+"topic": "Trust and Crisis",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/transforming-conflict-on-college-campuses-discussion-guide"
+},
+{
+"id": "perspectives-instructor-guide",
+"title": "Perspectives Instructor Guide",
+"text": "How to bring the Perspectives program into a course or into campus life.",
+"kind": "Guide",
+"topic": "Perspectives Program",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/perspectives-instructor-guide"
+},
+{
+"id": "teaching-with-perspectives",
+"title": "Resources for Teaching With Perspectives",
+"text": "Short videos for faculty and staff who plan to use Perspectives.",
+"kind": "Video",
+"topic": "Perspectives Program",
+"who": [
+"campus",
+"course"
+],
+"url": "https://constructivedialogue.org/resources/teaching-with-perspectives"
+},
+{
+"id": "free-speech-inclusion-how-college-students-are-navigating-shifting-speech-norms-webinar",
+"title": "Free Speech & Inclusion: How College Students Are Navigating Shifting Speech Norms (Webinar)",
+"text": "Findings and advice from CDI’s report on how students see speech norms.",
+"kind": "Webinar Recording",
+"topic": "Free Expression",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/free-speech-inclusion-how-college-students-are-navigating-shifting-speech-norms-webinar"
+},
+{
+"id": "why-conservative-students-feel-silenced",
+"title": "Why Conservative Students Feel Silenced (and What You Can Do About It)",
+"text": "Three experts on how their programs bring students into hard conversations.",
+"kind": "Webinar Recording",
+"topic": "Free Expression",
+"who": [
+"campus"
+],
+"url": "https://constructivedialogue.org/resources/why-conservative-students-feel-silenced"
+},
+{
+"id": "reshaping-the-discourse-strategies-to-integrate-free-speech-and-inclusion",
+"title": "Reshaping the Discourse: Strategies to Integrate Free Speech and Inclusion",
+"text": "Systems thinking as a way to look at free speech and inclusion on a campus.",
+"kind": "Webinar Recording",
+"topic": "Free Expression",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/reshaping-the-discourse-strategies-to-integrate-free-speech-and-inclusion"
+},
+{
+"id": "maintaining-a-positive-campus-climate-during-the-2024-election",
+"title": "Maintaining a Positive Campus Climate During the 2024 Election",
+"text": "How to ease conflict and keep the community together in an election year.",
+"kind": "Webinar Recording",
+"topic": "Elections",
+"who": [
+"campus",
+"leaders"
+],
+"url": "https://constructivedialogue.org/resources/maintaining-a-positive-campus-climate-during-the-2024-election"
+}
+]
+}
