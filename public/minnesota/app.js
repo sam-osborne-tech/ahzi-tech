@@ -172,7 +172,7 @@ function readout(indicator, place, year) {
     const c = at(indicator, where, 'all', year);
     return h('div', { class: where === STATE ? 'state' : '' }, h('dt', {}, name(where)), h('dd', {},
       h('b', {}, c.shown ? percent(c.value) : EMPTY[c.status].word), h('span', {}, `${counts(indicator, c)}. `.replace('..', '.'),
-        h('a', { href: origin(indicator, where, 'all', year), 'aria-label': `Check ${name(where)}, ${span(indicator, year)}, at the source` }, 'Check at the Source'))));
+        h('a', { href: origin(indicator, where, 'all', year), 'aria-label': `Check at the Source: ${name(where)}, ${span(indicator, year)}` }, 'Check at the Source'))));
   };
   return h('div', { class: 'read' }, h('p', {}, h('b', {}, span(indicator, year)), h('span', {}, ` Choose ${indicator === 'early' ? 'the other years' : 'another class'} above.`)), h('dl', {}, line(place), line(STATE)));
 }
