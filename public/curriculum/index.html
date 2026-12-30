@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curriculum Library, a Working Demonstration by Ahzi</title>
+<meta name="description" content="Find Montana content standards, group them into bundles, add files by drag and drop, and see what each of four roles may do. A working demonstration by Ahzi with public data and invented examples.">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#4a1f52">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%234a1f52' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23ffc845' d='M6 6h20v8H6z'/%3E%3Cpath fill='%23c5e4f3' d='M11 17h15v4H11zm0 6h15v4H11z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<script defer src="data.js"></script>
+<script defer src="examples.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" id="skip">Go to the Content</a>
+<header>
+  <p class="notice">Demonstration by <a href="https://ahzi.tech/">Ahzi</a> with public data and invented examples. Not made or approved by School Services of Montana.</p>
+  <div class="top">
+    <a class="product" href="#/find">Curriculum Library</a>
+    <div class="who">
+      <label for="role">You See It As</label>
+      <select id="role"></select>
+    </div>
+  </div>
+  <nav aria-label="Main"><ul id="menu"></ul></nav>
+</header>
+<main id="main" tabindex="-1">
+  <noscript>
+    <div class="wide"><h1>Curriculum Library</h1>
+    <p class="lead">This demonstration is a small program that runs in your browser. Please turn on JavaScript for this page to try it.</p></div>
+  </noscript>
+</main>
+<footer>
+  <p><b>Your files stay in this browser.</b> Nothing is sent, and everything is gone when you close the page.</p>
+  <p>Codes and social studies wording: Montana Office of Public Instruction, <a href="https://mt-satchel.commongoodlt.com/">public Satchel pages</a>, read December 30, 2026. The state names the license CC BY 4.0 for social studies. For English language arts it names none, so you see the state’s codes with short descriptions by Ahzi.</p>
+  <p><button type="button" class="link" id="over">Start Over</button></p>
+</footer>
+<p id="say" role="status"></p>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+</body>
+</html>
