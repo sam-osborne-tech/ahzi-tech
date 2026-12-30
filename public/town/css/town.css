@@ -290,7 +290,8 @@ fieldset.field>legend{float:left;width:100%}fieldset.field>legend+*{clear:both}
 .result h3{font-size:1.375rem}.result p{margin-top:.25rem}
 .result mark{background:var(--hay-soft);color:inherit;font-weight:700;padding:0 .1em;border-radius:3px}
 .result .kind{font-size:1rem;color:var(--ink-2);font-weight:600}
-.result.top{background:var(--mist);border:0;border-radius:16px;padding:1.35rem 1.5rem;margin-bottom:.6rem}
+[data-results]>h2+p{margin-top:.5rem}[data-results]>.pills{margin-block:1rem 1.4rem}
+.result.best{background:var(--mist);border:0;border-radius:16px;padding:1.35rem 1.5rem;margin-bottom:.6rem}
 
 /* town map */
 .map-list{columns:2 17rem;column-gap:2.5rem;list-style:none;padding:0;counter-reset:m}
