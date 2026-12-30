@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Town of Sorrel Bend//Working Example//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Planning Board Meeting
+BEGIN:VEVENT
+UID:2027-03-04-planning@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270304T180000
+DTEND:20270304T193000
+SUMMARY:Planning Board Meeting
+LOCATION:Council Room\, Town Hall\, 12 Mill Street
+DESCRIPTION:Five neighbors look at plans for new buildings\, lots and sig
+ ns. (Working example by Ahzi. The town is made up.)
+END:VEVENT
+END:VCALENDAR

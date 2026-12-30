@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<title>Accessibility | Town of Sorrel Bend</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="This website is for everybody. If something stands in your way, tell us, and we take it away.">
+<meta name="theme-color" content="#43210f">
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/national-park.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/town.css">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="../js/common.js"><link rel="modulepreload" href="../js/store.js">
+<script type="module" src="../js/site.js"></script><script type="module" src="../js/tasks.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the Content</a>
+<div id="notice"></div>
+<header class="top"><div class="wrap top-row">
+<a class="brand" href="../"><img src="../img/mark.svg" alt="" width="52" height="52"><span><b>Sorrel Bend</b><span>A town on the river</span></span></a>
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><i></i>Menu</button>
+<form class="find" role="search" action="../search/"><div class="find-box"><label for="find">Search the Town Website</label><input id="find" name="q" type="search" placeholder="trash, permit, park" autocomplete="off"></div><button type="submit">Search</button></form>
+</div></header>
+<nav class="menu" id="menu" aria-label="Main menu"><div class="wrap"><ul><li><a href="../how-do-i/">How Do I</a></li><li><a href="../meetings/">Meetings</a></li><li><a href="../documents/">Documents</a></li><li><a href="../departments/">Departments</a></li><li><a href="../news/">News</a></li><li><a href="../events/">Events</a></li><li><a href="../visit/">Visit</a></li></ul></div></nav>
+<div id="strip"></div>
+<main id="main" tabindex="-1">
+<div class="page-head"><div class="wrap"><nav class="crumbs" aria-label="You are here"><ol><li><a href="../">Home</a></li><li aria-current="page">Accessibility</li></ol></nav><h1>Accessibility</h1><p class="lead">This website is for everybody. If something stands in your way, tell us, and we take it away.</p></div></div>
+<div class="wrap main-pad"><div class="split"><div class="flow"><h2>What We Aim For</h2><p>The pages follow the Web Content Accessibility Guidelines (WCAG) 2.2, level AA. We use no overlay and no extra toolbar. The pages themselves have to work.</p>
+<ul><li><strong>Keyboard:</strong> everything works without a mouse, and you always see where you are.</li><li><strong>Screen reader:</strong> headings, labels, tables and messages have names that make sense when you hear them.</li><li><strong>Larger letters:</strong> at 400 percent the text moves into one column. Only the town map and wide tables scroll sideways.</li><li><strong>Colors:</strong> letters stand out clearly, and color is never the only sign.</li><li><strong>Movement:</strong> nothing blinks, slides or plays by itself.</li><li><strong>Words:</strong> short sentences, and dates written out.</li></ul>
+<h2>How It Was Checked</h2><p>All of this was done on December&nbsp;30, 2026, with the finished pages:</p>
+<ul><li>A test program (axe-core) read every page at three screen widths. It also read the forms, the messages and the Staff Desk while they were in use. It found nothing to repair.</li><li>Each of the four tasks, the search, and a change at the Staff Desk were done from start to end with the keyboard alone, on a wide, a middle and a narrow screen.</li><li>Every page was opened 320 pixels wide. That is what you see on a laptop at 400 percent. No text is cut off.</li><li>The contrast of the letters was measured, also where they stand on a picture. It is as strong as level AA asks for, or stronger.</li><li>The PDF files have headings, tables and reading order marked, and they name their language.</li></ul>
+<p>A program finds only a part of what can stand in the way. So please read the next list, too.</p>
+<h2>What May Still Be Hard</h2><ul><li>The town map is a drawing. The list below it names every place in words.</li><li>No person who uses a screen reader every day has tested this example yet. For a real town website, that test comes before the start.</li></ul>
+<h2>Another Way</h2><p>We read any page to you on the phone, send it in large print or meet you at Town Hall. Call <a href="tel:555-0110">555-0110</a>.</p><hr><div class="task" data-task="barrier" data-send="Send the Example Message">
+<noscript><p class="say red">This form needs JavaScript, which is switched off in your browser. You can do the same by phone: 555-0110.</p></noscript>
+<ol class="steps" aria-label="Steps"><li data-n="1" aria-current="step">Fill In</li><li data-n="2">Check</li><li data-n="3">Receipt</li></ol>
+<div class="problems" tabindex="-1" hidden></div>
+<form novalidate autocomplete="on"><section class="form-step" data-step="1"><h2 tabindex="-1" id="report">Report a Barrier</h2><p>Tell us what does not work for you. Only the first two answers are needed.</p><div class="field" data-field="page"><label for="page">Where Were You?</label><span class="hint" id="page-hint">The name of the page or its address.</span><input id="page" name="page" type="text" aria-describedby="page-hint"></div><div class="field" data-field="trouble"><label for="trouble">What Did Not Work?</label><span class="hint" id="trouble-hint">In your own words. For example: “I cannot reach the button with my keyboard.”</span><textarea id="trouble" name="trouble" aria-describedby="trouble-hint" maxlength="600"></textarea></div><div class="field" data-field="tool"><label for="tool">What Do You Use? <span class="note">(you may leave this out)</span></label><span class="hint" id="tool-hint">For example a screen reader, a phone, larger letters or voice control.</span><input id="tool" name="tool" type="text" aria-describedby="tool-hint"></div><div class="field" data-field="reach"><label for="reach">How Can We Reach You? <span class="note">(you may leave this out)</span></label><span class="hint" id="reach-hint">A phone number or a mail address.</span><input id="reach" name="reach" type="text" aria-describedby="reach-hint"></div><p><button class="button" type="submit">Check My Answers</button></p></section></form>
+<section class="form-step" data-check hidden></section><section class="form-step" data-receipt hidden></section></div></div><aside class="aside" aria-label="More about this page"><section class="box hay"><h2>Tell Us</h2><p><a class="button" href="#report">Report a Barrier</a></p><p>We answer within two working days.</p><p><a href="tel:555-0112">555-0112</a><br><a href="mailto:nadia.brandt@sorrelbend.example">nadia.brandt@sorrelbend.example</a></p></section></aside></div></div>
+</main>
+<div class="foot-hills" aria-hidden="true"></div>
+<footer class="foot"><div class="wrap"><div class="foot-grid">
+<div><h2>Town Hall</h2><p>12 Mill Street, Sorrel Bend<br><a href="tel:555-0110">555-0110</a><br><a href="mailto:hello@sorrelbend.example">hello@sorrelbend.example</a></p><p>Monday to Thursday:<br>8:00&nbsp;AM to 5:00&nbsp;PM<br>Friday: 8:00&nbsp;AM to noon</p></div>
+<div><h2>At Any Hour</h2><p>Emergency: 911<br>Water leak: <a href="tel:555-0199">555-0199</a><br>Police desk: <a href="tel:555-0172">555-0172</a></p></div>
+<nav class="foot-main" aria-label="Main pages"><h2>Main Pages</h2><ul><li><a href="../how-do-i/">How Do I</a></li><li><a href="../meetings/">Meetings</a></li><li><a href="../documents/">Documents</a></li><li><a href="../departments/">Departments</a></li><li><a href="../news/">News</a></li><li><a href="../events/">Events</a></li><li><a href="../visit/">Visit</a></li></ul></nav>
+<nav aria-label="More pages"><h2>More Pages</h2><ul><li><a href="../business/">Business</a></li><li><a href="../jobs/">Jobs</a></li><li><a href="../bids/">Bids</a></li><li><a href="../about/">About the Town</a></li></ul></nav>
+<nav aria-label="About this website"><h2>This Website</h2><ul><li><a href="../accessibility/" aria-current="page">Accessibility</a></li><li><a href="../staff/">Staff Desk</a></li><li><a href="../this-example/">About This Example</a></li></ul></nav>
+</div><p class="foot-line">This is a working example by Ahzi. The town and all people are made up, and nothing is sent anywhere.</p></div></footer>
+</body>
+</html>

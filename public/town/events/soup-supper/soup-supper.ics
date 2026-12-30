@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Town of Sorrel Bend//Working Example//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Soup Supper
+BEGIN:VEVENT
+UID:soup-supper@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270227T170000
+DTEND:20270227T193000
+SUMMARY:Soup Supper
+LOCATION:Fire station\, 3 Quarry Road
+DESCRIPTION:Seven soups\, one winner. The money buys smoke alarms. (Worki
+ ng example by Ahzi. The town is made up.)
+END:VEVENT
+END:VCALENDAR

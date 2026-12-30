@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Town of Sorrel Bend//Working Example//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Parks Board Meeting
+BEGIN:VEVENT
+UID:2027-05-19-parks@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270519T173000
+DTEND:20270519T190000
+SUMMARY:Parks Board Meeting
+LOCATION:Park office\, 2 Park Road
+DESCRIPTION:Five neighbors advise on parks\, trails and the pavilion. (Wo
+ rking example by Ahzi. The town is made up.)
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Town of Sorrel Bend//Working Example//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Winter Market
+BEGIN:VEVENT
+UID:winter-market@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270116T100000
+DTEND:20270116T140000
+SUMMARY:Winter Market
+LOCATION:Grange Hall\, 40 Ferry Lane
+DESCRIPTION:Bread\, honey\, wool and warm cider from 22 neighbors. (Worki
+ ng example by Ahzi. The town is made up.)
+END:VEVENT
+END:VCALENDAR

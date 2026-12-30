@@ -1,0 +1,13 @@
+// The month calendar of the events page.
+import {MONTHS,DAYS,day,iso,esc,longDate} from './common.js';
+const $=(s,e=document)=>e.querySelector(s), root=document.documentElement.dataset.root, all=JSON.parse($('[data-all]').textContent), place=$('[data-months]'), today=iso(new Date());
+const first=today.slice(0,7), last=all.map(e=>(e.e||e.d).slice(0,7)).sort().pop(), next=all.filter(e=>(e.e||e.d)>=today).map(e=>e.d<today?today:e.d).sort()[0]; let at=next?next.slice(0,7):first; // opens where the next date is
+const move=(m,n)=>{ const [y,x]=m.split('-').map(Number), d=new Date(y,x-1+n,1); return iso(d).slice(0,7); };
+const draw=focus=>{ const [y,m]=at.split('-').map(Number), start=new Date(y,m-1,1), days=new Date(y,m,0).getDate(); let rows='', row='<td class="empty"></td>'.repeat(start.getDay());
+  for(let d=1;d<=days;d++){ const i=`${at}-${String(d).padStart(2,'0')}`, list=all.filter(e=>i>=e.d&&i<=(e.e||e.d)); row+=`<td class="${i===today?'today':''}${list.length?'':' empty'}"><b><span class="full">${DAYS[day(i).getDay()]}, ${MONTHS[m-1]} </span>${d}</b>${list.map(e=>`<a class="${e.m?'meet':''}" href="${root+e.u}">${esc(e.t)}<span class="hour">${e.h}</span></a>`).join('')}</td>`; if((start.getDay()+d)%7===0){ rows+=`<tr>${row}</tr>`; row=''; } }
+  if(row) rows+=`<tr>${row}${'<td class="empty"></td>'.repeat((7-(start.getDay()+days)%7)%7)}</tr>`;
+  place.innerHTML=`<div class="cal month"><div class="cal-head"><button class="button plain small" type="button" data-go="-1"${at<=first?' aria-disabled="true"':''}>Month Before</button><h3 aria-live="polite">${MONTHS[m-1]} ${y}</h3><button class="button plain small" type="button" data-go="1"${at>=last?' aria-disabled="true"':''}>Next Month</button></div><table><caption class="vh">Events and meetings in ${MONTHS[m-1]} ${y}</caption><thead><tr>${DAYS.map(d=>`<th scope="col"><abbr title="${d}">${d.slice(0,3)}</abbr></th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${all.some(e=>e.d.slice(0,7)<=at&&(e.e||e.d).slice(0,7)>=at)?'':`<p class="empty-month">Nothing is planned in ${MONTHS[m-1]} ${y}.</p>`}<ul class="key"><li><i style="background:#e6f0ec"></i>Event</li><li><i style="background:#f7e1d3"></i>Meeting</li></ul></div>`;
+  if(focus) $(`[data-go="${focus}"]`,place).focus(); };
+place.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(!b||b.getAttribute('aria-disabled')) return; at=move(at,+b.dataset.go); draw(b.dataset.go); });
+const view=$('[data-view]'); const show=()=>{ const v=$('input:checked',view).value; $('[data-view-list]').hidden=v!=='list'; $('[data-view-month]').hidden=v!=='month'; if(v==='month'&&!place.innerHTML) draw(); };
+view.addEventListener('change',show); show();

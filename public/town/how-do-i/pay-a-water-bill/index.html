@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<title>Pay a Water Bill | Town of Sorrel Bend</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="See what you owe and what you used. You need your account number.">
+<meta name="theme-color" content="#43210f">
+<link rel="icon" href="../../img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="../../fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/national-park.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/town.css">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="modulepreload" href="../../js/common.js"><link rel="modulepreload" href="../../js/store.js">
+<script type="module" src="../../js/site.js"></script><script type="module" src="../../js/tasks.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the Content</a>
+<div id="notice"></div>
+<header class="top"><div class="wrap top-row">
+<a class="brand" href="../../"><img src="../../img/mark.svg" alt="" width="52" height="52"><span><b>Sorrel Bend</b><span>A town on the river</span></span></a>
+<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu"><i></i>Menu</button>
+<form class="find" role="search" action="../../search/"><div class="find-box"><label for="find">Search the Town Website</label><input id="find" name="q" type="search" placeholder="trash, permit, park" autocomplete="off"></div><button type="submit">Search</button></form>
+</div></header>
+<nav class="menu" id="menu" aria-label="Main menu"><div class="wrap"><ul><li><a href="../../how-do-i/" aria-current="true">How Do I</a></li><li><a href="../../meetings/">Meetings</a></li><li><a href="../../documents/">Documents</a></li><li><a href="../../departments/">Departments</a></li><li><a href="../../news/">News</a></li><li><a href="../../events/">Events</a></li><li><a href="../../visit/">Visit</a></li></ul></div></nav>
+<div id="strip"></div>
+<main id="main" tabindex="-1">
+<div class="page-head"><div class="wrap"><nav class="crumbs" aria-label="You are here"><ol><li><a href="../../">Home</a></li><li><a href="../../how-do-i/">How Do I</a></li><li aria-current="page">Pay a Water Bill</li></ol></nav><h1>Pay a Water Bill</h1><p class="lead">See what you owe, look at the water you used and pay in a few steps.</p></div></div>
+<div class="wrap main-pad"><div class="split"><div class="flow"><div class="task" data-task="water" data-send="Make the Example Payment">
+<noscript><p class="say red">This form needs JavaScript, which is switched off in your browser. You can do the same by phone: 555-0110.</p></noscript>
+<ol class="steps" aria-label="Steps"><li data-n="1" aria-current="step">Find</li><li data-n="2">Choose</li><li data-n="3">Check</li><li data-n="4">Receipt</li></ol>
+<div class="problems" tabindex="-1" hidden></div>
+<form novalidate autocomplete="on"><section class="form-step" data-step="1"><h2 tabindex="-1">Find Your Bill</h2><p>You need two things from the top of your last bill.</p>
+  <div class="say hay"><h3>To Try It</h3><p>Use the account number <strong>40-1187</strong> and the last name <strong>Harper</strong>. The account 40-2044 with the last name Osei has nothing left to pay.</p></div><div class="field" data-field="account"><label for="account">Account Number</label><span class="hint" id="account-hint">Six digits, for example 40-1187.</span><input id="account" name="account" type="text" class="short" aria-describedby="account-hint" inputmode="numeric" maxlength="9"></div><div class="field" data-field="lastname"><label for="lastname">Last Name</label><span class="hint" id="lastname-hint">As it is written on the bill.</span><input id="lastname" name="lastname" type="text" aria-describedby="lastname-hint" autocomplete="family-name"></div><p><button class="button" type="submit">Find My Bill</button></p></section><section class="form-step" data-step="2" hidden><h2 tabindex="-1">Your Bill</h2><div data-bill></div><fieldset class="field" data-field="pay"><legend>How Much Do You Want to Pay?</legend><label class="choice" for="pay"><input type="radio" id="pay" name="pay" value="all"><span><span data-whole>The whole bill</span></span></label><label class="choice" for="pay-2"><input type="radio" id="pay-2" name="pay" value="part"><span>Another amount<small>Call 555-0120 if you want to spread the bill over some months.</small></span></label></fieldset><div class="field" data-field="amount" data-when="pay=part" hidden><label for="amount">Amount in Dollars</label><span class="hint" id="amount-hint">Between $5.00 and the whole bill.</span><div class="money"><input id="amount" name="amount" type="text" aria-describedby="amount-hint" inputmode="decimal"></div></div><div class="field" data-field="mail"><label for="mail">Mail Address for the Receipt <span class="note">(you may leave this out)</span></label><span class="hint" id="mail-hint">In this example no mail goes out.</span><input id="mail" name="mail" type="email" aria-describedby="mail-hint" autocomplete="email"></div><div class="say"><h3>No Card Number Here</h3><p>On the website of a real town, the town’s own payment service opens after the next step and asks for the card. This example leaves that step out and never asks for a card or bank number.</p></div><p><button class="button" type="submit">Check My Answers</button></p></section></form>
+<section class="form-step" data-check hidden></section><section class="form-step" data-receipt hidden></section></div></div><aside class="aside" aria-label="More about this page"><section class="box "><h2>Other Ways to Pay</h2><ul><li>At the front desk of Town Hall, by cash, check or card</li><li>By mail to 12 Mill Street</li><li>In the green box beside the door, day and night</li></ul></section><section class="box line"><h2>Good to Know</h2><p>Bills are due on the 20th. <a href="../../documents/water-and-sewer-rates-2027/">See all rates</a> or read <a href="../../how-do-i/#cannot-pay">what to do if you cannot pay</a>.</p></section><section class="box "><h2>Rather Talk to Someone?</h2><p><strong>Owen Castellano</strong><br>Water Billing</p><p><a href="tel:555-0120">555-0120</a><br><a href="mailto:owen.castellano@sorrelbend.example">owen.castellano@sorrelbend.example</a></p></section></aside></div></div>
+</main>
+<div class="foot-hills" aria-hidden="true"></div>
+<footer class="foot"><div class="wrap"><div class="foot-grid">
+<div><h2>Town Hall</h2><p>12 Mill Street, Sorrel Bend<br><a href="tel:555-0110">555-0110</a><br><a href="mailto:hello@sorrelbend.example">hello@sorrelbend.example</a></p><p>Monday to Thursday:<br>8:00&nbsp;AM to 5:00&nbsp;PM<br>Friday: 8:00&nbsp;AM to noon</p></div>
+<div><h2>At Any Hour</h2><p>Emergency: 911<br>Water leak: <a href="tel:555-0199">555-0199</a><br>Police desk: <a href="tel:555-0172">555-0172</a></p></div>
+<nav class="foot-main" aria-label="Main pages"><h2>Main Pages</h2><ul><li><a href="../../how-do-i/">How Do I</a></li><li><a href="../../meetings/">Meetings</a></li><li><a href="../../documents/">Documents</a></li><li><a href="../../departments/">Departments</a></li><li><a href="../../news/">News</a></li><li><a href="../../events/">Events</a></li><li><a href="../../visit/">Visit</a></li></ul></nav>
+<nav aria-label="More pages"><h2>More Pages</h2><ul><li><a href="../../business/">Business</a></li><li><a href="../../jobs/">Jobs</a></li><li><a href="../../bids/">Bids</a></li><li><a href="../../about/">About the Town</a></li></ul></nav>
+<nav aria-label="About this website"><h2>This Website</h2><ul><li><a href="../../accessibility/">Accessibility</a></li><li><a href="../../staff/">Staff Desk</a></li><li><a href="../../this-example/">About This Example</a></li></ul></nav>
+</div><p class="foot-line">This is a working example by Ahzi. The town and all people are made up, and nothing is sent anywhere.</p></div></footer>
+</body>
+</html>

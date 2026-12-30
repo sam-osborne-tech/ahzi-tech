@@ -1,0 +1,97 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Town of Sorrel Bend//Working Example//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Sorrel Bend Events
+BEGIN:VEVENT
+UID:winter-market@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270116T100000
+DTEND:20270116T140000
+SUMMARY:Winter Market
+LOCATION:Grange Hall\, 40 Ferry Lane
+DESCRIPTION:Bread\, honey\, wool and warm cider from 22 neighbors. (Worki
+ ng example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:lantern-walk@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270130T173000
+DTEND:20270130T203000
+SUMMARY:Lantern Walk
+LOCATION:Starts at the Old Mill\, 1 Mill Street
+DESCRIPTION:Two miles by the river after dark\, with hot soup at the end.
+  (Working example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:blacksmith-day@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270213T110000
+DTEND:20270213T150000
+SUMMARY:Blacksmith Day
+LOCATION:Old Mill\, 1 Mill Street
+DESCRIPTION:The forge is hot. Watch a gate hinge being made\, and make yo
+ ur own nail. (Working example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:soup-supper@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270227T170000
+DTEND:20270227T193000
+SUMMARY:Soup Supper
+LOCATION:Fire station\, 3 Quarry Road
+DESCRIPTION:Seven soups\, one winner. The money buys smoke alarms. (Worki
+ ng example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:maple-morning@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270313T090000
+DTEND:20270313T120000
+SUMMARY:Maple Morning
+LOCATION:Upper Field\, Quarry Road
+DESCRIPTION:From the tree to the pancake: how maple syrup is made. (Worki
+ ng example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:river-cleanup@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270410T090000
+DTEND:20270410T130000
+SUMMARY:River Cleanup
+LOCATION:Ferry Park Pavilion\, 2 Park Road
+DESCRIPTION:Gloves\, bags and lunch are on us. Last year 140 people came.
+  (Working example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:farmers-market@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270501T080000
+DTEND:20270501T120000
+SUMMARY:Farmers Market Opens
+LOCATION:Lot behind Town Hall\, 12 Mill Street
+DESCRIPTION:Every Saturday morning until October 30. (Working example by 
+ Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:paddle-day@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270605T090000
+DTEND:20270605T160000
+SUMMARY:Paddle Day
+LOCATION:Boat landing\, Ferry Park
+DESCRIPTION:Try a canoe or a kayak on calm water. Guides help you in and 
+ out. (Working example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:bend-days@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270917T100000
+DTEND:20270919T220000
+SUMMARY:Bend Days
+LOCATION:Mill Street and Ferry Park
+DESCRIPTION:Three days of music\, food and boats\, as every year since 19
+ 11. (Working example by Ahzi. The town is made up.)
+END:VEVENT
+END:VCALENDAR

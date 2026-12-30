@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Town of Sorrel Bend//Working Example//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Maple Morning
+BEGIN:VEVENT
+UID:maple-morning@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270313T090000
+DTEND:20270313T120000
+SUMMARY:Maple Morning
+LOCATION:Upper Field\, Quarry Road
+DESCRIPTION:From the tree to the pancake: how maple syrup is made. (Worki
+ ng example by Ahzi. The town is made up.)
+END:VEVENT
+END:VCALENDAR

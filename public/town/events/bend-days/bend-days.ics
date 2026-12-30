@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Town of Sorrel Bend//Working Example//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Bend Days
+BEGIN:VEVENT
+UID:bend-days@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270917T100000
+DTEND:20270917T220000
+SUMMARY:Bend Days
+LOCATION:Mill Street and Ferry Park
+DESCRIPTION:Three days of music\, food and boats\, as every year since 19
+ 11. (Working example by Ahzi. The town is made up.)
+END:VEVENT
+END:VCALENDAR

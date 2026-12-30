@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Town of Sorrel Bend//Working Example//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Lantern Walk
+BEGIN:VEVENT
+UID:lantern-walk@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270130T173000
+DTEND:20270130T203000
+SUMMARY:Lantern Walk
+LOCATION:Starts at the Old Mill\, 1 Mill Street
+DESCRIPTION:Two miles by the river after dark\, with hot soup at the end.
+  (Working example by Ahzi. The town is made up.)
+END:VEVENT
+END:VCALENDAR

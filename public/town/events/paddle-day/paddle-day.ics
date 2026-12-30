@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Town of Sorrel Bend//Working Example//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Paddle Day
+BEGIN:VEVENT
+UID:paddle-day@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270605T090000
+DTEND:20270605T160000
+SUMMARY:Paddle Day
+LOCATION:Boat landing\, Ferry Park
+DESCRIPTION:Try a canoe or a kayak on calm water. Guides help you in and 
+ out. (Working example by Ahzi. The town is made up.)
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,217 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Town of Sorrel Bend//Working Example//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Sorrel Bend Meetings
+BEGIN:VEVENT
+UID:2027-01-07-planning@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270107T180000
+DTEND:20270107T193000
+SUMMARY:Planning Board Meeting
+LOCATION:Council Room\, Town Hall\, 12 Mill Street
+DESCRIPTION:Five neighbors look at plans for new buildings\, lots and sig
+ ns. (Working example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-01-12-council@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270112T183000
+DTEND:20270112T203000
+SUMMARY:Town Council Meeting
+LOCATION:Council Room\, Town Hall\, 12 Mill Street
+DESCRIPTION:The mayor and five members decide the budget\, the town code 
+ and the larger purchases. (Working example by Ahzi. The town is made up.
+ )
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-01-20-parks@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270120T173000
+DTEND:20270120T190000
+SUMMARY:Parks Board Meeting
+LOCATION:Park office\, 2 Park Road
+DESCRIPTION:Five neighbors advise on parks\, trails and the pavilion. (Wo
+ rking example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-01-26-council@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270126T183000
+DTEND:20270126T203000
+SUMMARY:Town Council Meeting
+LOCATION:Council Room\, Town Hall\, 12 Mill Street
+DESCRIPTION:The mayor and five members decide the budget\, the town code 
+ and the larger purchases. (Working example by Ahzi. The town is made up.
+ )
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-02-04-planning@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270204T180000
+DTEND:20270204T193000
+SUMMARY:Planning Board Meeting
+LOCATION:Council Room\, Town Hall\, 12 Mill Street
+DESCRIPTION:Five neighbors look at plans for new buildings\, lots and sig
+ ns. (Working example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-02-09-council@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270209T183000
+DTEND:20270209T203000
+SUMMARY:Town Council Meeting
+LOCATION:Council Room\, Town Hall\, 12 Mill Street
+DESCRIPTION:The mayor and five members decide the budget\, the town code 
+ and the larger purchases. (Working example by Ahzi. The town is made up.
+ )
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-02-17-parks@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270217T173000
+DTEND:20270217T190000
+SUMMARY:Parks Board Meeting
+LOCATION:Park office\, 2 Park Road
+DESCRIPTION:Five neighbors advise on parks\, trails and the pavilion. (Wo
+ rking example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-02-23-council@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270223T183000
+DTEND:20270223T203000
+SUMMARY:Town Council Meeting
+LOCATION:Council Room\, Town Hall\, 12 Mill Street
+DESCRIPTION:The mayor and five members decide the budget\, the town code 
+ and the larger purchases. (Working example by Ahzi. The town is made up.
+ )
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-03-04-planning@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270304T180000
+DTEND:20270304T193000
+SUMMARY:Planning Board Meeting
+LOCATION:Council Room\, Town Hall\, 12 Mill Street
+DESCRIPTION:Five neighbors look at plans for new buildings\, lots and sig
+ ns. (Working example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-03-09-council@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270309T183000
+DTEND:20270309T203000
+SUMMARY:Town Council Meeting
+LOCATION:Council Room\, Town Hall\, 12 Mill Street
+DESCRIPTION:The mayor and five members decide the budget\, the town code 
+ and the larger purchases. (Working example by Ahzi. The town is made up.
+ )
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-03-17-parks@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270317T173000
+DTEND:20270317T190000
+SUMMARY:Parks Board Meeting
+LOCATION:Park office\, 2 Park Road
+DESCRIPTION:Five neighbors advise on parks\, trails and the pavilion. (Wo
+ rking example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-03-23-council@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270323T183000
+DTEND:20270323T203000
+SUMMARY:Town Council Meeting
+LOCATION:Council Room\, Town Hall\, 12 Mill Street
+DESCRIPTION:The mayor and five members decide the budget\, the town code 
+ and the larger purchases. (Working example by Ahzi. The town is made up.
+ )
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-04-01-planning@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270401T180000
+DTEND:20270401T193000
+SUMMARY:Planning Board Meeting
+LOCATION:Council Room\, Town Hall\, 12 Mill Street
+DESCRIPTION:Five neighbors look at plans for new buildings\, lots and sig
+ ns. (Working example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-04-13-council@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270413T183000
+DTEND:20270413T203000
+SUMMARY:Town Council Meeting
+LOCATION:Council Room\, Town Hall\, 12 Mill Street
+DESCRIPTION:The mayor and five members decide the budget\, the town code 
+ and the larger purchases. (Working example by Ahzi. The town is made up.
+ )
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-04-21-parks@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270421T173000
+DTEND:20270421T190000
+SUMMARY:Parks Board Meeting
+LOCATION:Park office\, 2 Park Road
+DESCRIPTION:Five neighbors advise on parks\, trails and the pavilion. (Wo
+ rking example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-04-27-council@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270427T183000
+DTEND:20270427T203000
+SUMMARY:Town Council Meeting
+LOCATION:Council Room\, Town Hall\, 12 Mill Street
+DESCRIPTION:The mayor and five members decide the budget\, the town code 
+ and the larger purchases. (Working example by Ahzi. The town is made up.
+ )
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-05-06-planning@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270506T180000
+DTEND:20270506T193000
+SUMMARY:Planning Board Meeting
+LOCATION:Council Room\, Town Hall\, 12 Mill Street
+DESCRIPTION:Five neighbors look at plans for new buildings\, lots and sig
+ ns. (Working example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-05-11-council@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270511T183000
+DTEND:20270511T203000
+SUMMARY:Town Council Meeting
+LOCATION:Council Room\, Town Hall\, 12 Mill Street
+DESCRIPTION:The mayor and five members decide the budget\, the town code 
+ and the larger purchases. (Working example by Ahzi. The town is made up.
+ )
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-05-19-parks@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270519T173000
+DTEND:20270519T190000
+SUMMARY:Parks Board Meeting
+LOCATION:Park office\, 2 Park Road
+DESCRIPTION:Five neighbors advise on parks\, trails and the pavilion. (Wo
+ rking example by Ahzi. The town is made up.)
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-05-25-council@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270525T183000
+DTEND:20270525T203000
+SUMMARY:Town Council Meeting
+LOCATION:Council Room\, Town Hall\, 12 Mill Street
+DESCRIPTION:The mayor and five members decide the budget\, the town code 
+ and the larger purchases. (Working example by Ahzi. The town is made up.
+ )
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Town of Sorrel Bend//Working Example//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Blacksmith Day
+BEGIN:VEVENT
+UID:blacksmith-day@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270213T110000
+DTEND:20270213T150000
+SUMMARY:Blacksmith Day
+LOCATION:Old Mill\, 1 Mill Street
+DESCRIPTION:The forge is hot. Watch a gate hinge being made\, and make yo
+ ur own nail. (Working example by Ahzi. The town is made up.)
+END:VEVENT
+END:VCALENDAR

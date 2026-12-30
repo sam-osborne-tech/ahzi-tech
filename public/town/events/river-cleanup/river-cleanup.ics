@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Town of Sorrel Bend//Working Example//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:River Cleanup
+BEGIN:VEVENT
+UID:river-cleanup@sorrelbend.example
+DTSTAMP:20261230T120000Z
+DTSTART:20270410T090000
+DTEND:20270410T130000
+SUMMARY:River Cleanup
+LOCATION:Ferry Park Pavilion\, 2 Park Road
+DESCRIPTION:Gloves\, bags and lunch are on us. Last year 140 people came.
+  (Working example by Ahzi. The town is made up.)
+END:VEVENT
+END:VCALENDAR
