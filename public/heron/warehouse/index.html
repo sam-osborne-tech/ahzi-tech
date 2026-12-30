@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Nightly Load, a Working Demonstration by Ahzi</title>
+<meta name="description" content="Press a night and watch made-up student files being checked, compared and loaded.">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#13162f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath fill='%23232a6d' d='M0 0h10v10H0z'/%3E%3Cpath fill='%23bfe5cd' d='M0 5h10v5H0z'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../look.css">
+<link rel="stylesheet" href="load.css">
+<script type="module" src="load.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the Content</a>
+
+<header>
+  <p class="notice">A working demonstration by <a href="https://ahzi.tech/">Ahzi</a> with <span class="keep">made-up</span> people. This is not a page of The Heron Institute.</p>
+  <div class="top">
+    <a class="product" href="https://ahzi.tech/">Ahzi</a>
+    <nav aria-label="Demonstrations">
+      <ul>
+        <li><a href="../">Staff Support</a></li>
+        <li><a href="./" aria-current="page">Nightly Load</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<section class="opening" aria-labelledby="title">
+  <h1 id="title">A Bad File Never Replaces <span>Good Data</span></h1>
+  <p class="lead">CIE sends files every night. This page reads them byte by byte, checks them, and keeps a dated history of every student.</p>
+
+  <div class="tool" id="load">
+    <h2 class="cue">Press a Night to Load It</h2>
+    <ol class="band" id="week"></ol>
+    <div class="slab" id="stage">
+      <div class="panel" id="panel"></div>
+      <ol class="steps" id="steps"></ol>
+    </div>
+  </div>
+  <noscript><p class="lead">This page needs JavaScript, because the loader runs in your browser. The sample files further down work without it.</p></noscript>
+</section>
+
+<section class="friday" id="friday" aria-labelledby="friday-title">
+  <div class="intro">
+    <h2 id="friday-title">On Friday, a File Goes Wrong</h2>
+    <p>Choose what happens to Students.txt. Each broken file is real and goes through the same loader.</p>
+  </div>
+  <div class="tool">
+    <ol class="band" id="cases"></ol>
+    <div id="held"></div>
+  </div>
+</section>
+
+<section class="again" id="again" aria-labelledby="again-title">
+  <div class="intro">
+    <h2 id="again-title">Run a Past Night Again</h2>
+    <p>The archive keeps every file for 13 months, exactly as it came. Pick a night. The history goes back to the evening before, and every night since is played once more.</p>
+    <div class="choices" id="again-nights"></div>
+  </div>
+  <div class="proof" id="again-result"></div>
+</section>
+
+<section class="history" id="history" aria-labelledby="history-title">
+  <div class="intro">
+    <h2 id="history-title">Where Was This Student on That Day?</h2>
+    <p>Pick a made-up student and a day. Maya Linwood, Jordan Vance and Elena Rostova come from your own showcase page.</p>
+  </div>
+  <div class="who" id="who"></div>
+  <div class="answer" id="answer"></div>
+</section>
+
+<section class="tables" id="tables" aria-labelledby="tables-title">
+  <div class="intro">
+    <h2 id="tables-title">The BigQuery Tables This Fills</h2>
+    <p>The same four histories, in the Institute’s own Google Cloud project. The rows are counted on this page, right now.</p>
+  </div>
+  <dl class="fills" id="fills"></dl>
+  <div class="sql">
+    <div>
+      <h3>One of Them in SQL</h3>
+      <p>The first 19 columns are CIE’s. The last five are ours. They say when a version was true, whether the student was in the file, and which run wrote it.</p>
+      <p>BigQuery does not enforce keys. So every load proves them before it is final.</p>
+    </div>
+    <pre><code id="create"></code></pre>
+  </div>
+  <div class="log">
+    <div>
+      <h3>Every Run Is Written Down</h3>
+      <p>These are your last runs on this page.</p>
+    </div>
+    <ol id="log"></ol>
+  </div>
+</section>
+
+<section class="files" id="files" aria-labelledby="files-title">
+  <div class="intro">
+    <h2 id="files-title">Take the Sample Files</h2>
+    <p>They follow Attachment A: tabs between the values, Windows-1252 text, a bare carriage return after every row. Thursday has two bad rows on purpose.</p>
+  </div>
+  <div class="shelf">
+    <div><h3>Monday</h3><ul>
+      <li><a href="files/2027-01-04/Students.txt" download="2027-01-04-Students.txt">Students.txt</a> 430 rows</li>
+      <li><a href="files/2027-01-04/ReEnrollments.txt" download="2027-01-04-ReEnrollments.txt">ReEnrollments.txt</a> 788 rows</li>
+      <li><a href="files/2027-01-04/Schools.txt" download="2027-01-04-Schools.txt">Schools.txt</a> 12 rows</li>
+      <li><a href="files/2027-01-04/Terms.txt" download="2027-01-04-Terms.txt">Terms.txt</a> 204 rows</li></ul></div>
+    <div><h3>Tuesday</h3><ul>
+      <li><a href="files/2027-01-05/Students.txt" download="2027-01-05-Students.txt">Students.txt</a> 435 rows</li>
+      <li><a href="files/2027-01-05/ReEnrollments.txt" download="2027-01-05-ReEnrollments.txt">ReEnrollments.txt</a> 802 rows</li></ul></div>
+    <div><h3>Wednesday</h3><ul>
+      <li><a href="files/2027-01-06/Students.txt" download="2027-01-06-Students.txt">Students.txt</a> 435 rows</li>
+      <li><a href="files/2027-01-06/ReEnrollments.txt" download="2027-01-06-ReEnrollments.txt">ReEnrollments.txt</a> 802 rows</li></ul></div>
+    <div><h3>Thursday</h3><ul>
+      <li><a href="files/2027-01-07/Students.txt" download="2027-01-07-Students.txt">Students.txt</a> 437 rows</li>
+      <li><a href="files/2027-01-07/ReEnrollments.txt" download="2027-01-07-ReEnrollments.txt">ReEnrollments.txt</a> 813 rows</li></ul></div>
+    <div><h3>Friday</h3><ul>
+      <li><a href="files/2027-01-08/Students.txt" download="2027-01-08-Students.txt">Students.txt</a> 438 rows</li>
+      <li><a href="files/2027-01-08/ReEnrollments.txt" download="2027-01-08-ReEnrollments.txt">ReEnrollments.txt</a> 815 rows</li></ul></div>
+    <div><h3>Friday, Broken</h3><ul>
+      <li><a href="files/2027-01-08-empty/Students.txt" download="2027-01-08-empty-Students.txt">Empty</a> 0 bytes</li>
+      <li><a href="files/2027-01-08-cut/Students.txt" download="2027-01-08-cut-Students.txt">Cut in half</a> 217 rows</li>
+      <li><a href="files/2027-01-08-renamed/Students.txt" download="2027-01-08-renamed-Students.txt">Column renamed</a> 438 rows</li>
+      <li><a href="files/2027-01-08-missing/Students.txt" download="2027-01-08-missing-Students.txt">Column missing</a> 438 rows</li></ul></div>
+  </div>
+</section>
+
+<section class="own" id="own" aria-labelledby="own-title">
+  <div class="intro">
+    <h2 id="own-title">Open a File of Your Own</h2>
+    <p>Change a sample file, or make one in the same layout. Your browser reads it here, and it never leaves your device. Please use made-up data only.</p>
+    <input type="file" id="own-file" accept=".txt,text/plain">
+    <label class="button" for="own-file">Choose a File</label>
+  </div>
+  <div id="own-result"></div>
+</section>
+
+<section class="assumed" id="assumed" aria-labelledby="assumed-title">
+  <h2 id="assumed-title">What This Page Assumes</h2>
+  <ul>
+    <li>Status codes: 0 is enrolled, 1 inactive, 2 withdrawn, and minus 1 pre-registered. The Institute gives us the real list at kickoff.</li>
+    <li>Entry and exit codes are invented. So is every school except 12 and 30.</li>
+    <li>A file may shrink by 5 percent and hold 1 percent bad rows. Up to 2 percent of the past enrollments may lack a student in the same night’s file. Files are due by 6:00 AM. All four are settings.</li>
+    <li>Nothing on this page runs in Google Cloud. The rules are the ones we propose for it.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="end">
+  <p class="name">Ahzi</p>
+  <p>Everything you do here stays in this browser. No mail is sent.</p>
+  <p><a href="../">See the Staff Support Demonstration</a></p>
+  <p><a href="mailto:sosborne@ahzi.tech">sosborne@ahzi.tech</a></p>
+</footer>
+<p class="sr" id="say" role="status"></p>
+</body>
+</html>

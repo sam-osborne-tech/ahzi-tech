@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Support, a Working Demonstration by Ahzi</title>
+<meta name="description" content="Send a made-up staff request, approve it, change its route, and ask a policy question.">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#13162f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath fill='%23232a6d' d='M0 0h10v10H0z'/%3E%3Cpath fill='%23bfe5cd' d='M0 5h10v5H0z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="app.css">
+<script defer src="data/people.js"></script>
+<script defer src="data/forms.js"></script>
+<script defer src="data/requests.js"></script>
+<script defer src="data/handbook.js"></script>
+<script defer src="rules.js"></script>
+<script defer src="search.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" id="skip" href="#main">Skip to the Content</a>
+<header>
+  <p class="notice">A working demonstration by <a href="https://ahzi.tech/">Ahzi</a> with <span class="keep">made-up</span> people. This is not a page of The Heron Institute.</p>
+  <div class="top" id="top"></div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="yours" id="yours" aria-labelledby="title">
+    <noscript>
+      <h1 id="title">Staff Requests, Approvals and Policy Answers</h1>
+      <p class="lead">This demonstration runs in your browser and needs JavaScript.</p>
+    </noscript>
+  </section>
+  <section class="plane" id="plane" aria-labelledby="plane-title">
+    <div class="head" id="head"></div>
+    <div class="band" id="band" hidden></div>
+    <div class="body" id="body"></div>
+  </section>
+  <section class="more" id="more" aria-labelledby="more-title"></section>
+</main>
+
+<footer class="end">
+  <p class="name">Ahzi</p>
+  <p>Everything you do here stays in this browser. No mail is sent.</p>
+  <p><button type="button" class="link" id="over">Start Over</button></p>
+  <p><a href="warehouse/">See the Nightly Load Demonstration</a></p>
+  <p><a href="mailto:sosborne@ahzi.tech">sosborne@ahzi.tech</a></p>
+</footer>
+
+<p class="unseen" id="said" role="status"></p>
+
+<dialog class="ask-first" id="sure" aria-labelledby="sure-title">
+  <h2 id="sure-title">Start Over?</h2>
+  <p>Your requests, decisions and changes go away. The made-up first day comes back.</p>
+  <form method="dialog">
+    <button class="btn main" value="yes">Start Over</button>
+    <button class="btn side" value="no">Keep Everything</button>
+  </form>
+</dialog>
+
+<section class="sheet" id="sheet" aria-hidden="true"></section>
+</body>
+</html>

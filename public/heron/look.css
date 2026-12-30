@@ -1,0 +1,67 @@
+/* What both demonstrations share: staff support (./) and the nightly load (warehouse/).
+   Color, type and the frame around the page. Everything between the frame has its own file.
+
+   Three colors, each with one meaning that the words on the page always say too:
+     indigo  the main color: headers, main buttons, links, work in progress
+     marsh   good: loaded, approved, answered with a source
+     clay    stopped: held, sent back, needs a person
+   Use them as full areas, not as thin lines or small badges.
+   Every text pair named here is at least 4.5 to 1. White on clay is 5.7, ink on marsh 12.9, white on indigo 12.9.
+   Do not set clay-pale or marsh as small text on clay. */
+@font-face{font-family:"Mona Sans";src:url("fonts/mona-sans-latin.woff2") format("woff2");font-weight:200 900;font-stretch:75% 125%;font-style:normal;font-display:swap}
+:root{
+  --indigo:#232a6d;        /* main areas and main buttons, white text on it */
+  --indigo-up:#3a44a6;     /* the same button under the pointer */
+  --indigo-down:#171c4e;   /* the same button while pressed */
+  --marsh:#bfe5cd;         /* good, as a full area, ink or indigo text on it */
+  --marsh-up:#a5d8b8;      /* a marsh button under the pointer */
+  --marsh-deep:#0e5538;    /* good, as text on white, mist or marsh */
+  --clay:#b3401b;          /* stopped, as a full area with white text, or as text on white or mist */
+  --clay-down:#8a2f12;     /* a clay button while pressed, or clay text on marsh and clay-pale */
+  --clay-pale:#fbded1;     /* one stopped row or field, ink text on it */
+  --paper:#ffffff;
+  --mist:#eef0f9;          /* quiet areas: tables, fields, code */
+  --ink:#13162f;           /* text */
+  --quiet:#4a4f70;         /* second text, on paper, mist or marsh */
+  --line:#8b91b5;          /* edges of fields, 3 to 1 on paper */
+
+  --face:"Mona Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --size-body:clamp(1.0625rem,1rem + .25vw,1.1875rem);    /* 17 to 19 px */
+  --size-small:.9375rem;                                  /* 15 px, the smallest text on a page */
+  --size-lead:clamp(1.25rem,1.1rem + .7vw,1.625rem);
+  --size-h3:clamp(1.3rem,1.15rem + .7vw,1.7rem);
+  --size-h2:clamp(1.9rem,1.4rem + 2.2vw,3.25rem);
+  --size-h1:clamp(2.5rem,1.6rem + 4.2vw,5.25rem);
+  --weight-head:680;
+  --weight-strong:640;
+  --stretch-head:104%;     /* headings a little wide */
+  --stretch-table:88%;     /* tables and ids a little narrow, so more fits on a phone */
+  --track-head:-.022em;
+  --line-body:1.5;
+  --line-head:1.04;
+  --edge:clamp(1.25rem,5.5vw,6rem);     /* left and right of every page */
+}
+
+/* ---------- the frame: what the page is, the way to the other one, and the end ---------- */
+.skip{position:absolute;left:0;top:-6rem;z-index:3;background:var(--paper);color:var(--ink);padding:1rem 1.5rem;font-weight:var(--weight-strong)}
+.skip:focus{top:0;outline-offset:-8px}
+.notice{background:var(--marsh);color:var(--ink);padding:.7rem var(--edge);font-size:var(--size-small);font-weight:var(--weight-strong);line-height:1.4;text-wrap:balance}
+.keep{white-space:nowrap}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1.75rem;background:var(--indigo);color:#fff;padding:.9rem var(--edge)}
+.product{font-size:1.6rem;font-weight:720;font-stretch:112%;letter-spacing:-.03em;text-decoration:none;line-height:1.4}
+.top ul{display:flex;gap:1.75rem}
+.top nav a{display:block;padding:.5rem 0;font-weight:var(--weight-strong);text-decoration:none;border-bottom:4px solid transparent}
+.top nav a:hover,.top nav [aria-current]{border-color:var(--marsh)}
+.end{display:grid;gap:.5rem;background:var(--indigo);color:#fff;padding:clamp(2.25rem,4vw,3.25rem) var(--edge) calc(clamp(2.25rem,4vw,3.25rem) + var(--menu,0rem))}
+.end .name{font-size:1.6rem;font-weight:720;font-stretch:112%;letter-spacing:-.03em}
+@media (min-width:60rem){
+  .top{flex-wrap:nowrap;gap:2.5rem;padding-block:0}
+  .top ul{gap:2rem}
+  .top nav a{padding:1.35rem 0 calc(1.35rem - 4px)}
+  .end{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 2.25rem;padding-block:2.25rem}
+  .end .name,.end .name+p{flex-basis:100%}
+}
+@media (min-width:88rem){
+  .end .name+p{flex:1 1 24rem}
+}
