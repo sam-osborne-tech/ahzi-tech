@@ -36,7 +36,7 @@
 .pic-pick{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:.4rem 1.3rem;align-items:start;clear:both}
 .pic-pick img{width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:10px;background:var(--mist)}
 .pic-pick label:first-child{margin-top:0}
-.pic-pick .file{display:inline-flex;margin-top:.7rem}
+.pic-pick label.file{display:flex;margin:.7rem 0 0}
 .pic-pick input:focus-visible+.note{outline:none}
 .pic-pick .file:has(+input:focus-visible){outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--hay),0 0 0 7px var(--hay)}
 .add{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:1rem 1.2rem;border:2px dashed #9fb8b6;border-radius:16px}

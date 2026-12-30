@@ -117,6 +117,7 @@ editor.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) 
 const lookBox=$('dialog.viewer'), frame=$('iframe',lookBox), room=$('.viewer-room');
 const fit=()=>{ const small=$('[name=size]:checked').value==='small', w=small?390:1280, k=Math.min(1,room.clientWidth/w); frame.style.cssText=`width:${w}px;height:${Math.ceil(room.clientHeight/k)}px;transform:scale(${k});margin-left:${Math.max(0,(room.clientWidth-w*k)/2)}px`; lookBox.classList.toggle('small',small); };
 const look=()=>{ const a=address(cur.id); frame.src=root+a+(a.includes('?')?'&':'?')+'preview=1'; $('#look-h').textContent=`Preview: ${cur.title||'New Page'}`; lookBox.showModal(); fit(); $('#look-h').focus(); };
+if(innerWidth<752) $('[name=size][value=small]').checked=true; // on a phone the preview starts as a phone
 $('[data-size]').addEventListener('change',fit); addEventListener('resize',()=>{ if(lookBox.open) fit(); });
 $('[data-close]').addEventListener('click',()=>lookBox.close());
 lookBox.addEventListener('close',()=>{ frame.src='about:blank'; if(from==='waiting') change(s=>{ delete s.drafts[cur.id]; }); $('[data-preview]')?.focus(); });
