@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0a3327">
+  <title>Outreach Desk: Working Demonstration by Ahzi</title>
+  <meta name="description" content="Company sheets with sources, a score with written rules, and drafts that wait for a person. A working demonstration by Ahzi.">
+  <link rel="icon" href="img/ahzi-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/desk.css">
+</head>
+<body>
+  <a class="skip" id="skip" href="#main">Skip to the Content</a>
+
+  <header class="bar">
+    <a class="brand" href="https://ahzi.tech"><img src="img/ahzi-logo.svg" alt="Ahzi" width="40" height="56"></a>
+    <p class="product">Outreach Desk</p>
+    <nav class="menu" aria-label="Screens">
+      <a href="#/companies" data-view="companies">Companies</a>
+      <a href="#/facts" data-view="facts">Facts Table</a>
+      <a href="#/rules" data-view="rules">Rules</a>
+      <a href="#/log" data-view="log">Log</a>
+      <a href="#/about" data-view="about">About</a>
+    </nav>
+    <button class="over" id="over" type="button" aria-expanded="false" aria-controls="ask">Start Over</button>
+  </header>
+
+  <aside class="plain" aria-label="What This Page Is">
+    <p>Working demonstration by Ahzi for its proposal to the Detroit Regional Partnership (DRP). It is not a page of DRP or GEM. The facts come from public pages read on December&nbsp;30,&nbsp;2026. No company was contacted, and nothing can be sent from here.</p>
+    <p id="keeps" hidden>This browser keeps no data for this page. What you type is gone when the page is closed.</p>
+  </aside>
+
+  <section class="ask" id="ask" aria-labelledby="ask-title" hidden>
+    <h2 id="ask-title">Start Over?</h2>
+    <p>This clears every text, approval, rule and log line that you made here.</p>
+    <p class="buttons"><button class="btn" id="ask-yes" type="button">Yes, Start Over</button> <button class="btn second" id="ask-no" type="button">Keep My Work</button></p>
+  </section>
+
+  <main id="main" tabindex="-1">
+    <noscript><p class="noscript">This demonstration needs JavaScript.</p></noscript>
+  </main>
+
+  <footer class="foot">
+    <p>What you type stays in this browser. <a href="#/about">About This Demonstration</a></p>
+    <p><a href="https://ahzi.tech">ahzi.tech</a></p>
+  </footer>
+
+  <section class="guide" id="guide" aria-label="Try This First" hidden></section>
+  <div class="unseen" id="say" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
