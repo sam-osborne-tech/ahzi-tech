@@ -1,0 +1,15 @@
+key,title,publisher,date,link
+ava_rates,"Rate sheets for the 2017 to 2025 vintages, in effect from January 1, 2026",Ava Community Energy,"January 1, 2026",https://avaenergy.org/your-energy-options/plans-and-rates/rates/
+ava_comparison,"Joint Rate Comparisons, 2018 vintage: average rate and monthly use for each plan",PG&E and Ava,"March 2026",https://avaenergy.org/wp-content/uploads/2026/06/march_2026_joint_rate_comparison_vintage_2018.pdf
+ava_article,"How Ava Sets Electricity Generation Rates",Ava Community Energy,"January 26, 2026",https://avaenergy.org/insight/how-ava-sets-electricity-generation-rates/
+ava_budget,"Budget for Fiscal Year 2026-2027, Item 14",Ava Community Energy,"June 17, 2026",https://avaenergy.org/wp-content/uploads/2026/06/14.-Item-14-FiscalYear-Budgetv2-1.pdf
+ava_paper,"Budget Surplus Allocation, Item 11",Ava Community Energy,"December 16, 2026",https://avaenergy.org/wp-content/uploads/2026/07/11.-Item-Budget-Surplus-Allocationv1.pdf
+ava_label,"Power Content Label 2025",Ava Community Energy,"October 2026",https://avaenergy.org/wp-content/uploads/2026/10/Ava_PCL_2025_Digital-Final-for-Web.pdf
+rating,"Rating report: residential customers use about 40 percent of the energy",S&P Global Ratings,"February 27, 2026",https://avaenergy.org/wp-content/uploads/2026/03/SP-Global-Ratings-Ava-Community-Energy-rating-report-February-2026.pdf
+pge_shapes,"Class load profiles, hour by hour",PG&E,"through December 22, 2026",https://www.pge.com/assets/rates/tariffs/energy_use_prices.shtml
+pge_static,"Static load profiles 2026: farms, street lights, traffic lights",PG&E,"2026",https://www.pge.com/assets/rates/2026_static.shtml
+pge_periods,"Electric schedules E-TOU-C, E-ELEC, EV2, B-1, B-6, B-10, B-19, B-20, AG: hours of each price period",PG&E,"read December 30, 2026",https://www.pge.com/tariffs/
+caiso,"Day-ahead prices for the PG&E load area, DLAP_PGAE-APND",California ISO,"December 2025 to November 2026",http://oasis.caiso.com/
+cpuc_prices,"Market Price Benchmarks 2026",California Public Utilities Commission,"October 1, 2026",https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/energy-division/documents/community-choice-aggregation-and-direct-access/2026-market-price-benchmarks.pdf
+cpuc_reserve,"Decision 25-06-048: reserve margin of 18 percent for 2026 and 2027",California Public Utilities Commission,"June 26, 2025",https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M571/K237/571237404.PDF
+example,"Invented for this demonstration. The number of customers in each group, the share of each product and the years of joining are chosen so that the sums come close to Ava's published totals",Ahzi,"December 30, 2026",

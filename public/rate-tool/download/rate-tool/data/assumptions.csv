@@ -1,0 +1,20 @@
+name,year_2026,year_2027,unit,meaning,source
+pge_rates,0,-0.09,share,"Change of PG&E's generation rates against the January 2026 sheets, exit fee included",ava_paper
+exit_fee,0,0.22,share,"Change of the exit fee. 2027: worked out from the same paper, which has customers' rates 9 percent lower and Ava's own part 21 percent lower",ava_paper
+energy_price,0,0.25,share,"Change of the hourly market price. 2027: the state's forecast for PG&E (44.22 on-peak and 46.59 off-peak) against the average of the 12 months in hours.csv",cpuc_prices
+capacity_price,10.11,10.02,$/kW-month,"Price of capacity (resource adequacy). 2026 final value, 2027 forecast",cpuc_prices
+capacity_reserve,0.18,0.18,share,"Capacity to hold above the expected peak (planning reserve margin)",cpuc_reserve
+renewable_price,30.88,12.69,$/MWh,"What renewable energy costs above plain energy (RPS adder). 2026 final value, 2027 forecast",cpuc_prices
+carbon_free_price,10.17,0,$/MWh,"What other carbon-free energy costs above plain energy. The state shows the 2026 value for information and gives none for 2027",cpuc_prices
+bright_discount,0.005,0.005,share,"Bright Choice: discount to PG&E's generation rate",ava_article
+renewable_premium,0.0175,0.0175,$/kWh,"Renewable 100: amount above PG&E's generation rate",ava_article
+bright_renewable,0.55,0.55,share,"Renewable part of Bright Choice in 2025",ava_label
+bright_carbon_free,0.44,0.44,share,"Other carbon-free part of Bright Choice in 2025",ava_label
+losses,1.0644,1.0644,ratio,"Energy bought for each kWh sold: 9,553,000 MWh against 8,975,000 MWh",ava_budget
+unpaid,0.0125,0.0125,share,"Bills that are not paid: $10.068 million of $805.476 million",ava_budget
+service_cost,13426000,13426000,$/year,"Billing, metering, data management and call center",ava_budget
+scheduling_cost,792000,792000,$/year,"Scheduling in the state's power market",ava_budget
+overhead_cost,54306000,54306000,$/year,"Staff, marketing, legal, other services and administration",ava_budget
+share_2018,0.82,0.82,share,"Invented: part of the example that joined in 2018",example
+share_2021,0.08,0.08,share,"Invented: part of the example that joined in 2021",example
+share_2025,0.10,0.10,share,"Invented: part of the example that joined in 2025",example

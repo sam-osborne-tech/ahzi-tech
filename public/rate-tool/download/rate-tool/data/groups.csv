@@ -1,0 +1,17 @@
+key,name,kind,plan,rate,shape,shape_is,kwh_month,accounts,renewable_100,published_rate
+home,Homes,home,E-TOU-C,ETOUC,home,public,338,329600,0.27,0.07416
+care,"Homes With CARE Discount",home,E-TOU-C CARE,ETOUC,home,public,347,172400,0.27,0.07440
+tiered,"Homes on the Tiered Plan",home,E-1,E1,home,public,371,120000,0.27,0.08047
+ev,"Homes With an Electric Car",home,EV2-A,EV2,home_ev,invented,710,60000,0.27,0.06344
+electric,"All-Electric Homes",home,E-ELEC,EELEC,home_electric,invented,922,45000,0.27,0.05598
+small,"Small Business",business,B-1,B1,b1,public,1298,55000,0.39,0.07687
+small6,"Small Business, Peak Plan",business,B-6,B6,b6,public,1672,12000,0.39,0.07225
+medium,"Medium Business",business,B-10,B10S,b10,public,15735,6500,0.39,0.08082
+large,"Large Business",business,B-19,B19S,b19,public,246599,620,0.39,0.06993
+industry,"Large Industry",business,B-20 Secondary,B20S,b20s,public,543027,100,0.39,0.06706
+industryp,"Large Industry, Higher Voltage",business,B-20 Primary,B20P,b20p,public,1099549,35,0.39,0.06569
+farm,"Small Farm",farm,AG-A1,AGA1,aga1,public,520,1500,0.39,0.06922
+farmb,"Medium Farm",farm,AG-B,AGB,agb,public,3615,700,0.39,0.08292
+farmc,"Large Farm",farm,AG-C,AGC,agc,public,152440,25,0.39,0.04487
+light,"Street Lights",city,LS-3,LS,light,public,339,4000,0.39,0.06532
+signal,"Traffic Lights",city,TC-1,TC1,signal,public,285,1520,0.39,0.06558
