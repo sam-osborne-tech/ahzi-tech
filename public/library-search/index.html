@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Search | Wild Plum Regional Library, a Demonstration by Ahzi</title>
+<meta name="description" content="One search bar for the catalog, the calendar and the website of a made-up library. A working demonstration by Ahzi.">
+<meta name="theme-color" content="#231520">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23571943'/%3E%3Ccircle cx='13' cy='19' r='8' fill='%23e58aa0'/%3E%3Ccircle cx='21' cy='14' r='7' fill='%23ffb561'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/newsreader-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<section class="frame" aria-label="This demonstration">
+  <p>A demonstration by <a href="https://ahzi.tech/">Ahzi</a>. The library, its books, events and pages are made up. The data has the shape that Aspen Discovery and Communico return.</p>
+  <nav aria-label="Three parts of the demonstration">
+    <a href="#search" aria-current="page">Search</a>
+    <a href="#banner">One Banner, Three Sites</a>
+    <a href="#editor">Edit the Front Page</a>
+  </nav>
+</section>
+
+<header id="lib" class="lib whole"></header>
+
+<main id="main">
+<noscript><p class="plain">This demonstration needs JavaScript. On a real site the search bar also works without it, as a plain form.</p></noscript>
+
+<section id="view-search" class="view">
+  <div class="hero">
+    <div class="ask">
+      <svg class="branch" viewBox="0 0 300 236" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="#a5586f" stroke-linecap="round"><path stroke-width="11" d="M304 16C240 18 186 36 140 66"/><path stroke-width="7" d="M144 63C116 78 92 82 66 80"/><path stroke-width="5" d="M214 32C212 74 200 102 194 122M100 80C96 100 88 116 84 128M272 18C276 44 270 62 266 76"/></g>
+        <g fill="#2f8069"><path d="M68 80C52 58 38 56 24 62C32 82 48 90 68 80Z"/><path d="M112 74C102 42 82 28 56 30C62 58 84 74 112 74Z"/><path d="M180 44C176 16 160 2 134 0C136 26 154 42 180 44Z"/><path d="M142 66C168 78 182 96 182 118C156 112 142 94 142 66Z"/></g>
+        <ellipse cx="84" cy="164" rx="31" ry="37" fill="#e58aa0"/><path d="M84 128C67 145 67 178 82 200" fill="none" stroke="#b9546f" stroke-width="3.500"/><ellipse cx="194" cy="163" rx="35" ry="42" fill="#ffb561"/><path d="M194 122C175 142 177 182 196 204" fill="none" stroke="#d9822b" stroke-width="3.500"/><ellipse cx="266" cy="107" rx="27" ry="32" fill="#e58aa0"/><path d="M266 76C252 92 252 121 264 138" fill="none" stroke="#b9546f" stroke-width="3.500"/>
+      </svg>
+      <h1 tabindex="-1">One Search for Books, Events and Pages</h1>
+      <p class="lead">One word is enough. The catalog, the calendar and the website look for it at the same time.</p>
+      <form id="ask" role="search" novalidate>
+        <label class="big" for="q">Search the library</label>
+        <div class="bar">
+          <input id="q" type="search" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+          <button type="submit">Search</button>
+        </div>
+        <fieldset class="row">
+          <legend>Search in</legend>
+          <label><input type="radio" name="in" value="all" checked> Everything</label>
+          <label><input type="radio" name="in" value="catalog"> Catalog</label>
+          <label><input type="radio" name="in" value="events"> Events</label>
+          <label><input type="radio" name="in" value="website"> Website</label>
+        </fieldset>
+      </form>
+      <div class="tries">
+        <p id="tries">You are welcome to try:</p>
+        <ul aria-labelledby="tries">
+          <li><a href="#search?q=garden">garden</a></li>
+          <li><a href="#search?q=dinosaurs">dinosaurs</a></li>
+          <li><a href="#search?q=story+time">story time</a></li>
+          <li><a href="#search?q=passport">passport</a></li>
+          <li><a href="#search?q=gardning">gardning</a> <span>(misspelled)</span></li>
+        </ul>
+      </div>
+    </div>
+    <details class="whatif" open>
+      <summary><h2>What If a System Has a Problem?</h2></summary>
+      <p>Slow answers after 3 seconds. Silent does not answer at all. The search runs again with your choice.</p>
+      <fieldset class="row">
+        <legend>Catalog</legend>
+        <label><input type="radio" name="catalog" value="normal" checked> Normal</label>
+        <label><input type="radio" name="catalog" value="slow"> Slow</label>
+        <label><input type="radio" name="catalog" value="silent"> Silent</label>
+      </fieldset>
+      <fieldset class="row">
+        <legend>Calendar</legend>
+        <label><input type="radio" name="calendar" value="normal" checked> Normal</label>
+        <label><input type="radio" name="calendar" value="silent"> Silent</label>
+      </fieldset>
+    </details>
+  </div>
+
+  <details class="narrow" open>
+    <summary><h2>Narrow the Results</h2></summary>
+    <div class="filters" role="group" aria-label="Filters">
+      <p><label for="branch">Branch</label><select id="branch"><option value="">All branches</option></select></p>
+      <p><label for="age">Age Group</label><select id="age"><option value="">All ages</option><option>Children</option><option>Teens</option><option>Adults</option></select></p>
+      <p><label for="days">Date</label><select id="days" aria-describedby="datehint"><option value="">Any time</option><option value="1">Today</option><option value="7">Next 7 days</option><option value="30">Next 30 days</option></select></p>
+      <p class="hint" id="datehint">The date works on events only.</p>
+      <p><button type="button" id="clear" class="second">Clear filters</button></p>
+    </div>
+  </details>
+
+  <div class="answer" id="answer" role="status" aria-atomic="false"><p id="note"></p><p id="line"></p></div>
+
+  <div class="groups" id="groups">
+    <section class="group catalog" id="g-catalog" aria-labelledby="h-catalog"><div class="head"><h2 id="h-catalog" tabindex="-1">Books and More</h2><p class="count"></p></div><div class="body"></div></section>
+    <section class="group events" id="g-events" aria-labelledby="h-events"><div class="head"><h2 id="h-events" tabindex="-1">Events</h2><p class="count"></p></div><div class="body"></div></section>
+    <section class="group website" id="g-website" aria-labelledby="h-website"><div class="head"><h2 id="h-website" tabindex="-1">Pages of This Website</h2><p class="count"></p></div><div class="body"></div></section>
+  </div>
+</section>
+
+<section id="view-item" class="view" hidden></section>
+<section id="view-banner" class="view" hidden></section>
+<section id="view-editor" class="view" hidden></section>
+</main>
+
+<footer class="foot">
+  <h2>About This Demonstration</h2>
+  <div>
+    <p>There is no Wild Plum Regional Library. Its branches, books, events and pages were made up for this demonstration, and it is not connected to a real catalog or calendar.</p>
+    <p>You are welcome to look at the data: <a href="data/catalog.json">catalog</a>, <a href="data/calendar.json">calendar</a> and <a href="data/website.json">website</a>.</p>
+  </div>
+  <div>
+    <p>What you type stays in your browser, and nothing is stored. A reload puts the banner and the front page back as they were.</p>
+    <p id="weight"></p>
+  </div>
+</footer>
+</body>
+</html>
