@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#060606">
+  <title>One Record for Each Person: A Working Example by Ahzi</title>
+  <meta name="description" content="Four messy lists of made-up alumni become one record for each person. Every match shows its reasons, every added value shows its source, and a person decides.">
+  <link rel="icon" href="img/ahzi-icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/alumni.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the Content</a>
+  <aside class="notice" aria-label="About This Example"><b>A working example by <a href="https://ahzi.tech">Ahzi</a>.</b> Every person, program, organization and address here is made up. What you type stays in this browser.</aside>
+  <header class="top">
+    <a class="brand" href="https://ahzi.tech"><img src="img/ahzi-logo.svg" alt="Ahzi" width="52" height="73"></a>
+    <div class="title">
+      <h1>One Record for Each Person</h1>
+      <p id="tally" role="status"></p>
+    </div>
+    <button class="over" id="over" type="button" hidden>Start Over</button>
+    <div class="band" id="band" role="img"></div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Pages of This Example">
+    <a href="#lists">Lists</a>
+    <a href="#matches">Matches</a>
+    <a href="#enrichment">Enrichment</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#entry">New Entry</a>
+  </nav>
+  <main id="main" tabindex="-1">
+    <noscript><p class="off">This example runs in your browser and needs JavaScript. Please turn it on and load the page again.</p></noscript>
+  </main>
+  <footer class="foot">
+    <p>Built for a proposal of December 2026. Each number is worked out on this page from the four lists. The names of the people were invented, and any likeness to a real person is chance.</p>
+    <p><a href="https://ahzi.tech">ahzi.tech</a></p>
+  </footer>
+  <dialog class="record" id="record" aria-labelledby="record-name"></dialog>
+</body>
+</html>
