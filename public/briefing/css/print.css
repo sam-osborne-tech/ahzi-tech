@@ -1,0 +1,30 @@
+/* A4. The table of the sheet repeats its head and foot on every page. */
+@page { size: A4; margin: 13mm 17mm 13mm; }
+@page { @bottom-right { content: 'Page ' counter(page) ' of ' counter(pages); font: 7.5pt 'Mona Sans', Arial, sans-serif; color: #3f4442; } }
+html, body { background: #fff; }
+.prints-note #app { display: none; }
+.prints-note #print { display: block; }
+/* Any other screen: the content without its controls */
+.skip, .steps, .head-acts, .foot-act, .acts, .over button, .ways, main form { display: none; }
+.top { padding: 0 0 7pt; background: none; color: #0b0c0c; border-bottom: .5pt solid #7d827e; }
+.top p, .brand { color: #3f4442; }
+main { min-height: 0; padding: 12pt 0; }
+.foot { margin: 0; padding: 7pt 0 0; }
+.tag, mark, .card-fig, .fig, .tie th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.wide tbody tr, .plants > li, .conflicts li, .figures figure, .cards li, .alert { break-inside: avoid; }
+main h3 { break-after: avoid; }
+/* The note */
+.sheet-table { font: 9.6pt/1.42 'Mona Sans', Arial, sans-serif; color: #0b0c0c; }
+.sheet-table td { padding: 0; }
+.sheet-edge { flex-wrap: nowrap; padding: 0 0 5pt; margin-bottom: 7pt; border-bottom: .5pt solid #7d827e; font-size: 8pt; }
+tfoot .sheet-edge { margin: 7pt 0 0; padding: 4pt 0 0; border: 0; border-top: .5pt solid #7d827e; }
+.sheet h1 { margin: 0 0 8pt; font-size: 17pt; break-after: avoid; }
+.sheet h2 { margin: 10pt 0 2pt; font-size: 11.5pt; break-after: avoid; }
+.sheet p { orphans: 3; widows: 3; }
+.sheet p + p { margin-top: 4pt; }
+.sheet-facts > div { grid-template-columns: 100pt minmax(0, 1fr); break-inside: avoid; }
+.sheet-facts dt, .sheet-facts dd { padding: 3pt 7pt; }
+.sheet-facts dt { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.sheet-sources { font-size: 7.8pt; line-height: 1.38; }
+.sheet-sources li { margin-top: 2.5pt; break-inside: avoid; }
+.sheet a { color: #1d4a45; }

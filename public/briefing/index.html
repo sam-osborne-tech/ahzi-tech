@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>From Alert to Briefing Note</title>
+<meta name="description" content="A working example by Ahzi: three crises, their sources, a draft note, and the evidence behind each sentence.">
+<link rel="icon" href="img/ahzi.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body>
+<div id="app">
+  <a class="skip" href="#main">Skip to the Content</a>
+  <header class="top">
+    <div class="top-text">
+      <h1>From Alert to Briefing Note</h1>
+      <p>A working example by Ahzi. The crises, sources and passages are real. The alerts and the reviewer are made up.</p>
+    </div>
+    <a class="brand" href="https://ahzi.tech"><img src="img/ahzi.svg" alt="" width="24" height="24">Ahzi</a>
+  </header>
+  <nav class="steps" aria-label="Steps"><ol id="steps"></ol></nav>
+  <main id="main" tabindex="-1">
+    <noscript><p class="plain">This example runs in your browser and needs JavaScript.</p></noscript>
+  </main>
+  <footer class="foot">
+    <p>The drafts were written beforehand by an AI model from the passages shown here. This page calls no AI service and sends nothing. The checks run in your browser.</p>
+    <p id="keeps">Your work is kept only in this browser. <a href="fonts/mona-sans-OFL.txt">Licence of the Typeface</a></p>
+  </footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+</div>
+<div id="print" class="sheet"></div>
+<script src="data/common.js"></script>
+<script src="data/kinshasa.js"></script>
+<script src="data/cabo-delgado.js"></script>
+<script src="data/dengue.js"></script>
+<script src="js/checks.js"></script>
+<script src="js/dom.js"></script>
+<script src="js/store.js"></script>
+<script src="js/figures.js"></script>
+<script src="js/files.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
